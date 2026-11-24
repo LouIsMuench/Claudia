@@ -101,3 +101,13 @@ test('shoes are graded, not removed, for cold and occasion: sneakers still go at
   expect(buildCandidates([tee, jeans, boots], ctx({ weather: { feelsLike: 30, rain: false } })).empty).toEqual({ slot: 'shoes', filter: 'weather' })
   expect(buildCandidates([sweater, trousers, sandals], ctx({ weather: { feelsLike: -3, rain: false } })).empty).toEqual({ slot: 'shoes', filter: 'weather' })
 })
+
+test('shoe rules for occasion and cold apply as long as at least one pair is left', () => {
+  const sweater = item('sweater', 'pullover', { warmth: 4, occasions: ['zuhause'] })
+  const leggings = item('leggings', 'leggings', { warmth: 3, occasions: ['zuhause'] })
+  const sneakers = item('sneakers', 'sneaker', { warmth: 2, occasions: ['zuhause'] })
+  const pumps = item('pumps', 'pumps', { warmth: 1, occasions: ['festlich'] })
+  expect(ids(buildCandidates([sweater, leggings, sneakers, pumps], ctx({ occasion: 'zuhause' })))).toEqual(['sweater+leggings+-+sneakers'])
+  const boots = item('boots', 'stiefel', { warmth: 5 })
+  expect(ids(buildCandidates([sweater, leggings, boots, pumps], ctx({ weather: { feelsLike: -3, rain: false } })))).toEqual(['sweater+leggings+-+boots'])
+})

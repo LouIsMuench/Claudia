@@ -9,9 +9,9 @@ const firstRow = <T extends { min: number }>(rows: readonly T[], t: number) => r
 export const idealWarmth = (feelsLike: number) => firstRow(IDEAL_WARMTH, feelsLike).warmth
 
 /** The first hard filter an active item fails, or undefined if it may be worn. */
-function failedFilter(item: Item, ctx: EngineContext): FilterName | undefined {
-  // shoes are graded for occasion and cold by the shoe factor instead: one missing tag must not empty the stack
-  const shoes = item.slot === 'shoes'
+/** `lenientShoes`: shoes skip the occasion and cold rules (used only when no pair would be left otherwise). */
+function failedFilter(item: Item, ctx: EngineContext, lenientShoes = false): FilterName | undefined {
+  const shoes = lenientShoes && item.slot === 'shoes'
   if (!shoes && ctx.occasion && item.occasions.length && !item.occasions.includes(ctx.occasion)) return 'occasion'
   const w = ctx.weather
   if (!w) return undefined
@@ -39,6 +39,10 @@ export function buildCandidates(items: Item[], ctx: EngineContext): { outfits: P
     const failed = failedFilter(item, ctx)
     if (failed) removed[slot][failed] = (removed[slot][failed] ?? 0) + 1
     else pool[slot].push(item)
+  }
+  // one missing occasion tag or sneakers in winter must not empty the whole stack: then shoes are only graded
+  if (inWardrobe.shoes && !pool.shoes.length) {
+    pool.shoes = active.filter((i) => i.slot === 'shoes' && !failedFilter(i, ctx, true))
   }
 
   const shoes: (Item | undefined)[] = inWardrobe.shoes ? pool.shoes : [undefined]
