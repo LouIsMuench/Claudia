@@ -32,7 +32,7 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 ## Phase 2 – Claudia kombiniert
 
 - [x] 2.1 Wetter: Open-Meteo-Doku prüfen, Forecast + Geocoding, Geolocation mit Stadtsuche-Fallback, 1-h-Cache
-- [ ] 2.2 Engine: harte Filter (Status, Anlass, Temperatur/Saison, Regen + weatherSensitive) – testgetrieben
+- [x] 2.2 Engine: harte Filter (Status, Anlass, Temperatur/Saison, Regen + weatherSensitive) – testgetrieben
 - [ ] 2.3 Engine: Farbharmonie (Neutrale, HSL-Abstand, Muster-Regel) – testgetrieben
 - [ ] 2.4 Engine: Formalität, Schuhe, Wetter-Wärme, Stil-Kohärenz – testgetrieben
 - [ ] 2.5 Engine: Trage-Historie (lange nicht getragen / kürzlich getragen, Hoodie-Sonderregeln) + Hoodie-Bonus – testgetrieben
