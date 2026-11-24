@@ -42,10 +42,10 @@ test('learned likes move an outfit up', () => {
   expect(after).toBeLessThan(before)
 })
 
-test('the reason combines the strongest keywords', () => {
+test('the reason puts the most telling keywords first: history, taste, hoodie before colour, weather, style, occasion', () => {
   const forgotten = item('skirt', 'rock', { colors: hex('#111111'), styles: ['elegant'], lastWornAt: NOW - 100 * DAY })
   const [best] = recommend([tops[0]!, forgotten], { ...ctx, weather: { feelsLike: 14, rain: false } }, 1).suggestions
-  expect(best!.reason).toBe('Neutral + Akzentfarbe, passt zu 14 °C, Rock lange nicht getragen')
+  expect(best!.reason).toBe('Rock lange nicht getragen, Neutral + Akzentfarbe, passt zu 14 °C')
 })
 
 test('an empty stack passes the reason on', () => {

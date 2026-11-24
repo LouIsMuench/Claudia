@@ -16,24 +16,24 @@ export interface Suggestion {
 
 const MAX_REASONS = 3
 
-/** Weighted sum of all factors plus the hoodie bonus; the reason joins the strongest keywords. */
+/** Weighted sum of all factors plus the hoodie bonus; the reason joins up to three keywords. */
 export function scoreOutfit(p: Pieces, ctx: EngineContext): Suggestion {
+  // listed in reason order: the specific keywords (history, taste, hoodie) say more than the general ones
   const parts: [number, FactorResult][] = [
-    [FACTOR_WEIGHTS.color, colorHarmony(p)],
-    [FACTOR_WEIGHTS.formality, formality(p, ctx.occasion)],
-    [FACTOR_WEIGHTS.warmth, warmthFit(p, ctx.weather)],
-    [FACTOR_WEIGHTS.preference, preference(p, ctx.prefs)],
-    [FACTOR_WEIGHTS.shoes, shoesFit(p, ctx.occasion, ctx.weather)],
-    [FACTOR_WEIGHTS.style, styleCoherence(p)],
     [FACTOR_WEIGHTS.history, history(p, ctx)],
+    [FACTOR_WEIGHTS.preference, preference(p, ctx.prefs)],
     [HOODIE_BONUS, hoodieBonus(p, ctx.occasion)],
+    [FACTOR_WEIGHTS.color, colorHarmony(p)],
+    [FACTOR_WEIGHTS.warmth, warmthFit(p, ctx.weather)],
+    [FACTOR_WEIGHTS.style, styleCoherence(p)],
+    [FACTOR_WEIGHTS.formality, formality(p, ctx.occasion)],
+    [FACTOR_WEIGHTS.shoes, shoesFit(p, ctx.occasion, ctx.weather)],
   ]
   const score = parts.reduce((s, [w, f]) => s + w * f.score, 0)
   const reasons = parts
-    .filter(([, f]) => f.reason)
-    .sort((a, b) => b[0] * b[1].score - a[0] * a[1].score)
+    .map(([, f]) => f.reason)
+    .filter((r): r is string => !!r)
     .slice(0, MAX_REASONS)
-    .map(([, f]) => f.reason!)
   const text = reasons.join(', ') || 'Solide Kombi aus deinem Schrank'
   return { pieces: p, score, reason: text[0]!.toUpperCase() + text.slice(1) }
 }
