@@ -89,7 +89,17 @@ const BUTTONS: { v: Verdict; label: string; icon: string; className: string }[] 
 ]
 
 /** Claudia's suggestions: right = like, left = no, up = "wearing it today". Buttons do the same without swiping. */
-export function SwipeStack({ suggestions, onSwipe, onSave }: { suggestions: Suggestion[]; onSwipe: (s: Suggestion, v: Verdict) => void; onSave: (s: Suggestion) => void }) {
+export function SwipeStack({
+  suggestions,
+  onSwipe,
+  onSave,
+  onTryOn,
+}: {
+  suggestions: Suggestion[]
+  onSwipe: (s: Suggestion, v: Verdict) => void
+  onSave: (s: Suggestion) => void
+  onTryOn: (s: Suggestion) => void
+}) {
   const flyRef = useRef<Fly | null>(null)
   const [top, next] = suggestions
   if (!top) return null
@@ -122,6 +132,14 @@ export function SwipeStack({ suggestions, onSwipe, onSave }: { suggestions: Sugg
           className="grid size-11 place-items-center rounded-full bg-surface text-lg text-muted shadow-soft active:scale-95"
         >
           ☆
+        </button>
+        <button
+          type="button"
+          aria-label="Anprobieren"
+          onClick={() => onTryOn(top)}
+          className="grid size-11 place-items-center rounded-full bg-surface text-lg shadow-soft active:scale-95"
+        >
+          👗
         </button>
       </div>
     </div>

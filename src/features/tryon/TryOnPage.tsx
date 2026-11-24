@@ -73,7 +73,7 @@ export function TryOnPage() {
   const refs = pieces.length + (avatar?.kind === 'photo' ? 1 : 0)
   const estimate = useEstimate(refs)
 
-  if (avatar === undefined || !all || cached === undefined) return null
+  if (avatar === undefined || apiKeySet === undefined || !all || cached === undefined) return null
 
   if (!avatar) {
     return (
@@ -112,7 +112,7 @@ export function TryOnPage() {
 
   return (
     <Page title="Anprobe" back="/">
-      <div className="relative mx-4 mb-3 aspect-[2/3] overflow-hidden rounded-card bg-surface-2">
+      <div className="relative mx-auto mb-3 aspect-[2/3] h-[58dvh] max-w-[calc(100%-2rem)] overflow-hidden rounded-card bg-surface-2">
         {showImage ? (
           <img src={imageUrl} alt="Du im Outfit" className="h-full w-full object-contain" />
         ) : (
@@ -143,7 +143,7 @@ export function TryOnPage() {
       <div className="mx-4 space-y-3">
         {run?.status === 'error' && <p className="text-sm text-red-600 dark:text-red-400">{run.message}</p>}
         {!complete && <p className="text-sm text-muted">Für die Anprobe brauche ich ein Oberteil, eine Hose oder ein Kleid aus deinem Schrank.</p>}
-        {apiKeySet === false && (
+        {!apiKeySet && (
           <p className="text-sm text-muted">
             Für die Anprobe brauche ich deinen API-Key.{' '}
             <Link to="/mehr/einstellungen" className="text-accent underline">
@@ -165,7 +165,7 @@ export function TryOnPage() {
           </>
         ) : (
           complete &&
-          apiKeySet !== false && (
+          !!apiKeySet && (
             <>
               <p className="text-sm text-muted">
                 {estimate === undefined

@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { db } from '../../db/db'
 import { feedbackRepo, outfitsRepo, wearRepo } from '../../db/repositories'
 import { learnPreferences } from '../../engine/preferences'
@@ -12,6 +13,7 @@ import { Toast } from '../../ui/Toast'
 import type { WeatherCache } from '../today/useWeather'
 import { useSetting } from '../settings/useSetting'
 import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
+import { tryOnLink } from '../tryon/tryOn'
 import { Carousel } from './Carousel'
 
 // module-level so the React purity lint does not mistake event handlers for render code
@@ -31,6 +33,7 @@ const ROWS: Record<Mode, { slot: Row; label: string; plural: string }[]> = {
 }
 
 export function CombinePage() {
+  const navigate = useNavigate()
   const items = useLiveQuery(() => db.items.where('status').equals('active').sortBy('createdAt'))
   const weather = useSetting<WeatherCache>('weather')
   const notWornDays = useSetting<number>('notWornDays') ?? NOT_WORN_DAYS_DEFAULT
@@ -130,6 +133,14 @@ export function CombinePage() {
             </button>
             <button type="button" onClick={onSave} aria-label="Im Lookbook speichern" className="grid min-h-12 min-w-12 place-items-center rounded-full bg-surface shadow-soft active:scale-95">
               ☆
+            </button>
+            <button
+              type="button"
+              onClick={() => void navigate(tryOnLink(pieces(), 'manual'))}
+              aria-label="Anprobieren"
+              className="grid min-h-12 min-w-12 place-items-center rounded-full bg-surface shadow-soft active:scale-95"
+            >
+              👗
             </button>
             <button type="button" onClick={onWear} className="min-h-12 rounded-full bg-surface px-4 text-sm font-medium shadow-soft active:scale-95">
               Heute getragen

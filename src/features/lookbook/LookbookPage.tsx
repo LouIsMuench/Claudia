@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { db } from '../../db/db'
 import { outfitsRepo, settingsRepo, wearRepo } from '../../db/repositories'
 import { localDay } from '../../lib/format'
@@ -10,8 +11,16 @@ import { OutfitCard } from '../../ui/OutfitCard'
 import { resolveOutfit } from '../../ui/resolveOutfit'
 import { Page } from '../../ui/Page'
 import { Toast } from '../../ui/Toast'
+import { useImageUrl } from '../../ui/useImageUrl'
+import { tryOnLink } from '../tryon/tryOn'
 
 const clock = () => Date.now()
+
+function TryOnImage({ id }: { id: string }) {
+  const url = useImageUrl(id)
+  return <div className="aspect-[3/4] overflow-hidden rounded-card bg-surface-2">{url && <img src={url} alt="Anprobe" className="size-full object-cover object-top" />}</div>
+}
+
 export function LookbookPage() {
   const outfits = useLiveQuery(() => db.outfits.orderBy('createdAt').reverse().filter((o) => o.saved).toArray())
   const items = useLiveQuery(() => db.items.toArray())
@@ -65,11 +74,22 @@ export function LookbookPage() {
           const { pieces, ids, missing } = resolveOutfit(o.items, byId)
           return (
             <li key={o.id} className="flex flex-col gap-1">
-              <OutfitCard pieces={pieces} missing={missing} className="aspect-[3/4]" />
+              {o.tryOnImageId ? (
+                <Link to={tryOnLink(o.items, o.source)} aria-label="Anprobe ansehen">
+                  <TryOnImage id={o.tryOnImageId} />
+                </Link>
+              ) : (
+                <OutfitCard pieces={pieces} missing={missing} className="aspect-[3/4]" />
+              )}
               <div className="flex">
                 <button type="button" disabled={!ids.length} onClick={() => onWear(ids)} className="min-h-11 flex-1 rounded-full text-sm font-medium active:bg-surface-2 disabled:opacity-40">
                   Heute an
                 </button>
+                {!o.tryOnImageId && !missing && (
+                  <Link to={tryOnLink(o.items, o.source)} aria-label="Anprobieren" className="grid size-11 place-items-center rounded-full active:bg-surface-2">
+                    👗
+                  </Link>
+                )}
                 <button
                   type="button"
                   aria-label="Aus dem Lookbook entfernen"

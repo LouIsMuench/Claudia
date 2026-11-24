@@ -1,10 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { db } from '../../db/db'
 import { feedbackRepo, outfitsRepo, settingsRepo, wearRepo } from '../../db/repositories'
 import type { Suggestion } from '../../engine/recommend'
 import { jacketHint } from '../../engine/recommend'
 import { localDay } from '../../lib/format'
+import { tryOnLink } from '../tryon/tryOn'
 import { Chip } from '../../ui/Chip'
 import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
 import { Cutout } from '../../ui/Cutout'
@@ -28,6 +30,7 @@ const TOAST: Record<Verdict, string> = {
 }
 
 export function TodayPage() {
+  const navigate = useNavigate()
   const weather = useWeather()
   const occasions = useLiveQuery(() => settingsRepo(db).occasions())
   const items = useLiveQuery(() => db.items.where('status').equals('active').toArray())
@@ -112,7 +115,7 @@ export function TodayPage() {
             </button>
           </div>
         ) : (
-          stack && <SwipeStack suggestions={stack.suggestions} onSwipe={onSwipe} onSave={onSave} />
+          stack && <SwipeStack suggestions={stack.suggestions} onSwipe={onSwipe} onSave={onSave} onTryOn={(s) => void navigate(tryOnLink(outfitItems(s), 'claudia'))} />
         )}
       </div>
       <Toast text={toast} />

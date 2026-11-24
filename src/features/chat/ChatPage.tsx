@@ -13,6 +13,7 @@ import { resolveOutfit } from '../../ui/resolveOutfit'
 import { Page } from '../../ui/Page'
 import { Toast } from '../../ui/Toast'
 import { useWeather } from '../today/useWeather'
+import { tryOnLink } from '../tryon/tryOn'
 import { ask, NoKeyError } from './ask'
 
 const EXAMPLES = ['Was ziehe ich heute an?', 'Was passt zu meiner Lieblingshose?', 'Ich hab ein Date heute Abend – Ideen?']
@@ -221,6 +222,11 @@ function Message({
                   >
                     ☆
                   </button>
+                  {ids.length > 0 && (
+                    <Link to={tryOnLink(o, 'chat')} aria-label="Anprobieren" className="grid size-11 place-items-center rounded-full active:bg-surface-2">
+                      👗
+                    </Link>
+                  )}
                 </div>
               </li>
             )
