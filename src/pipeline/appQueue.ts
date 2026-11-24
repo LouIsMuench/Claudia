@@ -1,6 +1,11 @@
 import { db } from '../db/db'
-import { imagesRepo } from '../db/repositories'
-import { cropCutout } from './images'
+import { imagesRepo, settingsRepo } from '../db/repositories'
+import { BlockedError } from '../lib/errors'
+import { chatJson } from '../services/openrouter/client'
+import { addCost } from '../services/openrouter/costs'
+import { getApiKey, getModels } from '../services/openrouter/settings'
+import { classificationPrompt, classificationSchema, validateDraft } from './classification'
+import { cropCutout, cutoutForVision } from './images'
 import { createQueue, type QueueSteps } from './queue'
 import { noneSegmenter } from './segment/none'
 
@@ -14,8 +19,33 @@ const steps: QueueSteps = {
     // shortcut: if the app closes right here, these two images stay orphaned; a cleanup pass can come with backup (1.12)
     return { cutoutId: await imagesRepo(db).put(cutout), thumbnailId: await imagesRepo(db).put(thumbnail) }
   },
-  classify: async () => ({}), // classification comes in step 1.8
+
+  async classify(job) {
+    const key = await getApiKey()
+    if (!key) throw new BlockedError('Zum Erkennen brauche ich deinen API-Key. Trag ihn unter Mehr → Einstellungen ein.')
+    const cutout = job.cutoutId && (await imagesRepo(db).get(job.cutoutId))
+    if (!cutout) throw new Error('Das Foto fehlt. Bitte füge es noch einmal hinzu.')
+    const occasions = await settingsRepo(db).occasions()
+    const { classify: model } = await getModels()
+    const { json, cost } = await chatJson(key, {
+      model,
+      schemaName: 'clothing_item',
+      schema: classificationSchema(occasions),
+      messages: [
+        { role: 'system', content: classificationPrompt(occasions) },
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: 'Beschreibe dieses Kleidungsstück.' },
+            { type: 'image_url', image_url: { url: await cutoutForVision(cutout) } },
+          ],
+        },
+      ],
+    })
+    if (cost) await addCost(db, cost, Date.now())
+    return { draft: validateDraft(json, occasions.map((o) => o.id)), aiRaw: json, cost }
+  },
 }
 
-/** The app's single queue. Started in main.tsx; kick() after adding photos or when back online. */
+/** The app's single queue. Started in main.tsx; kick() after adding photos, setting the key or when back online. */
 export const queue = createQueue(db, steps, () => navigator.onLine)

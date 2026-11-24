@@ -29,3 +29,14 @@ export async function cropCutout(cutout: Blob): Promise<{ cutout: Blob; thumbnai
   const [c, t] = await run({ op: 'crop', blob: cutout, thumbSize: 400, quality: 0.85 })
   return { cutout: c!, thumbnail: t! }
 }
+
+/** Cutout on white, 768 px, as data: URL for the vision model (SPEC 5.3). */
+export async function cutoutForVision(cutout: Blob): Promise<string> {
+  const [jpeg] = await run({ op: 'onWhite', blob: cutout, max: 768, quality: 0.85 })
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(reader.error ?? new Error('read failed'))
+    reader.readAsDataURL(jpeg!)
+  })
+}

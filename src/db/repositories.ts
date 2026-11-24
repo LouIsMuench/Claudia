@@ -1,4 +1,4 @@
-import type { Id, Item } from '../types/domain'
+import { DEFAULT_OCCASIONS, type Id, type Item, type Occasion } from '../types/domain'
 import type { ClaudiaDB } from './db'
 
 const newId = () => crypto.randomUUID()
@@ -60,4 +60,6 @@ export const wearRepo = (db: ClaudiaDB) => ({
 export const settingsRepo = (db: ClaudiaDB) => ({
   get: async <T>(key: string): Promise<T | undefined> => (await db.settings.get(key))?.value as T | undefined,
   set: (key: string, value: unknown) => db.settings.put({ key, value }),
+  occasions: async (): Promise<readonly Occasion[]> =>
+    ((await db.settings.get('occasions'))?.value as Occasion[] | undefined) ?? DEFAULT_OCCASIONS,
 })

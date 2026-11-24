@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { db } from '../../db/db'
 import { settingsRepo } from '../../db/repositories'
 import { listModels, type ModelInfo } from '../../services/openrouter/client'
+import { monthKey, type MonthCost } from '../../services/openrouter/costs'
 import { DEFAULT_MODELS, type ModelRole, type ModelSettings } from '../../services/openrouter/defaults'
 import { useSetting } from './useSetting'
 
@@ -16,7 +17,9 @@ const classifyCents = (m: ModelInfo) => (m.promptPrice * 1500 + m.completionPric
 
 export function ModelSettings() {
   const saved = useSetting<Partial<ModelSettings>>('models')
+  const costs = useSetting<MonthCost>('costs')
   const [models, setModels] = useState<ModelInfo[]>()
+  const [thisMonth] = useState(() => monthKey(Date.now()))
 
   useEffect(() => {
     listModels().then(setModels, () => setModels([]))
@@ -64,6 +67,9 @@ export function ModelSettings() {
           </div>
         )
       })}
+      <p className="text-sm text-muted">
+        Kosten diesen Monat: {((costs?.month === thisMonth ? costs.usd : 0) * 100).toFixed(2)} Cent
+      </p>
     </div>
   )
 }

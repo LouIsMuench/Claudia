@@ -177,6 +177,8 @@ export interface Job {
   thumbnailId?: Id
   /** Validated classification result, edited on the review screen. */
   draft?: unknown
+  /** Unfiltered model answer, kept on the item as aiRaw. */
+  aiRaw?: unknown
   /** Cost of the classification call in USD, if the API reported it. */
   cost?: number
   error?: string
