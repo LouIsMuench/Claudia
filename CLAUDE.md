@@ -4,7 +4,7 @@ Kleiderschrank- und Outfit-PWA, local-first. Vollständige Spezifikation: `SPEC.
 
 ## Stack
 
-Vite · React 19 · TypeScript (strict) · Tailwind CSS v4 · react-router · vite-plugin-pwa (Workbox) · Dexie 4 + dexie-react-hooks · @use-gesture/react + motion · JSZip · Vitest (+ fake-indexeddb)
+Vite · React 19 · TypeScript 7 (strict) · oxlint · Tailwind CSS v4 · react-router · vite-plugin-pwa (Workbox) · Dexie 4 + dexie-react-hooks · @use-gesture/react + motion · JSZip · Vitest (+ fake-indexeddb)
 
 ## Befehle
 
@@ -16,7 +16,7 @@ npm run preview      # Build lokal ausliefern (mit Service Worker)
 npm run check        # Gate vor jedem Commit: Typecheck + Lint + Vitest
 npm test             # Vitest einmalig
 npm run test:watch   # Vitest im Watch-Modus
-npm run lint         # ESLint
+npm run lint         # oxlint
 ```
 
 Handy per USB: `adb reverse tcp:5173 tcp:5173` (bzw. `4173` für preview), dann am Handy `http://localhost:5173`.

@@ -30,6 +30,8 @@ Claudia ist eine persönliche Kleiderschrank- und Outfit-App als PWA für **eine
 - **Vitest** (+ `fake-indexeddb` für Datenlayer-Tests)
 - Bildverarbeitung: `createImageBitmap` (wendet EXIF-Orientierung an) + `OffscreenCanvas.convertToBlob({ type: 'image/webp' })`, in einem Web Worker.
 
+**[Entscheidung 2026-11-24, Phase 0]** Versionen beim Setup: Vite 8.3, React 19.3, react-router 8.5 (v8 statt v7, Library-Modus, Import nur aus `react-router`), Tailwind 4.3, vite-plugin-pwa 2.0, Dexie 4.4, Vitest 5.1. **TypeScript 7** (nativer Compiler) und **oxlint statt ESLint**, wie im aktuellen offiziellen Vite-Template: typescript-eslint unterstützt TS 7 noch nicht (`<6.1`), oxlint bringt die React-Hooks-Regeln mit und ist deutlich schneller. `npm audit` meldet 4 moderate Funde in `workbox-build`/`minimatch` – nur Build-Zeit, nicht im ausgelieferten Code.
+
 ### Plattformweiche und Sicherheit
 
 - **`src/platform/`**: Features rufen gerätenahe Funktionen nur über diese Schicht auf: Foto aufnehmen/auswählen, sicherer Speicher für den API-Key, dauerhafter Speicher (`persist()`). Heute gibt es nur die PWA-Implementierung. Ein späteres APK (Capacitor, dann mit Android-Keystore) braucht so nur neue Implementierungen hinter derselben Schnittstelle. **Kein APK-Build jetzt.**
