@@ -1,0 +1,99 @@
+import JSZip from 'jszip'
+import type { ClaudiaDB } from '../../db/db'
+import { BackupError } from '../../lib/errors'
+import type { ChatMessage, Feedback, Id, Item, Outfit, SettingEntry, WearLog } from '../../types/domain'
+
+// Backup = data.json + images/<id>. Secrets (API key) live in a separate database and are never included.
+// Jobs are transient and not included; only images referenced by items/outfits are, which also drops orphans.
+
+const FORMAT = 'claudia-backup'
+const VERSION = 1
+/** UI flags that describe this device, not the wardrobe. */
+const DEVICE_SETTINGS = new Set(['apiKeySet', 'onboarded'])
+
+interface BackupData {
+  format: typeof FORMAT
+  version: number
+  exportedAt: number
+  items: Item[]
+  outfits: Outfit[]
+  wearLogs: WearLog[]
+  feedback: Feedback[]
+  settings: SettingEntry[]
+  chat: ChatMessage[]
+  /** image id → MIME type */
+  images: Record<Id, string>
+}
+
+export async function exportBackup(db: ClaudiaDB, now: number): Promise<Uint8Array> {
+  const [items, outfits, wearLogs, feedback, settings, chat] = await Promise.all([
+    db.items.toArray(),
+    db.outfits.toArray(),
+    db.wearLogs.toArray(),
+    db.feedback.toArray(),
+    db.settings.toArray(),
+    db.chat.toArray(),
+  ])
+  const imageIds = [
+    ...items.flatMap((i) => [i.photoOriginalId, i.photoCutoutId, i.thumbnailId]),
+    ...outfits.flatMap((o) => (o.tryOnImageId ? [o.tryOnImageId] : [])),
+  ]
+  const zip = new JSZip()
+  const images: Record<Id, string> = {}
+  for (const img of await db.images.bulkGet(imageIds)) {
+    if (!img) continue
+    images[img.id] = img.blob.type
+    zip.file(`images/${img.id}`, new Uint8Array(await img.blob.arrayBuffer()), { binary: true })
+  }
+  const data: BackupData = {
+    format: FORMAT,
+    version: VERSION,
+    exportedAt: now,
+    items,
+    outfits,
+    wearLogs,
+    feedback,
+    settings: settings.filter((s) => !DEVICE_SETTINGS.has(s.key)),
+    chat,
+    images,
+  }
+  zip.file('data.json', JSON.stringify(data))
+  // images are already compressed; STORE keeps export fast on the phone
+  return zip.generateAsync({ type: 'uint8array', compression: 'STORE' })
+}
+
+/** Replaces the wardrobe with the backup's content. Device settings and the API key stay untouched. */
+export async function importBackup(db: ClaudiaDB, file: Blob | Uint8Array): Promise<{ items: number }> {
+  let zip: JSZip
+  let data: BackupData
+  try {
+    zip = await JSZip.loadAsync(file)
+    data = JSON.parse((await zip.file('data.json')?.async('string')) ?? '') as BackupData
+  } catch {
+    throw new BackupError('Diese Datei ist keine Claudia-Sicherung.')
+  }
+  if (data?.format !== FORMAT || !Array.isArray(data.items)) throw new BackupError('Diese Datei ist keine Claudia-Sicherung.')
+  if (data.version > VERSION) throw new BackupError('Diese Sicherung ist von einer neueren Claudia-Version. Aktualisiere die App und versuch es noch einmal.')
+
+  // read all images before touching the database, so a broken file changes nothing
+  const images = await Promise.all(
+    Object.entries(data.images ?? {}).map(async ([id, type]) => {
+      const bytes = await zip.file(`images/${id}`)?.async('uint8array')
+      if (!bytes) throw new BackupError('Die Sicherung ist unvollständig: Es fehlen Fotos.')
+      return { id, blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type }) }
+    }),
+  )
+
+  await db.transaction('rw', [db.items, db.images, db.outfits, db.wearLogs, db.feedback, db.settings, db.chat, db.jobs], async () => {
+    const keep = (await db.settings.toArray()).filter((s) => DEVICE_SETTINGS.has(s.key))
+    await Promise.all([db.items, db.images, db.outfits, db.wearLogs, db.feedback, db.settings, db.chat, db.jobs].map((t) => t.clear()))
+    await db.images.bulkAdd(images)
+    await db.items.bulkAdd(data.items)
+    await db.outfits.bulkAdd(data.outfits ?? [])
+    await db.wearLogs.bulkAdd(data.wearLogs ?? [])
+    await db.feedback.bulkAdd(data.feedback ?? [])
+    await db.chat.bulkAdd(data.chat ?? [])
+    await db.settings.bulkPut([...(data.settings ?? []).filter((s) => !DEVICE_SETTINGS.has(s.key)), ...keep])
+  })
+  return { items: data.items.length }
+}

@@ -1,0 +1,107 @@
+import 'fake-indexeddb/auto'
+import JSZip from 'jszip'
+import { afterEach, beforeEach, expect, test } from 'vitest'
+import { openDb, type ClaudiaDB } from '../../db/db'
+import { imagesRepo, itemsRepo, jobsRepo, settingsRepo, wearRepo } from '../../db/repositories'
+import { BackupError } from '../../lib/errors'
+import { exportBackup, importBackup } from './backup'
+
+let source: ClaudiaDB
+let target: ClaudiaDB
+
+beforeEach(() => {
+  source = openDb(`src-${crypto.randomUUID()}`)
+  target = openDb(`dst-${crypto.randomUUID()}`)
+})
+afterEach(async () => {
+  await source.delete()
+  await target.delete()
+})
+
+const bytes = (b: Blob | undefined) => b!.arrayBuffer().then((a) => [...new Uint8Array(a)])
+
+async function fill(db: ClaudiaDB) {
+  const images = imagesRepo(db)
+  const [orig, cut, thumb] = await Promise.all([
+    images.put(new Blob([new Uint8Array([1, 2, 3, 255])], { type: 'image/webp' })),
+    images.put(new Blob([new Uint8Array([4, 5, 0, 6])], { type: 'image/webp' })),
+    images.put(new Blob([new Uint8Array([7])], { type: 'image/webp' })),
+  ])
+  const id = await itemsRepo(db).add(
+    {
+      photoOriginalId: orig,
+      photoCutoutId: cut,
+      thumbnailId: thumb,
+      slot: 'top',
+      category: 'hoodie',
+      colors: [{ hex: '#1f2a44', name: 'navy', share: 1 }],
+      pattern: 'logo',
+      styles: ['cozy'],
+      occasions: ['alltag'],
+      seasons: ['winter'],
+      warmth: 4,
+      formality: 1,
+      favorite: true,
+      status: 'active',
+      userEdited: true,
+      aiRaw: { category: 'hoodie' },
+    },
+    1000,
+  )
+  await wearRepo(db).log([id], '2026-11-24', 2000)
+  await db.outfits.add({ id: 'o1', createdAt: 3000, items: { top: id }, source: 'manual', saved: true })
+  await settingsRepo(db).set('notWornDays', 45)
+  await settingsRepo(db).set('apiKeySet', true)
+  await jobsRepo(db).add(new Blob(['pending photo']), 4000)
+}
+
+test('export → import restores the same data and image bytes', async () => {
+  await fill(source)
+  const zip = await exportBackup(source, 5000)
+
+  await settingsRepo(target).set('onboarded', true)
+  await importBackup(target, zip)
+
+  for (const table of ['items', 'outfits', 'wearLogs', 'feedback', 'chat'] as const)
+    expect(await target[table].toArray()).toEqual(await source[table].toArray())
+
+  const item = (await target.items.toArray())[0]!
+  for (const id of [item.photoOriginalId, item.photoCutoutId, item.thumbnailId]) {
+    const [a, b] = await Promise.all([source.images.get(id), target.images.get(id)])
+    expect(await bytes(b?.blob)).toEqual(await bytes(a?.blob))
+    expect(b?.blob.type).toBe('image/webp')
+  }
+
+  // wardrobe settings travel, device flags and jobs do not
+  expect(await settingsRepo(target).get('notWornDays')).toBe(45)
+  expect(await settingsRepo(target).get('apiKeySet')).toBeUndefined()
+  expect(await settingsRepo(target).get('onboarded')).toBe(true)
+  expect(await target.jobs.count()).toBe(0)
+  expect(await target.images.count()).toBe(3) // the job's photo is not exported
+})
+
+test('import replaces existing data', async () => {
+  await fill(source)
+  await fill(target)
+  await importBackup(target, await exportBackup(source, 5000))
+  expect(await target.items.count()).toBe(1)
+})
+
+test('the backup never contains the API key', async () => {
+  await fill(source)
+  const zip = await JSZip.loadAsync(await exportBackup(source, 5000))
+  const json = await zip.file('data.json')!.async('string')
+  expect(json).not.toMatch(/apiKey|sk-or/)
+})
+
+test('a broken or foreign file changes nothing', async () => {
+  await fill(target)
+  await expect(importBackup(target, new Uint8Array([1, 2, 3]))).rejects.toBeInstanceOf(BackupError)
+  const foreign = new JSZip()
+  foreign.file('data.json', JSON.stringify({ hello: 1 }))
+  await expect(importBackup(target, await foreign.generateAsync({ type: 'uint8array' }))).rejects.toBeInstanceOf(BackupError)
+  const incomplete = new JSZip()
+  incomplete.file('data.json', JSON.stringify({ format: 'claudia-backup', version: 1, items: [], images: { x: 'image/webp' } }))
+  await expect(importBackup(target, await incomplete.generateAsync({ type: 'uint8array' }))).rejects.toThrow(/unvollständig/)
+  expect(await target.items.count()).toBe(1)
+})
