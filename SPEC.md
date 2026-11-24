@@ -126,6 +126,14 @@ Endgültige Entscheidung nach Test an den Fotos aus `testdata/` (Qualität auf P
 - **IDs** über `src/lib/id.ts`: `crypto.randomUUID` gibt es nur im secure context; im WLAN über `http://<PC-IP>` fällt es auf `getRandomValues` zurück, damit Speichern auch dort klappt.
 - **Beispielschrank** (`src/dev/`, 29 Teile mit gezeichneten Umrissen) nur im Dev-Server unter Mehr → Einstellungen; per dynamischem Import, nicht im Build (geprüft). Beispiel-Stapel: `docs/beispiel-stapel.md`.
 
+### Umsetzung Phase 3 – Claudia fragen (2026-11-24)
+
+- **Doku (OpenRouter Structured Outputs + Fehler, gelesen 2026-11-24):** Format wie bei der Klassifizierung (`response_format.json_schema`, `strict`, `provider.require_parameters`). Die Doku nennt keine allgemeinen Grenzen des Strict-Modus (verweist auf die Anbieter), deshalb nutzt das Schema nur Pflichtfelder ohne `null`/optionale Felder. Das Default-Chat-Modell listet `structured_outputs` (geprüft über `/models`).
+- **[Entscheidung]** Antwort-Schema `{ text, outfits: [{ ids: string[] }] }` statt fester Slot-Felder: Den Slot leitet die App aus dem Katalog ab, so braucht das Schema keine nullbaren Felder. Validierung (`features/chat/claudia.ts`): unbekannte oder nicht aktive IDs fallen weg, pro Slot gewinnt das erste Teil, Kleid schlägt Ober-/Unterteil, ein Outfit ohne (Oberteil + Unterteil) oder Kleid fällt ganz weg, höchstens 3 Outfits. Text ohne Outfit ist erlaubt.
+- **[Entscheidung]** Kontext (`features/chat/context.ts`) als kompaktes JSON mit kurzen Schlüsseln (im Systemprompt erklärt) und echten Item-IDs (kein Umschlüsseln). Nur aktive Teile, Farben nur als Namen, Notiz der Nutzerin als `n`, „zuletzt getragen“ in Tagen, Historie 14 Tage, Vorlieben als Listen gemochter/abgelehnter Teile (Gewicht ≥ 0,3 bzw. ≤ −0,3, ohne Paare). Größe: 29 Beispielteile ≈ 6 300 Zeichen (≈ 2 000 Tokens); bei 100 Teilen mit UUIDs grob 8 000 Tokens ≈ 1,6 Cent pro Frage mit dem Default-Modell.
+- Systemprompt als eigene Datei `src/features/chat/systemPrompt.md` (per `?raw` geladen). Die letzten 8 Nachrichten gehen als Gesprächsverlauf mit, der Kontext nur mit der neuen Frage.
+- Live-Test mit Beispielfragen: `tests/claudia-live.test.ts`, läuft nur mit `OPENROUTER_API_KEY` in der Umgebung (SPEC 7.1 nennt keine Beispielfragen; die sechs Fragen dort sind ein Vorschlag, eine fragt nach einem Teil, das es nicht gibt).
+
 ### Offen / wird in der jeweiligen Phase geklärt
 
 - OpenRouter: aktuelle Doku zu Structured Outputs, Bild-Inputs, Image API, Kostenangabe in der Antwort, Modell-Listen-Endpunkte → vor Schritt 1.8 bzw. 4.x nachschlagen.

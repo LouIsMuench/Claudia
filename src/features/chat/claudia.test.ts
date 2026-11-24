@@ -1,0 +1,55 @@
+import { describe, expect, test } from 'vitest'
+import { item } from '../../engine/testItems'
+import { buildMessages, systemPrompt, validateAnswer } from './claudia'
+
+const items = [
+  item('t', 'tshirt'),
+  item('j', 'jeans'),
+  item('s', 'sneaker'),
+  item('k', 'kleid'),
+  item('m', 'mantel'),
+  item('g', 'guertel'),
+  item('old', 'hose', { status: 'archived' }),
+]
+
+describe('validateAnswer', () => {
+  test('maps ids to slots', () => {
+    expect(validateAnswer({ text: 'Hi', outfits: [{ ids: ['t', 'j', 's', 'm', 'g'] }] }, items)).toEqual({
+      text: 'Hi',
+      outfits: [{ top: 't', bottom: 'j', shoes: 's', outerwear: 'm', accessories: ['g'] }],
+    })
+  })
+
+  test('drops unknown and archived ids; drops outfits that are no longer wearable', () => {
+    const a = validateAnswer({ text: 'Hi', outfits: [{ ids: ['t', 'erfunden', 's'] }, { ids: ['t', 'old'] }, { ids: ['k', 'erfunden'] }] }, items)
+    expect(a.outfits).toEqual([{ onepiece: 'k' }])
+  })
+
+  test('dress wins over separates, first item per slot wins', () => {
+    expect(validateAnswer({ text: 'x', outfits: [{ ids: ['k', 't', 'j', 's'] }] }, items).outfits).toEqual([{ onepiece: 'k', shoes: 's' }])
+    const two = [...items, item('t2', 'bluse')]
+    expect(validateAnswer({ text: 'x', outfits: [{ ids: ['t', 't2', 'j'] }] }, two).outfits).toEqual([{ top: 't', bottom: 'j' }])
+  })
+
+  test('text without outfits is fine, at most 3 outfits', () => {
+    expect(validateAnswer({ text: 'Bordeaux passt zu Grau.', outfits: [] }, items).outfits).toEqual([])
+    const many = Array.from({ length: 5 }, () => ({ ids: ['k'] }))
+    expect(validateAnswer({ text: 'x', outfits: many }, items).outfits).toHaveLength(3)
+  })
+
+  test('garbage throws a German message', () => {
+    expect(() => validateAnswer({ foo: 1 }, items)).toThrow(/Frag noch einmal/)
+    expect(() => validateAnswer(null, items)).toThrow(/Frag noch einmal/)
+  })
+})
+
+test('buildMessages: system prompt, recent history, context with the question last', () => {
+  const history = Array.from({ length: 10 }, (_, i) => ({ id: String(i), createdAt: i, role: i % 2 ? ('claudia' as const) : ('user' as const), text: `m${i}` }))
+  const msgs = buildMessages('{"teile":[]}', history, 'Was ziehe ich an?')
+  expect(msgs[0]).toEqual({ role: 'system', content: systemPrompt })
+  expect(msgs).toHaveLength(1 + 8 + 1)
+  expect(msgs[1]).toEqual({ role: 'user', content: 'm2' })
+  expect(msgs[2]!.role).toBe('assistant')
+  expect(msgs.at(-1)!.content).toBe('Kontext:\n{"teile":[]}\n\nFrage: Was ziehe ich an?')
+  expect(systemPrompt).toContain('Claudia')
+})
