@@ -78,40 +78,43 @@ export function TodayPage() {
   const empty = stack?.empty && emptyText(stack.empty, occasionLabel, f?.feelsLike)
   return (
     <Page title="Heute">
-      <WeatherCard weather={weather} />
-      <div className="mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-        <Chip selected={!occasion} onClick={() => setOccasion(undefined)}>
-          Egal
-        </Chip>
-        {occasions?.map((o) => (
-          <Chip key={o.id} selected={occasion === o.id} onClick={() => setOccasion(occasion === o.id ? undefined : o.id)}>
-            {o.label}
+      {/* fills the screen between header and bottom nav, so swiping up never has to compete with page scrolling */}
+      <div className="flex h-[calc(100dvh-8rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col overflow-y-auto">
+        <WeatherCard weather={weather} />
+        <div className="mb-2 flex shrink-0 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          <Chip selected={!occasion} onClick={() => setOccasion(undefined)}>
+            Egal
           </Chip>
-        ))}
-      </div>
-      {hint && (
-        <section className="mx-4 mb-4 flex items-center gap-3 rounded-card bg-surface p-3 shadow-soft">
-          {hint.item ? <Cutout imageId={hint.item.thumbnailId} alt="Jacke" className="size-14 shrink-0" /> : <ClaudiaAvatar className="size-10 shrink-0" />}
-          <p className="text-sm">{hint.text}</p>
-        </section>
-      )}
-      {empty ? (
-        <EmptyState title={empty.title} text={empty.text} action={stack.empty?.filter === 'occasion' ? undefined : { label: 'Zum Schrank', to: '/schrank' }} />
-      ) : stack && stack.suggestions.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 px-6 py-10 text-center">
-          <ClaudiaAvatar className="size-14" />
-          <p className="text-muted">Das waren alle Vorschläge für jetzt.</p>
-          <button
-            type="button"
-            onClick={() => setRefresh((r) => r + 1)}
-            className="min-h-12 rounded-full bg-accent px-6 font-medium text-on-accent shadow-soft active:scale-[0.98]"
-          >
-            Neue Vorschläge
-          </button>
+          {occasions?.map((o) => (
+            <Chip key={o.id} selected={occasion === o.id} onClick={() => setOccasion(occasion === o.id ? undefined : o.id)}>
+              {o.label}
+            </Chip>
+          ))}
         </div>
-      ) : (
-        stack && <SwipeStack suggestions={stack.suggestions} onSwipe={onSwipe} onSave={onSave} />
-      )}
+        {hint && (
+          <section className="mx-4 mb-3 flex shrink-0 items-center gap-3 rounded-card bg-surface p-2 shadow-soft">
+            {hint.item ? <Cutout imageId={hint.item.thumbnailId} alt="Jacke" className="size-10 shrink-0 rounded-xl" /> : <ClaudiaAvatar className="size-9 shrink-0" />}
+            <p className="text-sm">{hint.text}</p>
+          </section>
+        )}
+        {empty ? (
+          <EmptyState title={empty.title} text={empty.text} action={stack.empty?.filter === 'occasion' ? undefined : { label: 'Zum Schrank', to: '/schrank' }} />
+        ) : stack && stack.suggestions.length === 0 ? (
+          <div className="flex flex-col items-center gap-4 px-6 py-10 text-center">
+            <ClaudiaAvatar className="size-14" />
+            <p className="text-muted">Das waren alle Vorschläge für jetzt.</p>
+            <button
+              type="button"
+              onClick={() => setRefresh((r) => r + 1)}
+              className="min-h-12 rounded-full bg-accent px-6 font-medium text-on-accent shadow-soft active:scale-[0.98]"
+            >
+              Neue Vorschläge
+            </button>
+          </div>
+        ) : (
+          stack && <SwipeStack suggestions={stack.suggestions} onSwipe={onSwipe} onSave={onSave} />
+        )}
+      </div>
       <Toast text={toast} />
     </Page>
   )

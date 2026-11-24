@@ -94,8 +94,8 @@ export function SwipeStack({ suggestions, onSwipe, onSave }: { suggestions: Sugg
   const [top, next] = suggestions
   if (!top) return null
   return (
-    <div>
-      <div className="relative mx-4 h-[min(58dvh,540px)]">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="relative mx-4 min-h-0 flex-1">
         {next && (
           <div className="absolute inset-0 scale-[0.95] opacity-70">
             <OutfitCard pieces={next.pieces} className="size-full" />
@@ -103,7 +103,7 @@ export function SwipeStack({ suggestions, onSwipe, onSave }: { suggestions: Sugg
         )}
         <TopCard key={suggestionKey(top)} suggestion={top} flyRef={flyRef} onDone={(v) => onSwipe(top, v)} />
       </div>
-      <div className="mt-4 flex items-center justify-center gap-5">
+      <div className="flex shrink-0 items-center justify-center gap-4 py-3">
         {BUTTONS.map((b) => (
           <button
             key={b.v}
@@ -115,10 +115,13 @@ export function SwipeStack({ suggestions, onSwipe, onSave }: { suggestions: Sugg
             {b.icon}
           </button>
         ))}
-      </div>
-      <div className="mt-3 flex justify-center">
-        <button type="button" onClick={() => onSave(top)} className="min-h-11 rounded-full px-5 text-sm font-medium text-muted active:bg-surface-2">
-          ☆ Im Lookbook speichern
+        <button
+          type="button"
+          aria-label="Im Lookbook speichern"
+          onClick={() => onSave(top)}
+          className="grid size-11 place-items-center rounded-full bg-surface text-lg text-muted shadow-soft active:scale-95"
+        >
+          ☆
         </button>
       </div>
     </div>

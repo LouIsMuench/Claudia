@@ -129,3 +129,11 @@ test('saving the same outfit twice keeps one lookbook entry', async () => {
   expect(await db.outfits.toArray()).toMatchObject([{ id: a, saved: true }])
   expect(await outfitsRepo(db).save({ top: 't', bottom: 'b', shoes: 's' }, 'manual', 3, 'date')).not.toBe(a)
 })
+
+test('wearing the same item twice on one day counts once', async () => {
+  const id = await addShirt()
+  await wearRepo(db).log([id], '2026-11-24', 5000)
+  await wearRepo(db).log([id], '2026-11-24', 5500)
+  expect(await itemsRepo(db).get(id)).toMatchObject({ wearCount: 1, lastWornAt: 5000 })
+  expect(await db.wearLogs.count()).toBe(1)
+})

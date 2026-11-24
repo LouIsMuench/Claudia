@@ -11,7 +11,7 @@ export const IDEAL_WARMTH: readonly { min: number; warmth: number }[] = [
   { min: -Infinity, warmth: 5 },
 ]
 
-/** Hard filter: an item this many warmth levels off the ideal is out. Tops skip the cold side (a coat goes over them). */
+/** Hard filter: an item this many warmth levels off the ideal is out. Tops and shoes skip the cold side (coat over it; shoe factor grades). */
 export const MAX_WARMTH_GAP = 3
 
 /** Seasons that fit a felt temperature (first row whose `min` it reaches). Items without seasons always fit. */

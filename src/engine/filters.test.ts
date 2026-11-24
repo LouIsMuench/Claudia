@@ -88,3 +88,16 @@ test('an empty result says which slot ran dry and why', () => {
   expect(buildCandidates([striped, floral], ctx()).empty).toEqual({ slot: 'outfit', filter: 'pattern' })
   expect(buildCandidates([tee, jeans], ctx()).empty).toBeUndefined()
 })
+
+test('shoes are graded, not removed, for cold and occasion: sneakers still go at -3 °C or to a party', () => {
+  const sweater = item('sweater', 'pullover', { warmth: 4, occasions: ['ausgehen'] })
+  const trousers = item('trousers', 'hose', { warmth: 3, occasions: ['ausgehen'] })
+  const sneakers = item('sneakers', 'sneaker', { warmth: 2, occasions: ['alltag'] })
+  expect(ids(buildCandidates([sweater, trousers, sneakers], ctx({ weather: { feelsLike: -3, rain: false } })))).toEqual(['sweater+trousers+-+sneakers'])
+  expect(ids(buildCandidates([sweater, trousers, sneakers], ctx({ occasion: 'ausgehen' })))).toEqual(['sweater+trousers+-+sneakers'])
+  // still out: boots at 30 °C and summer sandals in frost
+  const boots = item('boots', 'stiefel', { warmth: 5 })
+  const sandals = item('sandals', 'sandalen', { warmth: 1, seasons: ['sommer'] })
+  expect(buildCandidates([tee, jeans, boots], ctx({ weather: { feelsLike: 30, rain: false } })).empty).toEqual({ slot: 'shoes', filter: 'weather' })
+  expect(buildCandidates([sweater, trousers, sandals], ctx({ weather: { feelsLike: -3, rain: false } })).empty).toEqual({ slot: 'shoes', filter: 'weather' })
+})

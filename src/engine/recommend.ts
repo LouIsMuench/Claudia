@@ -15,6 +15,7 @@ export interface Suggestion {
 }
 
 const MAX_REASONS = 3
+const outfitId = (ids: Id[]) => ids.toSorted().join('|')
 
 /** Weighted sum of all factors plus the hoodie bonus; the reason joins up to three keywords. */
 export function scoreOutfit(p: Pieces, ctx: EngineContext): Suggestion {
@@ -48,8 +49,9 @@ export function scoreAll(items: Item[], ctx: EngineContext): { scored: Suggestio
 export function recommend(items: Item[], ctx: EngineContext, count: number): { suggestions: Suggestion[]; empty?: EmptyReason } {
   const { scored, empty } = scoreAll(items, ctx)
   if (empty) return { suggestions: [], empty }
+  const seen = new Set(ctx.seen?.map(outfitId))
   const used = new Map<Id, number>()
-  const rest = [...scored]
+  const rest = scored.filter((s) => !seen.has(outfitId(piecesOf(s.pieces).map((i) => i.id))))
   const suggestions: Suggestion[] = []
   const adjusted = (s: Suggestion) =>
     s.score - piecesOf(s.pieces).reduce((sum, i) => sum + (used.get(i.id) ?? 0) * VARIETY.penalty * (isHoodie(i) ? VARIETY.hoodieShare : 1), 0)

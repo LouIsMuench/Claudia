@@ -16,6 +16,8 @@ export interface EngineContext {
   longUnwornDays: number
   /** learned from swipes (learnPreferences); missing → neutral */
   prefs?: Preferences
+  /** item ids of outfits already swiped today; left out of a new stack */
+  seen?: Id[][]
 }
 
 /** An outfit as the engine sees it. Outerwear, layers and accessories are not part of it (SPEC 6.2). */

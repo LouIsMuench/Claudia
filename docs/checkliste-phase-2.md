@@ -28,6 +28,8 @@
 - [ ] Hoodies tauchen bei „Alltag“ und „Gemütlich/Zuhause“ regelmäßig auf.
 - [ ] Unter 16 °C oder bei Regen: Hinweiskarte „Heute … – nimm deinen Mantel/deine Jacke mit“ mit Bild.
 - [ ] Alle Karten durch → „Neue Vorschläge“ bringt einen neuen Stapel.
+- [ ] Drei Karten wischen, zum Schrank wechseln, zurück zu Heute → die gewischten Outfits kommen heute nicht wieder.
+- [ ] Der Stapel samt Knöpfen passt ohne Scrollen auf den Bildschirm; Antippen der Temperatur klappt den Tagesverlauf auf.
 - [ ] Nach ein paar Likes für ähnliche Outfits: Diese tauchen später weiter oben auf („nach deinem Geschmack“).
 - [ ] „☆ Im Lookbook speichern“ → Hinweis, Outfit steht im Lookbook.
 
@@ -36,7 +38,7 @@
 - [ ] Mit Kleidern im Schrank: Umschalter „Ober- & Unterteil / Kleid“.
 - [ ] 🔒 hält eine Reihe fest (Rahmen um das Teil, Reihe lässt sich nicht mehr wischen).
 - [ ] „🎲 Mischen“ wechselt nur die offenen Reihen, die Reihen scrollen sichtbar zum neuen Teil.
-- [ ] ☆ speichert ins Lookbook, „Heute getragen“ trägt die Teile ein.
+- [ ] ☆ speichert ins Lookbook, „Heute getragen“ trägt die Teile ein. Zweimal tippen zählt trotzdem nur einmal.
 
 ## Lookbook
 - [ ] Mehr → Lookbook zeigt gespeicherte Outfits (zwei Spalten).

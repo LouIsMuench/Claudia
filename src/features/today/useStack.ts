@@ -29,8 +29,11 @@ export function useStack(occasion: Id | undefined, weather: Weather | undefined,
     let cancelled = false
     void (async () => {
       const [items, feedback, days] = await Promise.all([db.items.toArray(), db.feedback.toArray(), db.settings.get('notWornDays')])
+      const now = Date.now()
+      const startOfDay = new Date(now).setHours(0, 0, 0, 0)
       const ctx = {
-        now: Date.now(),
+        now,
+        seen: feedback.filter((f) => f.createdAt >= startOfDay).map((f) => f.itemIds),
         occasion,
         weather,
         longUnwornDays: typeof days?.value === 'number' ? days.value : NOT_WORN_DAYS_DEFAULT,

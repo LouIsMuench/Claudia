@@ -83,3 +83,10 @@ test('shuffle stays in the chosen mode: separates or dress', () => {
     expect(shuffle([...wardrobe, dress], ctx, {}, () => r, 'onepiece')?.onepiece?.id).toBe('dress')
   }
 })
+
+test('outfits already swiped today are left out of a new stack', () => {
+  const first = recommend(wardrobe, ctx, 3).suggestions
+  const seen = first.map((s) => Object.values(s.pieces).map((i) => i!.id))
+  const again = recommend(wardrobe, { ...ctx, seen }, 3).suggestions
+  expect(again.some((s) => first.some((f) => key(f) === key(s) && f.pieces.shoes?.id === s.pieces.shoes?.id))).toBe(false)
+})

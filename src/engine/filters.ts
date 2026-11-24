@@ -10,11 +10,13 @@ export const idealWarmth = (feelsLike: number) => firstRow(IDEAL_WARMTH, feelsLi
 
 /** The first hard filter an active item fails, or undefined if it may be worn. */
 function failedFilter(item: Item, ctx: EngineContext): FilterName | undefined {
-  if (ctx.occasion && item.occasions.length && !item.occasions.includes(ctx.occasion)) return 'occasion'
+  // shoes are graded for occasion and cold by the shoe factor instead: one missing tag must not empty the stack
+  const shoes = item.slot === 'shoes'
+  if (!shoes && ctx.occasion && item.occasions.length && !item.occasions.includes(ctx.occasion)) return 'occasion'
   const w = ctx.weather
   if (!w) return undefined
   const gap = item.warmth - idealWarmth(w.feelsLike)
-  if (gap >= MAX_WARMTH_GAP || (item.slot !== 'top' && -gap >= MAX_WARMTH_GAP)) return 'weather'
+  if (gap >= MAX_WARMTH_GAP || (item.slot !== 'top' && !shoes && -gap >= MAX_WARMTH_GAP)) return 'weather'
   if (item.seasons.length && !item.seasons.some((s) => firstRow(SEASONS_BY_TEMP, w.feelsLike).seasons.includes(s))) return 'weather'
   if (w.rain && item.slot === 'shoes' && item.weatherSensitive) return 'rain'
   return undefined

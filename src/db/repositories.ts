@@ -1,7 +1,7 @@
 import { DEFAULT_OCCASIONS, type Feedback, type Id, type Item, type ItemTags, type Occasion, type Outfit, type OutfitItems } from '../types/domain'
+import { newId } from '../lib/id'
 import type { ClaudiaDB } from './db'
 
-const newId = () => crypto.randomUUID()
 
 export type NewItem = Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'wearCount' | 'lastWornAt'>
 
@@ -72,13 +72,19 @@ export const jobsRepo = (db: ClaudiaDB) => ({
 })
 
 export const wearRepo = (db: ClaudiaDB) => ({
-  /** Logs a wear and bumps wearCount/lastWornAt of every item atomically. */
-  async log(itemIds: Id[], date: string, now: number, outfitId?: Id): Promise<Id> {
+  /**
+   * Logs a wear and bumps wearCount/lastWornAt of every item atomically.
+   * Items already logged that day are not counted again; if all were, nothing is logged.
+   */
+  async log(itemIds: Id[], date: string, now: number, outfitId?: Id): Promise<Id | undefined> {
     return db.transaction('rw', db.wearLogs, db.items, async () => {
+      const already = new Set((await db.wearLogs.where('date').equals(date).toArray()).flatMap((l) => l.itemIds))
+      const fresh = itemIds.filter((i) => !already.has(i))
+      if (!fresh.length) return undefined
       const id = await db.wearLogs.add({ id: newId(), date, itemIds, outfitId })
       await db.items
         .where('id')
-        .anyOf(itemIds)
+        .anyOf(fresh)
         .modify((item) => {
           item.wearCount += 1
           item.lastWornAt = now
