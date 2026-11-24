@@ -40,3 +40,29 @@ export const COLOR = {
   /** "knapp daneben" */
   clash: 0.3,
 }
+
+/** Formality (factor 2): target level per default occasion id; custom occasions have none. */
+export const OCCASION_FORMALITY: Readonly<Record<string, number>> = {
+  alltag: 2,
+  'uni-arbeit': 2,
+  zuhause: 1,
+  date: 3,
+  ausgehen: 3,
+  sport: 1,
+  festlich: 5,
+  familie: 3,
+}
+export const FORMALITY = {
+  /** score by spread (max − min level) of the clothes: index = spread */
+  spreadScore: [1, 1, 0.4, 0],
+  /** share of the occasion fit in the factor (rest: spread) */
+  occasionShare: 0.4,
+  /** "passt zum Anlass" when the average is this close to the target */
+  reasonMaxGap: 1,
+}
+
+/** Shoes (factor 3): share of the warmth fit when weather is known (rest: formality fit). */
+export const SHOES = { warmthShare: 0.4 }
+
+/** Weather warmth (factor 4): reason "passt zu X °C" from this score on. */
+export const WARMTH = { reasonMinScore: 0.85, noWeather: 0.5 }
