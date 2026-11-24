@@ -171,7 +171,7 @@ export function TryOnPage() {
                 {estimate === undefined
                   ? 'Ich schaue nach dem Preis …'
                   : estimate === null
-                    ? 'Den Preis kann ich gerade nicht abrufen – meist sind es ein paar Cent pro Bild.'
+                    ? 'Den Preis für dieses Bildmodell kann ich gerade nicht abrufen. Ohne Preis starte ich keine Anprobe – prüf dein Internet oder wähle in den Einstellungen ein anderes Modell.'
                     : `Ein Bild kostet ca. ${cents(estimate)} von deinem OpenRouter-Guthaben.`}
               </p>
               <div className="flex gap-3">
@@ -180,7 +180,7 @@ export function TryOnPage() {
                     Zurück
                   </button>
                 )}
-                <button type="button" disabled={estimate === undefined} onClick={start} className={`${btn} bg-accent text-on-accent shadow-soft`}>
+                <button type="button" disabled={!estimate} onClick={start} className={`${btn} bg-accent text-on-accent shadow-soft`}>
                   {estimate ? `Anprobieren (ca. ${cents(estimate)})` : 'Anprobieren'}
                 </button>
               </div>

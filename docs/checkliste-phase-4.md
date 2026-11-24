@@ -28,9 +28,9 @@
 - [ ] Unter dem Bild: „Dieses Bild hat … Cent gekostet.“ – Mehr → Einstellungen: Kostenzähler ist um diesen Betrag gestiegen.
 - [ ] Dieselbe Anprobe noch einmal öffnen → das Bild kommt sofort, ohne neue Kosten.
 - [ ] „Neu generieren“ → Kosten werden wieder angezeigt, „Zurück“ zeigt das alte Bild, „Anprobieren“ erzeugt ein neues.
-- [ ] Während es läuft „Abbrechen“ → kein Fehler, altes Bild bzw. Outfit-Karte wieder da.
+- [ ] Während es läuft „Abbrechen“ → kein Fehler, altes Bild bzw. Outfit-Karte wieder da. Auf openrouter.ai → Activity schauen, ob der Abbruch trotzdem berechnet wurde.
 - [ ] Mit Jacke anprobieren → eigenes Bild; „Ohne Jacke“ zeigt wieder das Bild ohne Jacke.
 - [ ] Neues Avatar-Foto aufnehmen → dieselbe Anprobe ist nicht mehr fertig, sondern bietet den Start mit Kosten an.
 - [ ] Lookbook: Ein gespeichertes Outfit, das du anprobiert hast, zeigt das Anprobe-Bild; Antippen öffnet die Anprobe.
-- [ ] Flugmodus an, Anprobieren → „Du bist gerade offline …“.
+- [ ] Flugmodus an, Anprobe öffnen → „Den Preis … kann ich gerade nicht abrufen“, Knopf ausgegraut.
 - [ ] Mehr → Sichern: Backup erstellen und wieder einspielen → Avatar-Foto und Anprobe-Bilder sind noch da.

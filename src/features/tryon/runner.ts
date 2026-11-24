@@ -11,6 +11,7 @@ import { avatarId, avatarRepo } from './avatar'
 import { attachTryOn, tryOnPieces, tryOnPrompt } from './tryOn'
 
 // Generations live here, not in a component: leaving the page neither cancels them nor loses the (paid) image.
+// shortcut: whether a client-side abort/timeout is billed upstream is not documented; the counter only sees completed images.
 // shortcut: closing the app mid-generation loses the result (OpenRouter may still bill it); a persistent job would need the queue.
 
 const TIMEOUT_MS = 3 * 60_000
@@ -43,7 +44,7 @@ export function clearRunError(key: string) {
 
 function message(e: unknown): string {
   if (e instanceof DOMException && e.name === 'TimeoutError')
-    return 'Das Bild hat zu lange gedauert (über 3 Minuten). Versuch es noch einmal – oft klappt es beim zweiten Mal schneller.'
+    return 'Das Bild hat zu lange gedauert (über 3 Minuten), ich habe abgebrochen. Versuch es gleich noch einmal oder wähle in den Einstellungen ein anderes Modell.'
   if (e instanceof OfflineError) return 'Du bist gerade offline. Für die Anprobe brauche ich Netz – versuch es gleich noch einmal.'
   return e instanceof Error && e.message ? e.message : 'Da ist etwas schiefgegangen. Versuch es noch einmal.'
 }

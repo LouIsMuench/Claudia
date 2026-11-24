@@ -2,7 +2,7 @@ Virtual try-on. Create one photorealistic full-body photo of the person wearing 
 
 {{PERSON}}
 
-Garment references (product photos on white, one garment each):
+Garment references (one garment each; ignore any floor, wall, hanger or background in these photos):
 {{GARMENTS}}
 
 Rules:
