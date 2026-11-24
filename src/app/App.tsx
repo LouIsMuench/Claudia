@@ -1,0 +1,33 @@
+import { Route, Routes } from 'react-router'
+import { BackupPage } from '../features/backup/BackupPage'
+import { ChatPage } from '../features/chat/ChatPage'
+import { CombinePage } from '../features/combine/CombinePage'
+import { LookbookPage } from '../features/lookbook/LookbookPage'
+import { MorePage } from '../features/settings/MorePage'
+import { SettingsPage } from '../features/settings/SettingsPage'
+import { ShopCheckPage } from '../features/shopcheck/ShopCheckPage'
+import { TodayPage } from '../features/today/TodayPage'
+import { WardrobePage } from '../features/wardrobe/WardrobePage'
+import { BottomNav } from './BottomNav'
+
+export function App() {
+  return (
+    <div className="min-h-dvh pb-[calc(4rem+env(safe-area-inset-bottom))]">
+      <main>
+        <Routes>
+          <Route index element={<TodayPage />} />
+          <Route path="schrank" element={<WardrobePage />} />
+          <Route path="kombinieren" element={<CombinePage />} />
+          <Route path="claudia" element={<ChatPage />} />
+          <Route path="mehr" element={<MorePage />} />
+          <Route path="mehr/lookbook" element={<LookbookPage />} />
+          <Route path="mehr/shop-check" element={<ShopCheckPage />} />
+          <Route path="mehr/einstellungen" element={<SettingsPage />} />
+          <Route path="mehr/backup" element={<BackupPage />} />
+          <Route path="*" element={<TodayPage />} />
+        </Routes>
+      </main>
+      <BottomNav />
+    </div>
+  )
+}

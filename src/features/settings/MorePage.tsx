@@ -1,0 +1,30 @@
+import { Link } from 'react-router'
+import { Icon } from '../../ui/Icon'
+import { Page } from '../../ui/Page'
+
+const ENTRIES = [
+  { to: '/mehr/lookbook', label: 'Lookbook', hint: 'Deine gespeicherten Outfits' },
+  { to: '/mehr/shop-check', label: 'Shop-Check', hint: 'Passt ein neues Teil zu deinem Schrank?' },
+  { to: '/mehr/einstellungen', label: 'Einstellungen', hint: 'Speicher, Standort, Anlässe' },
+  { to: '/mehr/backup', label: 'Sichern', hint: 'Schrank als Datei sichern und wiederherstellen' },
+]
+
+export function MorePage() {
+  return (
+    <Page title="Mehr">
+      <ul className="mx-4 overflow-hidden rounded-card bg-surface shadow-soft">
+        {ENTRIES.map((e) => (
+          <li key={e.to} className="border-b border-border last:border-b-0">
+            <Link to={e.to} className="flex min-h-16 items-center gap-3 px-4 py-3 active:bg-surface-2">
+              <span className="flex-1">
+                <span className="block font-medium">{e.label}</span>
+                <span className="block text-sm text-muted">{e.hint}</span>
+              </span>
+              <Icon name="chevron" className="size-5 text-muted" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Page>
+  )
+}

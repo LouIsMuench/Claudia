@@ -1,1 +1,53 @@
 @import "tailwindcss";
+
+/* Design tokens: light by default, dark via system setting. */
+:root {
+  color-scheme: light dark;
+  --c-bg: #faf6f3;
+  --c-surface: #ffffff;
+  --c-surface-2: #f3ece7;
+  --c-text: #2b2320;
+  --c-muted: #786b64;
+  --c-border: #ebe2dc;
+  --c-accent: #b84a6e;
+  --c-accent-soft: #f7e3ea;
+  --c-on-accent: #ffffff;
+  --c-shadow: 0 1px 2px rgb(43 35 32 / 0.06), 0 6px 20px rgb(43 35 32 / 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-bg: #161211;
+    --c-surface: #211b19;
+    --c-surface-2: #2b2421;
+    --c-text: #f4ede8;
+    --c-muted: #a9998f;
+    --c-border: #382f2b;
+    --c-accent: #e58aa8;
+    --c-accent-soft: #3d2530;
+    --c-on-accent: #2b0f1a;
+    --c-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px rgb(0 0 0 / 0.3);
+  }
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-border: var(--c-border);
+  --color-accent: var(--c-accent);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-on-accent: var(--c-on-accent);
+  --shadow-soft: var(--c-shadow);
+  --radius-card: 1.25rem;
+}
+
+html,
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
