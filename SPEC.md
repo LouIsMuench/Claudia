@@ -77,7 +77,7 @@ Endgültige Entscheidung nach Test an den Fotos aus `testdata/` (Qualität auf P
 - `usage.cost` (USD) kommt standardmäßig in jeder Antwort mit (`usage: { include: true }` ist veraltet) und wird für den Kostenzähler genutzt.
 - Fehler kommen als `{ error: { code, message, metadata? } }`, auch innerhalb einer 200-Antwort. Sie werden auf deutsche Meldungen abgebildet (401 Key, 402 Guthaben/Limit, 429, 5xx).
 - Modellliste: `GET /api/v1/models?output_modalities=all` (ohne Key). Preise sind Strings in USD pro Token.
-- **Default-Modelle** (`src/services/openrouter/defaults.ts`, Preise Stand 2026-11-24): Klassifizierung `anthropic/claude-haiku-5.5` (0,10 $/0,50 $ pro Mio. Tokens, ≈ 0,04 Cent pro Teil), Chat `anthropic/claude-sonnet-5.5` (2 $/10 $), Bild `google/gemini-nano-banana-2.1` (wird in Phase 4 geprüft). Alternativen für die Klassifizierung: `openai/gpt-6-luna` (gleicher Preis), `google/gemini-3.5-flash-lite` (≈ 0,15 Cent).
+- **Default-Modelle – Vorschlag, wartet auf Bestätigung** (`src/services/openrouter/defaults.ts`, Preise Stand 2026-11-24; noch keine echte Klassifizierung gelaufen, der Preis pro Teil ist geschätzt mit ~1500 Eingabe- und ~400 Ausgabe-Tokens): Klassifizierung `anthropic/claude-haiku-5.5` (0,10 $/0,50 $ pro Mio. Tokens, ≈ 0,04 Cent pro Teil), Chat `anthropic/claude-sonnet-5.5` (2 $/10 $), Bild `google/gemini-nano-banana-2.1` (wird in Phase 4 geprüft). Alternativen für die Klassifizierung: `openai/gpt-6-luna` (gleicher Preis), `google/gemini-3.5-flash-lite` (≈ 0,15 Cent).
 
 ### Warteschlange
 
@@ -91,6 +91,15 @@ Endgültige Entscheidung nach Test an den Fotos aus `testdata/` (Qualität auf P
 - **Weg 2 (schnell im WLAN):** `npm run dev -- --host`, am Handy `http://<PC-IP>:5173`. Fotos aufnehmen klappt (File-Input braucht keinen Secure Context), aber ohne Service Worker/Installation. Kein selbstsigniertes Zertifikat: Es bringt für die PWA nichts und verwirrt nur mit Warnungen.
 - **Kein Tailscale o. Ä.:** Die Nutzerin ist keine Technik-Nutzerin. Alles, was sie selbst einrichten müsste, fällt weg.
 - **Wichtig:** IndexedDB-Daten gehören zum Origin. Für den Alltag der Nutzerin braucht es eine feste HTTPS-Adresse, die sie einfach antippt und installiert, also früher oder später statisches Hosting (z. B. Cloudflare Pages). Bis dahin ist der Stand ein Test-Stand; Daten werden beim Umzug per ZIP-Backup übertragen.
+
+### Umsetzung Phase 1 – Abweichungen und Verschobenes (2026-11-24)
+
+- **Freistell-Interface** gibt den Freisteller als Bild (RGBA-Blob, gleiche Größe wie das Foto) zurück statt einer `Mask`: `segment(photo, onProgress?): Promise<Blob>` in `src/pipeline/segment/types.ts`. Bis zum Vergleich (1.6) läuft ein Platzhalter, der das Foto unverändert durchreicht.
+- **Jobs:** Status = nächster fälliger Schritt (`waiting → segmenting → classifying → review`, `failed`). Nach „Passt“ wird der Job gelöscht und das Item angelegt (kein Status „gespeichert“). Abgebrochene Schritte laufen nach Neustart einfach erneut. Netzfehler und fehlender API-Key pausieren die API-Schritte mit Hinweis am Job; weiter geht es bei `online`, beim Zurückholen der App in den Vordergrund, nach neuen Fotos oder nach Eingabe des Keys. Andere Fehler → `failed` mit „Erneut versuchen“.
+- **Slot** wird nicht vom Modell erfragt, sondern aus der Kategorie abgeleitet (`CATEGORY_SLOT`), damit sich beides nie widerspricht.
+- **Backup-Import ersetzt** den ganzen Schrank (nach Bestätigung). Geräte-Flags (`onboarded`, `apiKeySet`) und der API-Key bleiben unberührt. Exportiert werden nur Bilder, die von Items/Outfits referenziert werden.
+- **Farbfilter** über Farbfamilien (Hex → Schwarz/Weiß/Grau/Beige/Braun/Rot/Rosa/Orange/Gelb/Grün/Blau/Lila, `src/lib/colors.ts`).
+- **Verschoben:** Anlässe und die Schwelle „lange nicht getragen“ in den Einstellungen bearbeiten (Datenmodell und Defaults sind da, UI fehlt); im Item-Detail „Outfits mit diesem Teil“ nur als Anzahl (Outfits gibt es ab Phase 2); verwaiste Bilder nach Abbruch mitten im Freistellen werden nicht aufgeräumt (Backups lassen sie weg); 429/5xx brauchen „Erneut versuchen“ von Hand.
 
 ### Offen / wird in der jeweiligen Phase geklärt
 
