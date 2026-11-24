@@ -3,9 +3,79 @@
 
 export type Id = string
 
-export type Slot = 'top' | 'bottom' | 'onepiece' | 'shoes' | 'outerwear' | 'layer' | 'accessory'
-export type Pattern = 'uni' | 'gestreift' | 'kariert' | 'gebluemt' | 'print' | 'logo' | 'gepunktet' | 'sonstiges'
-export type Season = 'fruehling' | 'sommer' | 'herbst' | 'winter'
+// Enum values as const arrays: the types, the labels (src/lib/labels.ts) and the classification
+// JSON schema are all derived from these, so they cannot drift apart.
+export const SLOTS = ['top', 'bottom', 'onepiece', 'shoes', 'outerwear', 'layer', 'accessory'] as const
+export type Slot = (typeof SLOTS)[number]
+
+/** Category → slot. Hoodie, sweatshirt and pullover are tops, not layers (SPEC 6.2). */
+export const CATEGORY_SLOT = {
+  tshirt: 'top',
+  top: 'top',
+  bluse: 'top',
+  hemd: 'top',
+  pullover: 'top',
+  hoodie: 'top',
+  sweatshirt: 'top',
+  strickjacke: 'layer',
+  blazer: 'layer',
+  weste: 'layer',
+  jeans: 'bottom',
+  hose: 'bottom',
+  leggings: 'bottom',
+  shorts: 'bottom',
+  rock: 'bottom',
+  kleid: 'onepiece',
+  jumpsuit: 'onepiece',
+  sneaker: 'shoes',
+  stiefel: 'shoes',
+  ankleboots: 'shoes',
+  sandalen: 'shoes',
+  ballerinas: 'shoes',
+  pumps: 'shoes',
+  halbschuhe: 'shoes',
+  jacke: 'outerwear',
+  mantel: 'outerwear',
+  tasche: 'accessory',
+  guertel: 'accessory',
+  schal: 'accessory',
+  muetze: 'accessory',
+  schmuck: 'accessory',
+  sonstiges: 'accessory',
+} as const satisfies Record<string, Slot>
+export type Category = keyof typeof CATEGORY_SLOT
+export const CATEGORIES = Object.keys(CATEGORY_SLOT) as Category[]
+
+export const PATTERNS = ['uni', 'gestreift', 'kariert', 'gebluemt', 'print', 'logo', 'gepunktet', 'sonstiges'] as const
+export type Pattern = (typeof PATTERNS)[number]
+
+export const SEASONS = ['fruehling', 'sommer', 'herbst', 'winter'] as const
+export type Season = (typeof SEASONS)[number]
+
+export const STYLES = [
+  'casual',
+  'sportlich',
+  'elegant',
+  'streetwear',
+  'klassisch',
+  'cozy',
+  'boho',
+  'minimalistisch',
+] as const
+export type Style = (typeof STYLES)[number]
+
+/** Default occasions with stable IDs; the user can rename and add more in settings. */
+export const DEFAULT_OCCASIONS: readonly Occasion[] = [
+  { id: 'alltag', label: 'Alltag' },
+  { id: 'uni-arbeit', label: 'Uni/Arbeit' },
+  { id: 'zuhause', label: 'Gemütlich/Zuhause' },
+  { id: 'date', label: 'Date' },
+  { id: 'ausgehen', label: 'Ausgehen/Party' },
+  { id: 'sport', label: 'Sport' },
+  { id: 'festlich', label: 'Festlich' },
+  { id: 'familie', label: 'Familie' },
+]
+
 export type ItemStatus = 'active' | 'archived' | 'sortOut'
 export type Level = 1 | 2 | 3 | 4 | 5
 
@@ -28,11 +98,11 @@ export interface Item {
   photoCutoutId: Id
   thumbnailId: Id
   slot: Slot
-  category: string
+  category: Category
   colors: Color[]
   pattern: Pattern
   material?: string
-  styles: string[]
+  styles: Style[]
   occasions: Id[]
   seasons: Season[]
   warmth: Level

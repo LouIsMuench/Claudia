@@ -1,0 +1,86 @@
+import type { Category, ItemStatus, Pattern, Season, Slot, Style } from '../types/domain'
+
+// German display labels for the ASCII enum values. Records force a label for every value.
+
+export const SLOT_LABELS: Record<Slot, string> = {
+  top: 'Oberteil',
+  bottom: 'Unterteil',
+  onepiece: 'Kleid & Jumpsuit',
+  shoes: 'Schuhe',
+  outerwear: 'Jacke & Mantel',
+  layer: 'Darüber',
+  accessory: 'Accessoire',
+}
+
+export const CATEGORY_LABELS: Record<Category, string> = {
+  tshirt: 'T-Shirt',
+  top: 'Top',
+  bluse: 'Bluse',
+  hemd: 'Hemd',
+  pullover: 'Pullover',
+  hoodie: 'Hoodie',
+  sweatshirt: 'Sweatshirt',
+  strickjacke: 'Strickjacke',
+  blazer: 'Blazer',
+  weste: 'Weste',
+  jeans: 'Jeans',
+  hose: 'Hose',
+  leggings: 'Leggings',
+  shorts: 'Shorts',
+  rock: 'Rock',
+  kleid: 'Kleid',
+  jumpsuit: 'Jumpsuit',
+  sneaker: 'Sneaker',
+  stiefel: 'Stiefel',
+  ankleboots: 'Ankle Boots',
+  sandalen: 'Sandalen',
+  ballerinas: 'Ballerinas',
+  pumps: 'Pumps',
+  halbschuhe: 'Halbschuhe',
+  jacke: 'Jacke',
+  mantel: 'Mantel',
+  tasche: 'Tasche',
+  guertel: 'Gürtel',
+  schal: 'Schal',
+  muetze: 'Mütze',
+  schmuck: 'Schmuck',
+  sonstiges: 'Sonstiges',
+}
+
+export const PATTERN_LABELS: Record<Pattern, string> = {
+  uni: 'Uni',
+  gestreift: 'Gestreift',
+  kariert: 'Kariert',
+  gebluemt: 'Geblümt',
+  print: 'Print',
+  logo: 'Logo',
+  gepunktet: 'Gepunktet',
+  sonstiges: 'Sonstiges',
+}
+
+export const SEASON_LABELS: Record<Season, string> = {
+  fruehling: 'Frühling',
+  sommer: 'Sommer',
+  herbst: 'Herbst',
+  winter: 'Winter',
+}
+
+export const STYLE_LABELS: Record<Style, string> = {
+  casual: 'Casual',
+  sportlich: 'Sportlich',
+  elegant: 'Elegant',
+  streetwear: 'Streetwear',
+  klassisch: 'Klassisch',
+  cozy: 'Cozy',
+  boho: 'Boho',
+  minimalistisch: 'Minimalistisch',
+}
+
+export const STATUS_LABELS: Record<ItemStatus, string> = {
+  active: 'Im Schrank',
+  archived: 'Archiviert',
+  sortOut: 'Aussortieren',
+}
+
+export const WARMTH_LABELS = ['sehr luftig', 'leicht', 'mittel', 'warm', 'sehr warm'] as const
+export const FORMALITY_LABELS = ['sehr locker', 'locker', 'normal', 'schick', 'festlich'] as const
