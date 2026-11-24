@@ -30,6 +30,16 @@ export const itemsRepo = (db: ClaudiaDB) => ({
   },
 })
 
+export const jobsRepo = (db: ClaudiaDB) => ({
+  /** Stores the prepared photo and queues it for processing. */
+  async add(photo: Blob, now: number): Promise<Id> {
+    return db.transaction('rw', db.images, db.jobs, async () => {
+      const sourceImageId = await imagesRepo(db).put(photo)
+      return db.jobs.add({ id: newId(), createdAt: now, status: 'waiting', sourceImageId })
+    })
+  },
+})
+
 export const wearRepo = (db: ClaudiaDB) => ({
   /** Logs a wear and bumps wearCount/lastWornAt of every item atomically. */
   async log(itemIds: Id[], date: string, now: number, outfitId?: Id): Promise<Id> {
