@@ -1,0 +1,42 @@
+// Glue between the chat page and Claudia: reads everything from the db, asks, stores both messages.
+import { db } from '../../db/db'
+import { chatRepo, settingsRepo } from '../../db/repositories'
+import { learnPreferences } from '../../engine/preferences'
+import type { Weather } from '../../engine/types'
+import { OfflineError } from '../../lib/errors'
+import { addCost } from '../../services/openrouter/costs'
+import { getApiKey, getModels } from '../../services/openrouter/settings'
+import type { Id } from '../../types/domain'
+import { askClaudia } from './claudia'
+import { buildChatContext } from './context'
+
+export class NoKeyError extends Error {}
+
+const OFFLINE = 'Du bist gerade offline. Frag mich noch einmal, sobald du wieder Netz hast.'
+
+/** Stores the question, asks Claudia and stores her answer. On failure the question is taken back out again. */
+export async function ask(question: string, occasion: Id | undefined, weather: Weather | undefined): Promise<void> {
+  const key = await getApiKey()
+  if (!key) throw new NoKeyError('Damit ich antworten kann, brauche ich deinen API-Key. Trag ihn unter Mehr → Einstellungen ein.')
+  if (!navigator.onLine) throw new OfflineError(OFFLINE)
+
+  const [history, items, occasions, wearLogs, feedback, { chat: model }] = await Promise.all([
+    chatRepo(db).list(),
+    db.items.toArray(),
+    settingsRepo(db).occasions(),
+    db.wearLogs.toArray(),
+    db.feedback.toArray(),
+    getModels(),
+  ])
+  const now = Date.now()
+  const questionId = await chatRepo(db).add({ createdAt: now, role: 'user', text: question })
+  try {
+    const context = buildChatContext({ items, occasions, wearLogs, prefs: learnPreferences(feedback), weather, occasion, now })
+    const answer = await askClaudia(key, model, { context, history, question, items })
+    if (answer.cost) await addCost(db, answer.cost, Date.now())
+    await chatRepo(db).add({ createdAt: Date.now(), role: 'claudia', text: answer.text, outfits: answer.outfits })
+  } catch (e) {
+    await chatRepo(db).remove(questionId)
+    throw e instanceof OfflineError ? new OfflineError(OFFLINE) : e
+  }
+}

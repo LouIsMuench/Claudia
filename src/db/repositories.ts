@@ -1,4 +1,4 @@
-import { DEFAULT_OCCASIONS, type Feedback, type Id, type Item, type ItemTags, type Occasion, type Outfit, type OutfitItems } from '../types/domain'
+import { DEFAULT_OCCASIONS, type ChatMessage, type Feedback, type Id, type Item, type ItemTags, type Occasion, type Outfit, type OutfitItems } from '../types/domain'
 import { newId } from '../lib/id'
 import type { ClaudiaDB } from './db'
 
@@ -114,6 +114,13 @@ export const outfitKey = (o: OutfitItems) =>
 
 export const feedbackRepo = (db: ClaudiaDB) => ({
   add: (f: Omit<Feedback, 'id'>) => db.feedback.add({ ...f, id: newId() }),
+})
+
+export const chatRepo = (db: ClaudiaDB) => ({
+  add: (m: Omit<ChatMessage, 'id'>) => db.chat.add({ ...m, id: newId() }),
+  remove: (id: Id) => db.chat.delete(id),
+  list: () => db.chat.orderBy('createdAt').toArray(),
+  clear: () => db.chat.clear(),
 })
 
 export const settingsRepo = (db: ClaudiaDB) => ({

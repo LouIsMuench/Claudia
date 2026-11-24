@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { openDb, type ClaudiaDB } from './db'
 import type { ItemTags } from '../types/domain'
-import { imagesRepo, itemsRepo, jobsRepo, outfitsRepo, settingsRepo, wearRepo, type NewItem } from './repositories'
+import { chatRepo, imagesRepo, itemsRepo, jobsRepo, outfitsRepo, settingsRepo, wearRepo, type NewItem } from './repositories'
 
 let db: ClaudiaDB
 
@@ -136,4 +136,15 @@ test('wearing the same item twice on one day counts once', async () => {
   await wearRepo(db).log([id], '2026-11-24', 5500)
   expect(await itemsRepo(db).get(id)).toMatchObject({ wearCount: 1, lastWornAt: 5000 })
   expect(await db.wearLogs.count()).toBe(1)
+})
+
+test('chat history in order, single messages removable, clearable', async () => {
+  const chat = chatRepo(db)
+  await chat.add({ createdAt: 2, role: 'claudia', text: 'Hallo!', outfits: [{ top: 't', bottom: 'b' }] })
+  const q = await chat.add({ createdAt: 1, role: 'user', text: 'Hi' })
+  expect((await chat.list()).map((m) => m.text)).toEqual(['Hi', 'Hallo!'])
+  await chat.remove(q)
+  expect(await chat.list()).toHaveLength(1)
+  await chat.clear()
+  expect(await chat.list()).toEqual([])
 })

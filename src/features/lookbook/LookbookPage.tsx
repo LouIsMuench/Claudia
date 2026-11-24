@@ -3,23 +3,15 @@ import { useState } from 'react'
 import { db } from '../../db/db'
 import { outfitsRepo, settingsRepo, wearRepo } from '../../db/repositories'
 import { localDay } from '../../lib/format'
-import type { Id, Item, Outfit } from '../../types/domain'
+import type { Id } from '../../types/domain'
 import { Chip } from '../../ui/Chip'
 import { EmptyState } from '../../ui/EmptyState'
 import { OutfitCard } from '../../ui/OutfitCard'
+import { resolveOutfit } from '../../ui/resolveOutfit'
 import { Page } from '../../ui/Page'
 import { Toast } from '../../ui/Toast'
 
 const clock = () => Date.now()
-const SLOTS = ['top', 'bottom', 'onepiece', 'shoes'] as const
-
-/** Pieces of a stored outfit; items deleted since then are counted, not shown. */
-function resolve(o: Outfit, byId: Map<Id, Item>) {
-  const ids = SLOTS.flatMap((s) => (o.items[s] ? [[s, o.items[s]] as const] : []))
-  const pieces = Object.fromEntries(ids.flatMap(([s, id]) => (byId.has(id) ? [[s, byId.get(id)!]] : [])))
-  return { pieces, ids: ids.map(([, id]) => id).filter((id) => byId.has(id)), missing: ids.filter(([, id]) => !byId.has(id)).length }
-}
-
 export function LookbookPage() {
   const outfits = useLiveQuery(() => db.outfits.orderBy('createdAt').reverse().filter((o) => o.saved).toArray())
   const items = useLiveQuery(() => db.items.toArray())
@@ -70,7 +62,7 @@ export function LookbookPage() {
       {shown.length === 0 && <p className="px-6 py-8 text-center text-muted">Für diesen Anlass hast du noch nichts gespeichert.</p>}
       <ul className="grid grid-cols-2 gap-3 px-4">
         {shown.map((o) => {
-          const { pieces, ids, missing } = resolve(o, byId)
+          const { pieces, ids, missing } = resolveOutfit(o.items, byId)
           return (
             <li key={o.id} className="flex flex-col gap-1">
               <OutfitCard pieces={pieces} missing={missing} className="aspect-[3/4]" />
