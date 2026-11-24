@@ -161,13 +161,24 @@ export interface Feedback {
   createdAt: number
 }
 
-export type JobStatus = 'waiting' | 'segmenting' | 'classifying' | 'review' | 'saved' | 'failed'
+/**
+ * waiting → segmenting → classifying → review → (item saved, job deleted); failed can be retried.
+ * The status is the step the job needs next; a step that was cut off by closing the app simply runs again.
+ */
+export type JobStatus = 'waiting' | 'segmenting' | 'classifying' | 'review' | 'failed'
 
 export interface Job {
   id: Id
   createdAt: number
   status: JobStatus
+  /** Resized photo; becomes the item's photoOriginal. */
   sourceImageId: Id
+  cutoutId?: Id
+  thumbnailId?: Id
+  /** Validated classification result, edited on the review screen. */
+  draft?: unknown
+  /** Cost of the classification call in USD, if the API reported it. */
+  cost?: number
   error?: string
 }
 
