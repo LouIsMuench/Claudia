@@ -22,7 +22,7 @@ Claudia ist eine persönliche Kleiderschrank- und Outfit-App als PWA für **eine
 Übernommen wie vorgeschlagen, mit aktuellen Versionen:
 
 - **Vite + React 19 + TypeScript (strict)**, **Tailwind CSS v4** (`@tailwindcss/vite`)
-- **react-router** (v7, Library-Modus) für die 5 Tabs + Unterseiten
+- **react-router** (v8, Library-Modus) für die 5 Tabs + Unterseiten
 - **vite-plugin-pwa** (Workbox, `generateSW`): App-Shell precachen; ML-Modelldateien per Runtime-Cache (`CacheFirst`), weil sie für Precache zu groß sind und erst beim ersten Freistellen geladen werden.
 - **Dexie 4** + `dexie-react-hooks` (`useLiveQuery`) als einziger State für persistente Daten. Kein Redux/Zustand; flüchtiger UI-State bleibt in React.
 - **`@use-gesture/react` + `motion`** (Nachfolgepaket von `framer-motion`, gleiche API)

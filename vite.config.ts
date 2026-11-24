@@ -37,6 +37,9 @@ export default defineConfig({
       },
     }),
   ],
+  // IPv4 so that 'adb reverse' reaches the server (Node may bind localhost to ::1 only). '--host' still overrides.
+  server: { host: '127.0.0.1' },
+  preview: { host: '127.0.0.1' },
   test: {
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
   },
