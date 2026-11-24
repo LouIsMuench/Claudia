@@ -15,9 +15,11 @@ import { ItemDetailPage } from '../features/wardrobe/ItemDetailPage'
 import { ReviewPage } from '../features/wardrobe/ReviewPage'
 import { WardrobePage } from '../features/wardrobe/WardrobePage'
 import { BottomNav } from './BottomNav'
+import { useHardwareBack } from './useHardwareBack'
 
 export function App() {
   const onboarded = useSetting<boolean>('onboarded')
+  useHardwareBack()
   if (onboarded === undefined) return null
   if (!onboarded) return <Onboarding />
   return (

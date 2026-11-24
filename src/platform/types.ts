@@ -24,3 +24,15 @@ export interface LocationSource {
   /** Current position; rejects with a German, user-facing message (denied, unavailable, insecure page). */
   current(): Promise<{ lat: number; lon: number }>
 }
+
+export interface FileSaver {
+  /** Hands a file to the user: download in the browser, share sheet in the APK. */
+  save(name: string, blob: Blob): Promise<'downloaded' | 'shared' | 'canceled'>
+}
+
+export interface BackButton {
+  /** Android hardware back. `canGoBack` is false on the first history entry. Returns unsubscribe. */
+  subscribe(handler: (canGoBack: boolean) => void): () => void
+  /** Leaves the app (only from the back handler). */
+  exit(): void
+}

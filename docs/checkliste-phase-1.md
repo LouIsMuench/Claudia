@@ -47,7 +47,7 @@ Vorbereitung am PC: `npm run build && npm run preview`, Handy per USB, `adb reve
 - [ ] Nach ein paar Fotos: „Kosten diesen Monat“ steigt (Vergleich mit openrouter.ai → Activity).
 
 ## Sichern
-- [ ] Mehr → Sichern → „Sicherung herunterladen“ → ZIP liegt in Downloads.
+- [ ] Mehr → Sichern → „Sicherung speichern“ → ZIP liegt in Downloads.
 - [ ] Ein Teil löschen, dann „Sicherung auswählen“ → Nachfrage → „Ersetzen“ → Teil ist wieder da, mit Fotos.
 - [ ] API-Key ist nach dem Wiederherstellen noch gespeichert (wird nicht mitgesichert, aber auch nicht gelöscht).
 

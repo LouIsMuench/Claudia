@@ -3,6 +3,7 @@ import { db } from '../../db/db'
 import { settingsRepo } from '../../db/repositories'
 import { formatDate, localDay } from '../../lib/format'
 import { Page } from '../../ui/Page'
+import { fileSaver } from '../../platform'
 import { useSetting } from '../settings/useSetting'
 import { BackupError } from '../../lib/errors'
 
@@ -23,14 +24,17 @@ export function BackupPage() {
     try {
       const now = Date.now()
       const zip = await (await loadBackup()).exportBackup(db, now)
-      const url = URL.createObjectURL(new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' }))
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `claudia-sicherung-${localDay(now)}.zip`
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(url), 10_000)
+      const blob = new Blob([zip as Uint8Array<ArrayBuffer>], { type: 'application/zip' })
+      const how = await fileSaver.save(`claudia-sicherung-${localDay(now)}.zip`, blob)
+      if (how === 'canceled') return
       await settingsRepo(db).set('lastBackupAt', now)
-      setMessage({ ok: true, text: 'Die Sicherung liegt jetzt in deinen Downloads. Leg sie am besten zusätzlich in Google Drive ab.' })
+      setMessage({
+        ok: true,
+        text:
+          how === 'shared'
+            ? 'Fertig! Leg die Sicherung am besten in Google Drive ab, dann ist sie auch bei einem neuen Handy da.'
+            : 'Die Sicherung liegt jetzt in deinen Downloads. Leg sie am besten zusätzlich in Google Drive ab.',
+      })
     } catch {
       setMessage({ ok: false, text: 'Das Sichern hat nicht geklappt. Ist noch genug Speicher frei?' })
     } finally {
@@ -62,7 +66,7 @@ export function BackupPage() {
             {lastBackup ? ` Zuletzt gesichert am ${formatDate(lastBackup)}.` : ' Du hast noch nie gesichert.'}
           </p>
           <button type="button" disabled={busy} onClick={() => void doExport()} className={`${btn} mt-3 bg-accent text-on-accent shadow-soft`}>
-            Sicherung herunterladen
+            Sicherung speichern
           </button>
         </section>
 
