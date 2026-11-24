@@ -1,4 +1,5 @@
 import type { Id, Item } from '../types/domain'
+import type { Preferences } from './preferences'
 
 export interface Weather {
   /** felt temperature in °C for the coming hours */
@@ -13,6 +14,8 @@ export interface EngineContext {
   weather?: Weather
   /** settings threshold "lange nicht getragen" in days */
   longUnwornDays: number
+  /** learned from swipes (learnPreferences); missing → neutral */
+  prefs?: Preferences
 }
 
 /** An outfit as the engine sees it. Outerwear, layers and accessories are not part of it (SPEC 6.2). */

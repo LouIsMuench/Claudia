@@ -81,3 +81,32 @@ export const HOODIE_CATEGORIES: readonly string[] = ['hoodie']
 /** Occasions with a hoodie bonus; 'uni-arbeit' only with a casual bottom. No occasion counts as everyday. */
 export const HOODIE_OCCASIONS: readonly string[] = ['alltag', 'zuhause']
 export const CASUAL_STYLES: readonly string[] = ['casual', 'sportlich', 'streetwear', 'cozy']
+
+/** Learned preferences (factor 7): w += η · (target − σ(w)), w ∈ [-1, 1]. */
+export const LEARNING = {
+  rate: { like: 0.3, dislike: 0.3, wearToday: 0.6 },
+  target: { like: 1, dislike: 0, wearToday: 1 },
+  /** reason "nach deinem Geschmack" from this mean weight on */
+  reasonMinWeight: 0.3,
+}
+
+/** Weights of the score factors (sum 1) plus the hoodie bonus on top. */
+export const FACTOR_WEIGHTS = {
+  color: 0.25,
+  formality: 0.15,
+  warmth: 0.15,
+  preference: 0.15,
+  shoes: 0.1,
+  style: 0.1,
+  history: 0.1,
+}
+export const HOODIE_BONUS = 0.08
+
+/** Variety in the stack: score minus this per earlier use of each piece (hoodies: times hoodieShare). */
+export const VARIETY = { penalty: 0.15, hoodieShare: 0.5 }
+
+/** "Mischen": weighted random pick among the best N outfits, weight = score^power. */
+export const SHUFFLE = { topN: 8, power: 3 }
+
+/** Jacket hint below this felt temperature or when it rains. */
+export const JACKET = { belowTemp: 16 }

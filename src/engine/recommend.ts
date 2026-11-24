@@ -1,0 +1,97 @@
+import type { Id, Item } from '../types/domain'
+import { colorHarmony } from './color'
+import { formality, piecesOf, shoesFit, styleCoherence, warmthFit } from './factors'
+import { buildCandidates, idealWarmth } from './filters'
+import { history, hoodieBonus, isHoodie } from './history'
+import { preference } from './preferences'
+import type { EmptyReason, EngineContext, FactorResult, Pieces, Weather } from './types'
+import { FACTOR_WEIGHTS, HOODIE_BONUS, JACKET, SHUFFLE, VARIETY } from './weights'
+
+export interface Suggestion {
+  pieces: Pieces
+  score: number
+  /** e.g. "Neutral + Akzentfarbe, passt zu 14 °C, Hose lange nicht getragen" */
+  reason: string
+}
+
+const MAX_REASONS = 3
+
+/** Weighted sum of all factors plus the hoodie bonus; the reason joins the strongest keywords. */
+export function scoreOutfit(p: Pieces, ctx: EngineContext): Suggestion {
+  const parts: [number, FactorResult][] = [
+    [FACTOR_WEIGHTS.color, colorHarmony(p)],
+    [FACTOR_WEIGHTS.formality, formality(p, ctx.occasion)],
+    [FACTOR_WEIGHTS.warmth, warmthFit(p, ctx.weather)],
+    [FACTOR_WEIGHTS.preference, preference(p, ctx.prefs)],
+    [FACTOR_WEIGHTS.shoes, shoesFit(p, ctx.occasion, ctx.weather)],
+    [FACTOR_WEIGHTS.style, styleCoherence(p)],
+    [FACTOR_WEIGHTS.history, history(p, ctx)],
+    [HOODIE_BONUS, hoodieBonus(p, ctx.occasion)],
+  ]
+  const score = parts.reduce((s, [w, f]) => s + w * f.score, 0)
+  const reasons = parts
+    .filter(([, f]) => f.reason)
+    .sort((a, b) => b[0] * b[1].score - a[0] * a[1].score)
+    .slice(0, MAX_REASONS)
+    .map(([, f]) => f.reason!)
+  const text = reasons.join(', ') || 'Solide Kombi aus deinem Schrank'
+  return { pieces: p, score, reason: text[0]!.toUpperCase() + text.slice(1) }
+}
+
+/** All outfits that pass the hard filters, best first. */
+export function scoreAll(items: Item[], ctx: EngineContext): { scored: Suggestion[]; empty?: EmptyReason } {
+  const { outfits, empty } = buildCandidates(items, ctx)
+  return { scored: outfits.map((p) => scoreOutfit(p, ctx)).sort((a, b) => b.score - a.score), empty }
+}
+
+/** Claudia's stack: greedy picks, every earlier use of a piece lowers the next outfits with it (less for hoodies). */
+export function recommend(items: Item[], ctx: EngineContext, count: number): { suggestions: Suggestion[]; empty?: EmptyReason } {
+  const { scored, empty } = scoreAll(items, ctx)
+  if (empty) return { suggestions: [], empty }
+  const used = new Map<Id, number>()
+  const rest = [...scored]
+  const suggestions: Suggestion[] = []
+  const adjusted = (s: Suggestion) =>
+    s.score - piecesOf(s.pieces).reduce((sum, i) => sum + (used.get(i.id) ?? 0) * VARIETY.penalty * (isHoodie(i) ? VARIETY.hoodieShare : 1), 0)
+  while (suggestions.length < count && rest.length) {
+    let best = 0
+    for (let i = 1; i < rest.length; i++) if (adjusted(rest[i]!) > adjusted(rest[best]!)) best = i
+    const [pick] = rest.splice(best, 1)
+    suggestions.push(pick!)
+    for (const i of piecesOf(pick!.pieces)) used.set(i.id, (used.get(i.id) ?? 0) + 1)
+  }
+  return { suggestions }
+}
+
+export type Locks = Partial<Record<'top' | 'bottom' | 'onepiece' | 'shoes', Id>>
+
+const matches = (p: Pieces, locks: Locks) => (Object.keys(locks) as (keyof Locks)[]).every((slot) => p[slot]?.id === locks[slot])
+
+/**
+ * "Mischen": a new outfit that keeps the locked pieces, picked at random among the best fitting ones.
+ * If the locks clash with occasion or weather, those rules are relaxed rather than returning nothing.
+ */
+export function shuffle(items: Item[], ctx: EngineContext, locks: Locks, random: () => number): Pieces | undefined {
+  let pool = scoreAll(items, ctx).scored.filter((s) => matches(s.pieces, locks))
+  if (!pool.length) pool = scoreAll(items, { ...ctx, occasion: undefined, weather: undefined }).scored.filter((s) => matches(s.pieces, locks))
+  const top = pool.slice(0, SHUFFLE.topN)
+  if (!top.length) return undefined
+  const weights = top.map((s) => Math.max(s.score, 0.01) ** SHUFFLE.power)
+  let r = random() * weights.reduce((a, b) => a + b, 0)
+  for (let i = 0; i < top.length; i++) {
+    r -= weights[i]!
+    if (r < 0) return top[i]!.pieces
+  }
+  return top[top.length - 1]!.pieces
+}
+
+/** Outerwear is not scored (SPEC 6.2): a hint card names the jacket that fits the weather best. */
+export function jacketHint(items: Item[], weather: Weather | undefined): { item?: Item; text: string } | undefined {
+  if (!weather || (weather.feelsLike >= JACKET.belowTemp && !weather.rain)) return undefined
+  const head = `Heute ${Math.round(weather.feelsLike)} °C${weather.rain ? ' und Regen' : ''} – `
+  const ideal = idealWarmth(weather.feelsLike)
+  const jackets = items.filter((i) => i.status === 'active' && i.slot === 'outerwear')
+  const best = jackets.sort((a, b) => Math.abs(a.warmth - ideal) - Math.abs(b.warmth - ideal))[0]
+  if (!best) return { text: `${head}zieh dir eine warme Jacke an.` }
+  return { item: best, text: `${head}nimm ${best.category === 'mantel' ? 'deinen Mantel' : 'deine Jacke'} mit.` }
+}
