@@ -10,6 +10,7 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 - [x] 0.3 PWA: vite-plugin-pwa, Manifest, Icons, Offline-App-Shell; Test per `adb reverse` installierbar
 - [x] 0.4 Dexie-Schema v1 (items, images, outfits, wearLogs, feedback, jobs, settings, chat) + Repositories + Tests mit fake-indexeddb
 - [x] 0.5 `navigator.storage.persist()` beim Start, Status in Einstellungen
+- [x] → Handy-Checkliste Phase 0 (`docs/checkliste-phase-0.md`)
 
 ## Phase 1 – Katalog
 
