@@ -58,4 +58,5 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 - [x] 4.2 OpenRouter-Image-Doku prüfen, Request mit Avatar + Freistellern, Prompt, Timeout/Fehler, Ergebnis als Blob
 - [x] 4.3 Kostenschätzung + Bestätigung, Kostenzähler, Cache (Outfit + Avatar), „neu generieren“
 - [x] 4.4 Anprobe-Einstiege aus Heute, Kombinieren, Chat, Lookbook
-- [ ] → Handy-Checkliste Phase 4
+- [x] → Handy-Checkliste Phase 4 (`docs/checkliste-phase-4.md`)
+- [ ] 4.2b **Echte Anprobe nachholen** (nach Freigabe, kostet Geld): `$env:OPENROUTER_API_KEY = '…'; npx vitest run tests/tryon-live.test.ts --reporter=verbose`, Kostenschätzung gegen `usage.cost` abgleichen, Prompt ggf. nachschärfen
