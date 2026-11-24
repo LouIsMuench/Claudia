@@ -17,8 +17,8 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 - [x] 1.1 Domänentypen, Enums, deutsche Labels
 - [x] 1.2 Fotos aufnehmen/auswählen (Kamera + Galerie-Mehrfachauswahl), Bild laden, EXIF-Rotation, Resize auf 1600 px → WebP (Worker)
 - [x] 1.3 Persistente Job-Queue mit Status, Concurrency-Limits (Freistellen 1, API 3), Fortsetzen nach Neustart/online; Fortschrittsanzeige (Tests für Queue-Logik)
-- [ ] 1.4 Freistell-Interface + erste Implementierung (Platzhalter: „kein Freistellen“, damit die Pipeline durchläuft)
-- [ ] 1.5 Zuschnitt auf Alpha-Bounding-Box + Rand, Thumbnail 400 px (Tests für Bounding-Box)
+- [x] 1.4 Freistell-Interface + erste Implementierung (Platzhalter: „kein Freistellen“, damit die Pipeline durchläuft)
+- [x] 1.5 Zuschnitt auf Alpha-Bounding-Box + Rand, Thumbnail 400 px (Tests für Bounding-Box)
 - [ ] 1.6 **Freistell-Vergleich** an Fotos aus `testdata/` (imgly vs. transformers.js/BiRefNet, RMBG als Referenz) → Entscheidung in SPEC, Implementierung im Worker, WebGPU mit WASM-Fallback, Modell-Runtime-Cache
 - [ ] 1.7 Onboarding + Einstellungen: API-Key-Eingabe, Verschlüsselung (AES-GCM, nicht exportierbarer Key), Hinweis Ausgabenlimit, Modell-Felder mit Modellliste von OpenRouter
 - [ ] 1.8 Klassifizierung: OpenRouter-Doku prüfen, JSON-Schema aus den Enums, Vision-Call mit Freisteller auf Weiß (768 px), Validierung, Kostenerfassung

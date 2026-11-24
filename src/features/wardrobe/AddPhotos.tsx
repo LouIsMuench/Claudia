@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { db } from '../../db/db'
 import { jobsRepo } from '../../db/repositories'
 import { photoSource } from '../../platform'
+import { queue } from '../../pipeline/appQueue'
 import { resizePhoto } from '../../pipeline/images'
 
 /** Camera and gallery buttons; every picked photo becomes a waiting job in the queue. */
@@ -18,6 +19,7 @@ export function AddPhotos() {
     for (const file of files) {
       try {
         await jobsRepo(db).add(await resizePhoto(file), Date.now())
+        void queue.kick()
       } catch {
         failed++
       }

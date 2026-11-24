@@ -1,25 +1,57 @@
 // Image work off the main thread. createImageBitmap applies the EXIF orientation
 // (default imageOrientation 'from-image'), so photos from the camera come out upright.
-import { fitWithin } from './geometry'
+import { alphaBox, fitWithin, withMargin } from './geometry'
 
-export type ImageRequest = { id: number; op: 'resize'; blob: Blob; max: number; quality: number }
-export type ImageResponse = { id: number; blob: Blob } | { id: number; error: string }
+export type ImageOp =
+  | { op: 'resize'; blob: Blob; max: number; quality: number }
+  /** Crops a cutout to its alpha bounding box plus margin; returns [cutout, square thumbnail]. */
+  | { op: 'crop'; blob: Blob; thumbSize: number; quality: number }
+export type ImageRequest = ImageOp & { id: number }
+export type ImageResponse = { id: number; blobs: Blob[] } | { id: number; error: string }
 
-async function resize(blob: Blob, max: number, quality: number): Promise<Blob> {
+function canvas(width: number, height: number) {
+  const c = new OffscreenCanvas(width, height)
+  const ctx = c.getContext('2d')!
+  ctx.imageSmoothingQuality = 'high'
+  return { c, ctx }
+}
+
+async function resize(blob: Blob, max: number, quality: number): Promise<Blob[]> {
   const bitmap = await createImageBitmap(blob)
   const size = fitWithin(bitmap, max)
-  const canvas = new OffscreenCanvas(size.width, size.height)
-  const ctx = canvas.getContext('2d')!
-  ctx.imageSmoothingQuality = 'high'
+  const { c, ctx } = canvas(size.width, size.height)
   ctx.drawImage(bitmap, 0, 0, size.width, size.height)
   bitmap.close()
-  return canvas.convertToBlob({ type: 'image/webp', quality })
+  return [await c.convertToBlob({ type: 'image/webp', quality })]
+}
+
+async function crop(blob: Blob, thumbSize: number, quality: number): Promise<Blob[]> {
+  const bitmap = await createImageBitmap(blob)
+  const full = canvas(bitmap.width, bitmap.height)
+  full.ctx.drawImage(bitmap, 0, 0)
+  bitmap.close()
+  const data = full.ctx.getImageData(0, 0, full.c.width, full.c.height).data
+  const box = withMargin(alphaBox(data, full.c), full.c)
+
+  const cut = canvas(box.width, box.height)
+  cut.ctx.drawImage(full.c, box.x, box.y, box.width, box.height, 0, 0, box.width, box.height)
+
+  // thumbnail: cutout centred on a transparent square (background comes from CSS)
+  const { width: w, height: h } = fitWithin(box, thumbSize)
+  const thumb = canvas(thumbSize, thumbSize)
+  thumb.ctx.drawImage(cut.c, (thumbSize - w) / 2, (thumbSize - h) / 2, w, h)
+
+  return Promise.all([
+    cut.c.convertToBlob({ type: 'image/webp', quality }),
+    thumb.c.convertToBlob({ type: 'image/webp', quality }),
+  ])
 }
 
 self.onmessage = async ({ data }: MessageEvent<ImageRequest>) => {
   try {
-    const blob = await resize(data.blob, data.max, data.quality)
-    self.postMessage({ id: data.id, blob } satisfies ImageResponse)
+    const blobs =
+      data.op === 'resize' ? await resize(data.blob, data.max, data.quality) : await crop(data.blob, data.thumbSize, data.quality)
+    self.postMessage({ id: data.id, blobs } satisfies ImageResponse)
   } catch (e) {
     self.postMessage({ id: data.id, error: String(e) } satisfies ImageResponse)
   }
