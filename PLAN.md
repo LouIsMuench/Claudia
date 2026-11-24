@@ -9,7 +9,7 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 - [x] 0.2 App-Shell: Router, Bottom-Navigation (Heute · Schrank · Kombinieren · Claudia · Mehr), leere Seiten mit Leer-Zuständen, Hell/Dunkel-Theme, Claudia-Icon
 - [x] 0.3 PWA: vite-plugin-pwa, Manifest, Icons, Offline-App-Shell; Test per `adb reverse` installierbar
 - [x] 0.4 Dexie-Schema v1 (items, images, outfits, wearLogs, feedback, jobs, settings, chat) + Repositories + Tests mit fake-indexeddb
-- [ ] 0.5 `navigator.storage.persist()` beim Start, Status in Einstellungen
+- [x] 0.5 `navigator.storage.persist()` beim Start, Status in Einstellungen
 
 ## Phase 1 – Katalog
 
