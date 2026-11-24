@@ -49,8 +49,8 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 - [x] 3.2 Chat-Call mit Structured Output (Text + Outfit-IDs), ID-Validierung, Persona-Prompt
 - [x] 3.3 Chat-UI mit Outfit-Karten und Aktionen, Verlauf speichern/löschen
 - [ ] 3.2b **Live-Test nachholen:** Beispielfragen mit echtem Key laufen lassen und Antworten prüfen (`$env:OPENROUTER_API_KEY = '…'; npx vitest run tests/claudia-live.test.ts --reporter=verbose`), Systemprompt ggf. nachschärfen
-- [ ] 3.4 Shop-Check: Pipeline ohne Speichern, neue Outfits zählen + Top 3–5, ähnliche Teile, Fazit, „Gekauft → übernehmen“
-- [ ] → Handy-Checkliste Phase 3
+- [x] 3.4 Shop-Check: Pipeline ohne Speichern, neue Outfits zählen + Top 3–5, ähnliche Teile, Fazit, „Gekauft → übernehmen“
+- [x] → Handy-Checkliste Phase 3 (`docs/checkliste-phase-3.md`)
 
 ## Phase 4 – Anprobe
 

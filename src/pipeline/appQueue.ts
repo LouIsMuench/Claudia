@@ -11,39 +11,48 @@ import { noneSegmenter } from './segment/none'
 
 const segmenter = noneSegmenter
 
+/** Resized photo → cropped cutout and thumbnail. Shared by the queue and the shop-check. */
+export const prepareCutout = async (photo: Blob) => cropCutout(await segmenter.segment(photo))
+
+/** Vision call for one cutout, validated; the cost goes into the monthly counter. Throws BlockedError without a key. */
+export async function classifyCutout(cutout: Blob) {
+  const key = await getApiKey()
+  if (!key) throw new BlockedError('Zum Erkennen brauche ich deinen API-Key. Trag ihn unter Mehr → Einstellungen ein.')
+  const occasions = await settingsRepo(db).occasions()
+  const { classify: model } = await getModels()
+  const { json, cost } = await chatJson(key, {
+    model,
+    schemaName: 'clothing_item',
+    schema: classificationSchema(occasions),
+    messages: [
+      { role: 'system', content: classificationPrompt(occasions) },
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: 'Beschreibe dieses Kleidungsstück.' },
+          { type: 'image_url', image_url: { url: await cutoutForVision(cutout) } },
+        ],
+      },
+    ],
+  })
+  if (cost) await addCost(db, cost, Date.now())
+  return { draft: validateDraft(json, occasions.map((o) => o.id)), json, cost }
+}
+
 const steps: QueueSteps = {
   async segment(job) {
     const photo = await imagesRepo(db).get(job.sourceImageId)
     if (!photo) throw new Error('Das Foto fehlt. Bitte füge es noch einmal hinzu.')
-    const { cutout, thumbnail } = await cropCutout(await segmenter.segment(photo))
+    const { cutout, thumbnail } = await prepareCutout(photo)
     // shortcut: if the app closes right here, these two images stay orphaned in the db (backups skip them); add a cleanup pass if storage ever matters
     return { cutoutId: await imagesRepo(db).put(cutout), thumbnailId: await imagesRepo(db).put(thumbnail) }
   },
 
   async classify(job) {
-    const key = await getApiKey()
-    if (!key) throw new BlockedError('Zum Erkennen brauche ich deinen API-Key. Trag ihn unter Mehr → Einstellungen ein.')
     const cutout = job.cutoutId && (await imagesRepo(db).get(job.cutoutId))
     if (!cutout) throw new Error('Das Foto fehlt. Bitte füge es noch einmal hinzu.')
-    const occasions = await settingsRepo(db).occasions()
-    const { classify: model } = await getModels()
-    const { json, cost } = await chatJson(key, {
-      model,
-      schemaName: 'clothing_item',
-      schema: classificationSchema(occasions),
-      messages: [
-        { role: 'system', content: classificationPrompt(occasions) },
-        {
-          role: 'user',
-          content: [
-            { type: 'text', text: 'Beschreibe dieses Kleidungsstück.' },
-            { type: 'image_url', image_url: { url: await cutoutForVision(cutout) } },
-          ],
-        },
-      ],
-    })
-    if (cost) await addCost(db, cost, Date.now())
-    return { draft: validateDraft(json, occasions.map((o) => o.id)), aiRaw: json, cost }
+    const { draft, json, cost } = await classifyCutout(cutout)
+    return { draft, aiRaw: json, cost }
   },
 }
 

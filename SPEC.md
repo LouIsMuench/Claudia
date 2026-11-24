@@ -136,6 +136,13 @@ Endgültige Entscheidung nach Test an den Fotos aus `testdata/` (Qualität auf P
 - **Verschoben:** „Anprobe“-Button an den Chat-Karten kommt mit Phase 4. **Live-Test steht noch aus** (PLAN 3.2b).
 - Live-Test mit Beispielfragen: `tests/claudia-live.test.ts`, läuft nur mit `OPENROUTER_API_KEY` in der Umgebung (SPEC 7.1 nennt keine Beispielfragen; die sechs Fragen dort sind ein Vorschlag, eine fragt nach einem Teil, das es nicht gibt).
 
+### Umsetzung Phase 3 – Shop-Check (2026-11-24)
+
+- **Gleiche Pipeline:** `prepareCutout` (Freistellen + Zuschnitt) und `classifyCutout` (Vision-Call, Validierung, Kostenzähler) stecken in `pipeline/appQueue.ts` und werden von der Warteschlange und vom Shop-Check benutzt. Der Shop-Check hält Foto, Freisteller und Thumbnail nur im Speicher; erst „Gekauft“ schreibt Bilder und Item (eine Transaktion) und öffnet die Detailseite zum Korrigieren. Bis dahin zeigt die App das Thumbnail über eine Object-URL (`useImageUrl` nimmt `blob:`-URLs direkt).
+- **Gleiche Engine:** `outfitsWith(items, kandidat, ctx)` in `engine/recommend.ts` = alle Outfits, die die harten Filter bestehen, das neue Teil enthalten und mindestens `SHOPCHECK.minScore` = **0,65** erreichen (≈ obere Hälfte im Beispielschrank, Median 0,64). Ohne Wetter und Anlass, damit das ganze Jahr zählt; ohne gelernte Vorlieben. Jacken, Lagen und Accessoires ergeben keine Outfits (wie SPEC 6.2) – das Fazit sagt das offen.
+- **[Entscheidung]** **Fazit regelbasiert statt zweitem LLM-Aufruf** (`features/shopcheck/assess.ts`): kostet nichts, ist sofort da und ehrlich an die Zahlen gebunden. Stufen: 0 Outfits → „kaum stimmig“, 1–4 → „geht, aber wenige“, ≥ 5 → „passt richtig gut“; dazu Hinweis auf ähnliche Teile. Kann später durch eine Claudia-Antwort ersetzt werden, falls es zu hölzern klingt.
+- **Ähnliche Teile:** aktiv, gleicher Slot, gleiche Farbfamilie der Hauptfarbe und dazu gleiche Kategorie oder gleiches Muster; gleiche Kategorie zuerst, höchstens 4.
+
 ### Offen / wird in der jeweiligen Phase geklärt
 
 - OpenRouter: aktuelle Doku zu Structured Outputs, Bild-Inputs, Image API, Kostenangabe in der Antwort, Modell-Listen-Endpunkte → vor Schritt 1.8 bzw. 4.x nachschlagen.
