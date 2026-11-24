@@ -1,10 +1,11 @@
 import JSZip from 'jszip'
 import type { ClaudiaDB } from '../../db/db'
 import { BackupError } from '../../lib/errors'
+import type { Avatar } from '../tryon/avatar'
 import type { ChatMessage, Feedback, Id, Item, Outfit, SettingEntry, WearLog } from '../../types/domain'
 
 // Backup = data.json + images/<id>. Secrets (API key) live in a separate database and are never included.
-// Jobs are transient and not included; only images referenced by items/outfits are, which also drops orphans.
+// Jobs are transient and not included; only images referenced by items/outfits/the avatar are, which also drops orphans.
 
 const FORMAT = 'claudia-backup'
 const VERSION = 1
@@ -34,9 +35,11 @@ export async function exportBackup(db: ClaudiaDB, now: number): Promise<Uint8Arr
     db.settings.toArray(),
     db.chat.toArray(),
   ])
+  const avatar = settings.find((s) => s.key === 'avatar')?.value as Avatar | undefined
   const imageIds = [
     ...items.flatMap((i) => [i.photoOriginalId, i.photoCutoutId, i.thumbnailId]),
     ...outfits.flatMap((o) => (o.tryOnImageId ? [o.tryOnImageId] : [])),
+    ...(avatar?.kind === 'photo' ? [avatar.imageId] : []),
   ]
   const zip = new JSZip()
   const images: Record<Id, string> = {}

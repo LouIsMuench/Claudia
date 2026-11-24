@@ -8,6 +8,7 @@ import { LookbookPage } from '../features/lookbook/LookbookPage'
 import { MorePage } from '../features/settings/MorePage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { ShopCheckPage } from '../features/shopcheck/ShopCheckPage'
+import { AvatarPage } from '../features/tryon/AvatarPage'
 import { TodayPage } from '../features/today/TodayPage'
 import { ItemDetailPage } from '../features/wardrobe/ItemDetailPage'
 import { ReviewPage } from '../features/wardrobe/ReviewPage'
@@ -32,6 +33,7 @@ export function App() {
           <Route path="mehr/lookbook" element={<LookbookPage />} />
           <Route path="mehr/shop-check" element={<ShopCheckPage />} />
           <Route path="mehr/einstellungen" element={<SettingsPage />} />
+          <Route path="mehr/avatar" element={<AvatarPage />} />
           <Route path="mehr/backup" element={<BackupPage />} />
           <Route path="*" element={<TodayPage />} />
         </Routes>

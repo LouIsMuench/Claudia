@@ -54,7 +54,7 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 
 ## Phase 4 – Anprobe
 
-- [ ] 4.1 Avatar: eigenes Foto (mit Tipps) oder Platzhalter-Figur
+- [x] 4.1 Avatar: eigenes Foto (mit Tipps) oder Platzhalter-Figur
 - [ ] 4.2 OpenRouter-Image-Doku prüfen, Request mit Avatar + Freistellern, Prompt, Timeout/Fehler, Ergebnis als Blob
 - [ ] 4.3 Kostenschätzung + Bestätigung, Kostenzähler, Cache (Outfit + Avatar), „neu generieren“
 - [ ] 4.4 Anprobe-Einstiege aus Heute, Kombinieren, Chat, Lookbook

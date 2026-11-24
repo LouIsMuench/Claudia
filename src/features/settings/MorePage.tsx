@@ -4,6 +4,7 @@ import { Page } from '../../ui/Page'
 
 const ENTRIES = [
   { to: '/mehr/lookbook', label: 'Lookbook', hint: 'Deine gespeicherten Outfits' },
+  { to: '/mehr/avatar', label: 'Anprobe-Avatar', hint: 'Dein Foto für die Anprobe' },
   { to: '/mehr/shop-check', label: 'Shop-Check', hint: 'Passt ein neues Teil zu deinem Schrank?' },
   { to: '/mehr/einstellungen', label: 'Einstellungen', hint: 'API-Key, KI-Modelle, Speicher' },
   { to: '/mehr/backup', label: 'Sichern', hint: 'Schrank als Datei sichern und wiederherstellen' },

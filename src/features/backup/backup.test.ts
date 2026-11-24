@@ -50,6 +50,7 @@ async function fill(db: ClaudiaDB) {
   )
   await wearRepo(db).log([id], '2026-11-24', 2000)
   await db.outfits.add({ id: 'o1', createdAt: 3000, items: { top: id }, source: 'manual', saved: true })
+  await settingsRepo(db).set('avatar', { kind: 'photo', imageId: await images.put(new Blob([new Uint8Array([9])], { type: 'image/jpeg' })) })
   await settingsRepo(db).set('notWornDays', 45)
   await settingsRepo(db).set('apiKeySet', true)
   await jobsRepo(db).add(new Blob(['pending photo']), 4000)
@@ -77,7 +78,9 @@ test('export → import restores the same data and image bytes', async () => {
   expect(await settingsRepo(target).get('apiKeySet')).toBeUndefined()
   expect(await settingsRepo(target).get('onboarded')).toBe(true)
   expect(await target.jobs.count()).toBe(0)
-  expect(await target.images.count()).toBe(3) // the job's photo is not exported
+  expect(await target.images.count()).toBe(4) // item images + avatar; the job's photo is not exported
+  const avatar = await settingsRepo(target).get<{ imageId: string }>('avatar')
+  expect(await bytes((await target.images.get(avatar!.imageId))?.blob)).toEqual([9])
 })
 
 test('import replaces existing data', async () => {
