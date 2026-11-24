@@ -54,6 +54,7 @@ Endgültige Entscheidung nach Test an den Fotos aus `testdata/` (Qualität auf P
 - `photoCutout`: **WebP mit Alpha** (deutlich kleiner als PNG, Chrome kann es nativ kodieren)
 - `thumbnail`: WebP, 400×400, Freisteller zentriert auf transparentem Grund (Hintergrund kommt per CSS)
 - Bilder liegen in einer eigenen Dexie-Tabelle `images` (`{ id, blob }`), Items referenzieren nur IDs. So bleiben Listenabfragen schnell, und Backup/Import kann Bilder getrennt behandeln.
+- **[Entscheidung Phase 0]** Zeitpunkte (`createdAt`, `updatedAt`, `lastWornAt`) als Epoch-Millisekunden (JSON-sicher fürs Backup, einfach für die Engine), Kalendertage (`WearLog.date`) als lokales `YYYY-MM-DD`. IDs per `crypto.randomUUID()`. `Outfit.tryOnImage` wird zu `tryOnImageId` (Tabelle `images`). Einstellungen als Key-Value-Tabelle `settings`. Repositories bekommen die Zeit als Parameter (testbar). Typen: `src/types/domain.ts`, Schema: `src/db/db.ts`.
 
 ### Scoring-Modell
 

@@ -5,10 +5,10 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 ## Phase 0 – Grundgerüst
 
 - [x] 0.1 Vite + React + TS (strict) + Tailwind v4 + ESLint + Vitest aufsetzen, `npm run check`, `.gitignore`, erster Smoke-Test
-- [x] 0.1b CSP als Build-Meta-Tag aus `src/csp.ts` + Test; `src/platform/` mit Schnittstellen (Foto, Key-Speicher, persist) und PWA-Implementierung (SecretStore-Implementierung kommt mit Dexie in 0.4)
+- [x] 0.1b CSP als Build-Meta-Tag aus `src/csp.ts` + Test; `src/platform/` mit Schnittstellen (Foto, Key-Speicher, persist) und PWA-Implementierung (SecretStore-Implementierung mit AES-GCM kommt in 1.7)
 - [x] 0.2 App-Shell: Router, Bottom-Navigation (Heute · Schrank · Kombinieren · Claudia · Mehr), leere Seiten mit Leer-Zuständen, Hell/Dunkel-Theme, Claudia-Icon
 - [x] 0.3 PWA: vite-plugin-pwa, Manifest, Icons, Offline-App-Shell; Test per `adb reverse` installierbar
-- [ ] 0.4 Dexie-Schema v1 (items, images, outfits, wearLogs, feedback, jobs, settings, chat) + Repositories + Tests mit fake-indexeddb
+- [x] 0.4 Dexie-Schema v1 (items, images, outfits, wearLogs, feedback, jobs, settings, chat) + Repositories + Tests mit fake-indexeddb
 - [ ] 0.5 `navigator.storage.persist()` beim Start, Status in Einstellungen
 
 ## Phase 1 – Katalog

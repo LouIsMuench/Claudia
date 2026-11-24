@@ -1,0 +1,78 @@
+import 'fake-indexeddb/auto'
+import { afterEach, beforeEach, expect, test } from 'vitest'
+import { openDb, type ClaudiaDB } from './db'
+import { imagesRepo, itemsRepo, settingsRepo, wearRepo, type NewItem } from './repositories'
+
+let db: ClaudiaDB
+
+beforeEach(() => {
+  db = openDb(`test-${crypto.randomUUID()}`)
+})
+afterEach(() => db.delete())
+
+async function addShirt(): Promise<string> {
+  const images = imagesRepo(db)
+  const ids = await Promise.all([1, 2, 3].map((n) => images.put(new Blob([`img${n}`], { type: 'image/webp' }))))
+  const item: NewItem = {
+    photoOriginalId: ids[0]!,
+    photoCutoutId: ids[1]!,
+    thumbnailId: ids[2]!,
+    slot: 'top',
+    category: 'tshirt',
+    colors: [{ hex: '#ffffff', name: 'weiß', share: 1 }],
+    pattern: 'uni',
+    styles: ['casual'],
+    occasions: [],
+    seasons: ['sommer'],
+    warmth: 1,
+    formality: 2,
+    favorite: false,
+    status: 'active',
+    userEdited: false,
+  }
+  return itemsRepo(db).add(item, 1000)
+}
+
+test('schema v1 has every table from the data model', () => {
+  expect(db.tables.map((t) => t.name).sort()).toEqual(
+    ['chat', 'feedback', 'images', 'items', 'jobs', 'outfits', 'settings', 'wearLogs'],
+  )
+  expect(db.verno).toBe(1)
+})
+
+test('stores items and image blobs', async () => {
+  const id = await addShirt()
+  const item = await itemsRepo(db).get(id)
+  expect(item).toMatchObject({ slot: 'top', wearCount: 0, createdAt: 1000, updatedAt: 1000 })
+  expect(await (await imagesRepo(db).get(item!.thumbnailId))?.text()).toBe('img3')
+  expect(await itemsRepo(db).active()).toHaveLength(1)
+})
+
+test('update bumps updatedAt, archived items are not active', async () => {
+  const id = await addShirt()
+  await itemsRepo(db).update(id, { status: 'archived' }, 2000)
+  expect((await itemsRepo(db).get(id))?.updatedAt).toBe(2000)
+  expect(await itemsRepo(db).active()).toHaveLength(0)
+})
+
+test('remove deletes the item and its images', async () => {
+  const id = await addShirt()
+  await itemsRepo(db).remove(id)
+  expect(await db.items.count()).toBe(0)
+  expect(await db.images.count()).toBe(0)
+})
+
+test('wear log updates wearCount and lastWornAt', async () => {
+  const id = await addShirt()
+  await wearRepo(db).log([id], '2026-11-24', 5000)
+  await wearRepo(db).log([id], '2026-11-25', 6000)
+  expect(await itemsRepo(db).get(id)).toMatchObject({ wearCount: 2, lastWornAt: 6000 })
+  expect(await db.wearLogs.where('itemIds').equals(id).count()).toBe(2)
+})
+
+test('settings round-trip', async () => {
+  const settings = settingsRepo(db)
+  expect(await settings.get('notWornDays')).toBeUndefined()
+  await settings.set('notWornDays', 60)
+  expect(await settings.get<number>('notWornDays')).toBe(60)
+})
