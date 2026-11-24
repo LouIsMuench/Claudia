@@ -1,4 +1,4 @@
-import { DEFAULT_OCCASIONS, type Id, type Item, type ItemTags, type Occasion } from '../types/domain'
+import { DEFAULT_OCCASIONS, type Feedback, type Id, type Item, type ItemTags, type Occasion, type Outfit, type OutfitItems } from '../types/domain'
 import type { ClaudiaDB } from './db'
 
 const newId = () => crypto.randomUUID()
@@ -86,6 +86,28 @@ export const wearRepo = (db: ClaudiaDB) => ({
       return id
     })
   },
+})
+
+export const outfitsRepo = (db: ClaudiaDB) => ({
+  /** Saves an outfit to the lookbook; the same combination (and occasion) is stored only once. */
+  async save(items: OutfitItems, source: Outfit['source'], now: number, occasion?: Id): Promise<Id> {
+    const key = outfitKey(items)
+    const existing = (await db.outfits.toArray()).find((o) => outfitKey(o.items) === key && o.occasion === occasion)
+    if (existing) {
+      if (!existing.saved) await db.outfits.update(existing.id, { saved: true })
+      return existing.id
+    }
+    return db.outfits.add({ id: newId(), createdAt: now, items, occasion, source, saved: true })
+  },
+  unsave: (id: Id) => db.outfits.update(id, { saved: false }),
+})
+
+/** Same pieces → same key, whatever the order of accessories. */
+export const outfitKey = (o: OutfitItems) =>
+  [o.top, o.bottom, o.onepiece, o.shoes, o.outerwear, o.layer, ...(o.accessories ?? []).toSorted()].map((x) => x ?? '').join('|')
+
+export const feedbackRepo = (db: ClaudiaDB) => ({
+  add: (f: Omit<Feedback, 'id'>) => db.feedback.add({ ...f, id: newId() }),
 })
 
 export const settingsRepo = (db: ClaudiaDB) => ({

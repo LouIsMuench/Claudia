@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { openDb, type ClaudiaDB } from './db'
 import type { ItemTags } from '../types/domain'
-import { imagesRepo, itemsRepo, jobsRepo, settingsRepo, wearRepo, type NewItem } from './repositories'
+import { imagesRepo, itemsRepo, jobsRepo, outfitsRepo, settingsRepo, wearRepo, type NewItem } from './repositories'
 
 let db: ClaudiaDB
 
@@ -119,4 +119,13 @@ test('a reviewed job becomes an item with its images; discarding removes everyth
   await jobs.discard(other)
   expect(await db.jobs.count()).toBe(0)
   expect(await db.images.count()).toBe(3)
+})
+
+test('saving the same outfit twice keeps one lookbook entry', async () => {
+  const a = await outfitsRepo(db).save({ top: 't', bottom: 'b', shoes: 's' }, 'claudia', 1, 'alltag')
+  await outfitsRepo(db).unsave(a)
+  const b = await outfitsRepo(db).save({ shoes: 's', bottom: 'b', top: 't' }, 'manual', 2, 'alltag')
+  expect(b).toBe(a)
+  expect(await db.outfits.toArray()).toMatchObject([{ id: a, saved: true }])
+  expect(await outfitsRepo(db).save({ top: 't', bottom: 'b', shoes: 's' }, 'manual', 3, 'date')).not.toBe(a)
 })

@@ -37,7 +37,7 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 - [x] 2.4 Engine: Formalität, Schuhe, Wetter-Wärme, Stil-Kohärenz – testgetrieben
 - [x] 2.5 Engine: Trage-Historie (lange nicht getragen / kürzlich getragen, Hoodie-Sonderregeln) + Hoodie-Bonus – testgetrieben
 - [x] 2.6 Engine: gelernte Vorlieben (Item- und Paar-Gewichte) + Vielfalt im Stapel + Begründungstext – testgetrieben
-- [ ] 2.7 Outfit-Karte (Oberteil/Hose/Schuhe bzw. Kleid/Schuhe aus Freistellern)
+- [x] 2.7 Outfit-Karte (Oberteil/Hose/Schuhe bzw. Kleid/Schuhe aus Freistellern)
 - [ ] 2.8 „Heute“: Wetterkarte, Anlass-Chips, Swipe-Stapel (rechts/links/hoch), Feedback + WearLog, Speichern, Jacken-Hinweiskarte
 - [ ] 2.9 Selbst kombinieren: drei Karussells, Kleid-Modus, Schlösser, score-basiertes Mischen, Speichern/Getragen
 - [ ] 2.10 Lookbook mit Anlass-Filter
