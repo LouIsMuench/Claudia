@@ -59,4 +59,4 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 - [x] 4.3 Kostenschätzung + Bestätigung, Kostenzähler, Cache (Outfit + Avatar), „neu generieren“
 - [x] 4.4 Anprobe-Einstiege aus Heute, Kombinieren, Chat, Lookbook
 - [x] → Handy-Checkliste Phase 4 (`docs/checkliste-phase-4.md`)
-- [ ] 4.2b **Echte Anprobe nachholen** (nach Freigabe, kostet Geld): `$env:OPENROUTER_API_KEY = '…'; npx vitest run tests/tryon-live.test.ts --reporter=verbose`, Kostenschätzung gegen `usage.cost` abgleichen, Prompt ggf. nachschärfen
+- [x] 4.2b **Echte Anprobe nachholen** (nach Freigabe, kostet Geld): `$env:OPENROUTER_API_KEY = '…'; npx vitest run tests/tryon-live.test.ts --reporter=verbose`, Kostenschätzung gegen `usage.cost` abgleichen, Prompt ggf. nachschärfen

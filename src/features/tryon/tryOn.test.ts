@@ -39,7 +39,7 @@ test('estimate: per-image prices incl. input references, base variant, most expe
   expect(estimateUsd([[{ billable: 'output_image', unit: 'image', usd: 0.1, variant: '2k' }, { billable: 'output_image', unit: 'image', usd: 0.048, variant: '1k' }]], 3)).toBeCloseTo(0.048)
   // token-priced: rough token counts, max over endpoints
   const gemini = [[{ billable: 'output_image', unit: 'token', usd: 0.00003 }], [{ billable: 'output_image', unit: 'token', usd: 0.000033 }]]
-  expect(estimateUsd(gemini, 4)).toBeCloseTo(0.0495)
+  expect(estimateUsd(gemini, 4)).toBeCloseTo(0.0528)
   expect(estimateUsd([], 4)).toBeUndefined()
 })
 
