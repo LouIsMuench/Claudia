@@ -1,0 +1,58 @@
+# Claudia – Phasenplan
+
+Jeder Schritt endet mit: lauffähiger Stand, `npm test` + `npm run build` grün, Git-Commit. Häkchen setzen, wenn erledigt.
+
+## Phase 0 – Grundgerüst
+
+- [ ] 0.1 Vite + React + TS (strict) + Tailwind v4 + ESLint + Vitest aufsetzen, `.gitignore`, erster Smoke-Test
+- [ ] 0.2 App-Shell: Router, Bottom-Navigation (Heute · Schrank · Kombinieren · Claudia · Mehr), leere Seiten mit Leer-Zuständen, Hell/Dunkel-Theme, Claudia-Icon
+- [ ] 0.3 PWA: vite-plugin-pwa, Manifest, Icons, Offline-App-Shell; Test per `adb reverse` installierbar
+- [ ] 0.4 Dexie-Schema v1 (items, images, outfits, wearLogs, feedback, jobs, settings, chat) + Repositories + Tests mit fake-indexeddb
+- [ ] 0.5 `navigator.storage.persist()` beim Start, Status in Einstellungen
+
+## Phase 1 – Katalog
+
+- [ ] 1.1 Domänentypen, Enums, deutsche Labels
+- [ ] 1.2 Fotos aufnehmen/auswählen (Kamera + Galerie-Mehrfachauswahl), Bild laden, EXIF-Rotation, Resize auf 1600 px → WebP (Worker)
+- [ ] 1.3 Persistente Job-Queue mit Status, Concurrency-Limits (Freistellen 1, API 3), Fortsetzen nach Neustart/online; Fortschrittsanzeige (Tests für Queue-Logik)
+- [ ] 1.4 Freistell-Interface + erste Implementierung (Platzhalter: „kein Freistellen“, damit die Pipeline durchläuft)
+- [ ] 1.5 Zuschnitt auf Alpha-Bounding-Box + Rand, Thumbnail 400 px (Tests für Bounding-Box)
+- [ ] 1.6 **Freistell-Vergleich** an Fotos aus `testdata/` (imgly vs. transformers.js/BiRefNet, RMBG als Referenz) → Entscheidung in SPEC, Implementierung im Worker, WebGPU mit WASM-Fallback, Modell-Runtime-Cache
+- [ ] 1.7 Onboarding + Einstellungen: API-Key-Eingabe, Verschlüsselung (AES-GCM, nicht exportierbarer Key), Hinweis Ausgabenlimit, Modell-Felder mit Modellliste von OpenRouter
+- [ ] 1.8 Klassifizierung: OpenRouter-Doku prüfen, JSON-Schema aus den Enums, Vision-Call mit Freisteller auf Weiß (768 px), Validierung, Kostenerfassung
+- [ ] 1.9 Prüf-Screen: großer Freisteller, Tag-Chips, „Passt“, Weiter durch alle Fotos
+- [ ] 1.10 Katalog-Raster + Filter (Slot/Kategorie, Farbe, Anlass, Saison, Stil, Favoriten, lange nicht getragen)
+- [ ] 1.11 Item-Detail: bearbeiten, Trage-Statistik, „heute getragen“, archivieren, löschen
+- [ ] 1.12 Backup: ZIP-Export/-Import (JSON + Bilder, ohne API-Key), Tests für Round-Trip
+- [ ] 1.13 (1b) Radierer-Pinsel im Prüf-Screen, falls Bügel mit freigestellt werden
+- [ ] → Handy-Checkliste Phase 1
+
+## Phase 2 – Claudia kombiniert
+
+- [ ] 2.1 Wetter: Open-Meteo-Doku prüfen, Forecast + Geocoding, Geolocation mit Stadtsuche-Fallback, 1-h-Cache
+- [ ] 2.2 Engine: harte Filter (Status, Anlass, Temperatur/Saison, Regen + weatherSensitive) – testgetrieben
+- [ ] 2.3 Engine: Farbharmonie (Neutrale, HSL-Abstand, Muster-Regel) – testgetrieben
+- [ ] 2.4 Engine: Formalität, Schuhe, Wetter-Wärme, Stil-Kohärenz – testgetrieben
+- [ ] 2.5 Engine: Trage-Historie (lange nicht getragen / kürzlich getragen, Hoodie-Sonderregeln) + Hoodie-Bonus – testgetrieben
+- [ ] 2.6 Engine: gelernte Vorlieben (Item- und Paar-Gewichte) + Vielfalt im Stapel + Begründungstext – testgetrieben
+- [ ] 2.7 Outfit-Karte (Oberteil/Hose/Schuhe bzw. Kleid/Schuhe aus Freistellern)
+- [ ] 2.8 „Heute“: Wetterkarte, Anlass-Chips, Swipe-Stapel (rechts/links/hoch), Feedback + WearLog, Speichern, Jacken-Hinweiskarte
+- [ ] 2.9 Selbst kombinieren: drei Karussells, Kleid-Modus, Schlösser, score-basiertes Mischen, Speichern/Getragen
+- [ ] 2.10 Lookbook mit Anlass-Filter
+- [ ] → Handy-Checkliste Phase 2
+
+## Phase 3 – Claudia fragen + Shop-Check
+
+- [ ] 3.1 Chat-Kontext-Builder (Katalog-JSON, Wetter, Anlass, 14 Tage Historie, Vorlieben) – getestet
+- [ ] 3.2 Chat-Call mit Structured Output (Text + Outfit-IDs), ID-Validierung, Persona-Prompt
+- [ ] 3.3 Chat-UI mit Outfit-Karten und Aktionen, Verlauf speichern/löschen
+- [ ] 3.4 Shop-Check: Pipeline ohne Speichern, neue Outfits zählen + Top 3–5, ähnliche Teile, Fazit, „Gekauft → übernehmen“
+- [ ] → Handy-Checkliste Phase 3
+
+## Phase 4 – Anprobe
+
+- [ ] 4.1 Avatar: eigenes Foto (mit Tipps) oder Platzhalter-Figur
+- [ ] 4.2 OpenRouter-Image-Doku prüfen, Request mit Avatar + Freistellern, Prompt, Timeout/Fehler, Ergebnis als Blob
+- [ ] 4.3 Kostenschätzung + Bestätigung, Kostenzähler, Cache (Outfit + Avatar), „neu generieren“
+- [ ] 4.4 Anprobe-Einstiege aus Heute, Kombinieren, Chat, Lookbook
+- [ ] → Handy-Checkliste Phase 4

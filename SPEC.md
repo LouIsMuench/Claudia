@@ -1,0 +1,305 @@
+# Claudia – Spezifikation
+
+Claudia ist eine persönliche Kleiderschrank- und Outfit-App als PWA für **eine Nutzerin** auf Android (Chrome, als App installiert). Claudia ist auch die Persönlichkeit der App: Sie macht Outfit-Vorschläge, und man kann ihr Fragen stellen.
+
+> Abschnitt 0 enthält die getroffenen Entscheidungen und Rahmendaten. Die Abschnitte 1–10 sind die ursprüngliche Spezifikation, an einzelnen Stellen mit **[Entscheidung]** ergänzt.
+
+---
+
+## 0. Entscheidungen und Rahmendaten
+
+### Rahmendaten (aus Rückfragen, 2026-11-24)
+
+| Thema | Antwort | Folge |
+|---|---|---|
+| Hosting | Erstmal nur lokal | Kein Deploy-Setup jetzt. Statischer Build bleibt deploy-fähig (Cloudflare Pages o. Ä. später). |
+| Testfotos | Kommen am 2026-11-25 nach `testdata/` | Freistell-Vergleich (Schritt 1.6) wartet darauf; Grundgerüst vorher. |
+| Schrankgröße | Unter 100 Teile | Chat bekommt immer den kompletten Katalog als kompaktes JSON. Keine Virtualisierung im Raster nötig. |
+| Handy | Aktuell (≤ 3 Jahre) | WebGPU bevorzugt, WASM als Fallback. Größeres/genaueres Segmentierungsmodell vertretbar. |
+
+### Tech-Stack
+
+Übernommen wie vorgeschlagen, mit aktuellen Versionen:
+
+- **Vite + React 19 + TypeScript (strict)**, **Tailwind CSS v4** (`@tailwindcss/vite`)
+- **react-router** (v7, Library-Modus) für die 5 Tabs + Unterseiten
+- **vite-plugin-pwa** (Workbox, `generateSW`): App-Shell precachen; ML-Modelldateien per Runtime-Cache (`CacheFirst`), weil sie für Precache zu groß sind und erst beim ersten Freistellen geladen werden.
+- **Dexie 4** + `dexie-react-hooks` (`useLiveQuery`) als einziger State für persistente Daten. Kein Redux/Zustand; flüchtiger UI-State bleibt in React.
+- **`@use-gesture/react` + `motion`** (Nachfolgepaket von `framer-motion`, gleiche API)
+- **JSZip** für Backup
+- **Vitest** (+ `fake-indexeddb` für Datenlayer-Tests)
+- Bildverarbeitung: `createImageBitmap` (wendet EXIF-Orientierung an) + `OffscreenCanvas.convertToBlob({ type: 'image/webp' })`, in einem Web Worker.
+
+### Freistellen – vorläufige Einschätzung (Vergleich mit echten Fotos folgt)
+
+| Option | Lizenz (zu verifizieren) | Einschätzung |
+|---|---|---|
+| `@imgly/background-removal` | AGPL-3.0 | Einfachste API, gute Qualität. AGPL würde eine spätere Veröffentlichung als Closed Source blockieren. |
+| transformers.js + **BiRefNet** (bzw. BiRefNet_lite) | Apache-2.0 / MIT | Lizenzrechtlich unproblematisch, WebGPU-fähig, sehr gute Kanten. Modell größer (Ladezeit beim ersten Mal). **Favorit.** |
+| transformers.js + RMBG-1.4 / 2.0 | Nicht-kommerziell (BRIA) | Gute Qualität, aber Lizenz blockiert spätere Veröffentlichung → nur als Vergleichsreferenz. |
+
+Endgültige Entscheidung nach Test an den Fotos aus `testdata/` (Qualität auf Parkett und am Bügel, Ladezeit, Modellgröße). Ergebnis wird hier eingetragen. Die Freistell-Funktion steckt hinter einem Interface (`segment(image): Promise<Mask>`), damit ein Wechsel nur eine Datei betrifft.
+
+### Speicherformat
+
+- `photoOriginal`: WebP, lange Kante max. 1600 px, Qualität ~0,85
+- `photoCutout`: **WebP mit Alpha** (deutlich kleiner als PNG, Chrome kann es nativ kodieren)
+- `thumbnail`: WebP, 400×400, Freisteller zentriert auf transparentem Grund (Hintergrund kommt per CSS)
+- Bilder liegen in einer eigenen Dexie-Tabelle `images` (`{ id, blob }`), Items referenzieren nur IDs. So bleiben Listenabfragen schnell, und Backup/Import kann Bilder getrennt behandeln.
+
+### Scoring-Modell
+
+- Jeder Faktor liefert einen Wert in `[0, 1]`; der Gesamtscore ist eine gewichtete Summe. Gewichte liegen zentral in `src/engine/weights.ts`.
+- Harte Filter laufen vorher und entfernen Kandidaten ganz.
+- **Gelernte Vorlieben:** Pro Item und pro Item-Paar ein Gewicht `w ∈ [-1, 1]`, Start 0. Update nach Swipe: `w += η · (target − σ(w))` mit `target` = 1 (like), 0 (dislike), 1 mit höherem η (wearToday). Leicht nachvollziehbar, keine Matrix-Faktorisierung.
+- **Vielfalt:** Greedy-Auswahl für den Stapel; jedes schon gewählte Item verringert den Score weiterer Outfits mit diesem Item (bei Hoodies schwächer).
+- **Begründung:** Jeder Faktor kann ein kurzes Stichwort liefern; die besten 2–3 werden zum Begründungssatz zusammengesetzt.
+
+### API-Key
+
+- AES-GCM mit nicht exportierbarem `CryptoKey` in IndexedDB (wie spezifiziert). Hinweis im UI: Das schützt vor Klartext im Speicher und versehentlichem Export, nicht vor Code, der im selben Origin läuft.
+- Der API-Key wird **nicht** ins Backup exportiert.
+
+### Warteschlange
+
+- Dexie-Tabelle `jobs` mit Status pro Foto. Läuft, solange die App offen ist (keine Background-Sync-Garantien unter Android). Beim App-Start und beim `online`-Event wird fortgesetzt.
+- Freistellen max. 1 gleichzeitig (WebGPU teilt sich die GPU, 2 bringen kaum etwas), API-Aufrufe max. 3 parallel.
+
+### Lokale Entwicklung und Handy
+
+- HTTPS bzw. ein *secure context* ist Pflicht für Service Worker, Installation und Kamera. Chrome registriert Service Worker **nicht** auf Seiten mit Zertifikatsfehler, ein selbstsigniertes Zertifikat reicht also nicht für den PWA-Test.
+- **Weg 1 (empfohlen): USB + `adb reverse tcp:5173 tcp:5173`.** Am Handy `http://localhost:5173` öffnen. `localhost` gilt als secure context → Service Worker, Installation und Kamera funktionieren, und der Origin bleibt stabil (Daten bleiben erhalten).
+- **Weg 2 (schnell im WLAN):** `npm run dev -- --host` mit `@vitejs/plugin-basic-ssl`. Gut zum Anschauen, aber ohne Service Worker/Installation.
+- **Wichtig:** IndexedDB-Daten gehören zum Origin. Beim späteren Umzug auf echtes Hosting werden die Daten per ZIP-Backup übertragen.
+
+### Offen / wird in der jeweiligen Phase geklärt
+
+- OpenRouter: aktuelle Doku zu Structured Outputs, Bild-Inputs, Image API, Kostenangabe in der Antwort, Modell-Listen-Endpunkte → vor Schritt 1.8 bzw. 4.x nachschlagen.
+- Default-Modell-IDs: werden aus der aktuellen Modellliste gewählt, nur als Default in den Einstellungen, nie hart im Code verdrahtet.
+- Ob der Kleiderbügel mitfreigestellt wird → zeigt der Test mit echten Fotos.
+
+---
+
+## 1. Grundprinzipien
+
+- **Local-first:** Alle Daten (Kleidungsstücke, Bilder, Outfits, Trage-Historie, Einstellungen) liegen nur auf dem Gerät in IndexedDB. Kein Backend, kein Account, kein Sync (vorerst bewusst ausgeschlossen).
+- **Externe Aufrufe** nur für:
+  - OpenRouter (Klassifizierung per Vision-LLM, Chat mit Claudia, Anprobe-Bildgenerierung)
+  - Open-Meteo (Wetter und Geocoding, kostenlos, ohne Key)
+- **Freistellen läuft lokal im Browser**, nicht über OpenRouter. Generative Modelle zeichnen Kleidung neu und verfälschen Muster, Logos und Details. Ein Segmentierungsmodell ist pixelgenau, kostenlos und privat.
+- **Offline-fähig:** Katalog, Filter, manuelles Kombinieren und die regelbasierten Vorschläge funktionieren ohne Netz. API-abhängige Schritte landen in einer Warteschlange und laufen weiter, sobald wieder Netz da ist.
+- UI-Sprache Deutsch, Code und Bezeichner Englisch.
+
+## 2. Tech-Stack
+
+Siehe Abschnitt 0. Hosting statisch, HTTPS Pflicht.
+
+**Speicher:** Beim ersten Start `navigator.storage.persist()` anfragen und den Status in den Einstellungen anzeigen. Zusätzlich Backup als ZIP-Export und -Import, weil alle Daten nur lokal liegen.
+
+## 3. API-Key & OpenRouter
+
+- Key-Eingabe im Onboarding bzw. in den Einstellungen.
+- Eine PWA hat keinen Zugriff auf den Android-Keystore. Deshalb Key mit WebCrypto (AES-GCM) verschlüsseln; der Schlüssel ist ein nicht exportierbarer `CryptoKey` in IndexedDB. Nie im Klartext in localStorage, nie loggen.
+- Im Onboarding auf ein Ausgabenlimit für den Key bei OpenRouter hinweisen.
+- Modell-IDs nicht hart codieren. Drei Modell-Felder in den Einstellungen (Klassifizierung, Chat, Bildgenerierung) mit sinnvollen Defaults. Verfügbare Modelle über die OpenRouter-API laden (`GET /api/v1/models`, Bildmodelle über `output_modalities=image` bzw. `GET /api/v1/images/models`).
+- Aktuelle OpenRouter-Doku prüfen (https://openrouter.ai/docs), vor allem Structured Outputs (`response_format` mit `json_schema`), Image API (`POST /api/v1/images`) und Bild-Inputs.
+- Vor jeder teuren Aktion (Bildgenerierung) geschätzte Kosten anzeigen und bestätigen lassen. Kostenzähler für den laufenden Monat in den Einstellungen.
+
+## 4. Datenmodell
+
+### Item (Kleidungsstück)
+
+```
+id, createdAt, updatedAt
+photoOriginal: Blob        // verkleinert, max. ~1600px lange Kante, WebP
+photoCutout: Blob          // freigestellt, mit Alpha, auf Inhalt zugeschnitten + etwas Rand
+thumbnail: Blob            // quadratisch, ~400px
+slot: 'top' | 'bottom' | 'onepiece' | 'shoes' | 'outerwear' | 'layer' | 'accessory'
+category: string           // Enum, z. B. tshirt, top, bluse, hemd, pullover, hoodie, sweatshirt, cardigan,
+                           // jeans, hose, leggings, shorts, rock, kleid, jumpsuit, sneaker, stiefel,
+                           // ankleboots, sandalen, ballerinas, pumps, jacke, mantel, tasche, guertel, schal, muetze ...
+colors: { hex: string; name: string; share: number }[]   // Hauptfarbe zuerst
+pattern: 'uni' | 'gestreift' | 'kariert' | 'geblümt' | 'print' | 'logo' | 'gepunktet' | 'sonstiges'
+material?: string
+styles: string[]           // Enum, z. B. casual, sportlich, elegant, streetwear, klassisch, cozy, boho, minimalistisch
+occasions: Occasion[]
+seasons: ('frühling'|'sommer'|'herbst'|'winter')[]
+warmth: 1..5
+formality: 1..5
+weatherSensitive?: boolean // z. B. Wildleder oder Canvas-Schuhe → nicht bei Regen
+brand?, notes?
+favorite: boolean
+status: 'active' | 'archived' | 'sortOut'
+wearCount: number
+lastWornAt?: Date
+aiRaw?: object             // ungefilterte KI-Antwort
+userEdited: boolean
+```
+
+**[Entscheidung]** Die drei Blobs werden als Bild-IDs (`photoOriginalId`, `photoCutoutId`, `thumbnailId`) gespeichert, die Blobs selbst in der Tabelle `images` (siehe 0). Enum-Werte im Code ASCII-sicher (`gebluemt`, `fruehling`), Anzeige-Labels mit Umlauten über eine Label-Tabelle. Optionales `price?: number` ist für spätere Statistiken vorgesehen.
+
+### Occasion (Anlass)
+
+Liste in den Einstellungen editierbar. Defaults: `Alltag`, `Uni/Arbeit`, `Gemütlich/Zuhause`, `Date`, `Ausgehen/Party`, `Sport`, `Festlich`, `Familie`.
+
+**[Entscheidung]** Anlässe haben eine stabile ID und ein Label (`{ id, label }`), damit Umbenennen keine Items „verliert“.
+
+### Outfit
+
+```
+id, createdAt
+items: { top?, bottom?, onepiece?, shoes?, outerwear?, layer?, accessories?[] }  // Item-IDs
+occasion?: Occasion
+source: 'claudia' | 'manual' | 'chat' | 'shopcheck'
+saved: boolean             // im Lookbook
+tryOnImage?: Blob
+tryOnMeta?: { model, avatarId, createdAt, cost }
+```
+
+### WearLog
+
+`{ id, date, itemIds[], outfitId? }`. Beim Speichern werden `wearCount` und `lastWornAt` der Items aktualisiert (in einer Dexie-Transaktion).
+
+### Feedback (Swipe)
+
+`{ id, itemIds[], verdict: 'like' | 'dislike' | 'wearToday', occasion?, weatherSnapshot?, createdAt }`
+
+### Settings
+
+Verschlüsselter API-Key, Modell-IDs, Standort (lat/lon + Name), Avatar (eigenes Foto oder Platzhalter), Schwelle „lange nicht getragen“ (Default 60 Tage), Anlass-Liste, Kostenzähler.
+
+Das Datenmodell enthält von Anfang an alle Slots; die Kombinier-Logik nutzt im MVP nur einen Teil (siehe 6).
+
+## 5. Feature: Katalog (Phase 1)
+
+### 5.1 Fotos hinzufügen – auch mehrere auf einmal
+
+- Kamera (`<input type="file" accept="image/*" capture="environment">`) und Galerie mit Mehrfachauswahl (`multiple`).
+- Fotos flach auf Parkettboden oder am Bügel vor weißer Wand; die Pipeline soll für beides funktionieren.
+- Verarbeitungs-Warteschlange, persistent in IndexedDB. Status pro Foto: `wartet → wird freigestellt → wird analysiert → zur Prüfung → gespeichert` bzw. `fehlgeschlagen (erneut versuchen)`.
+- Freistellen höchstens 1–2 gleichzeitig, API-Aufrufe 2–3 parallel.
+- Warteschlange als Fortschrittsanzeige sichtbar; die Nutzerin kann weiterarbeiten.
+
+### 5.2 Vorverarbeitung
+
+1. EXIF-Rotation korrigieren, auf ~1600px verkleinern
+2. Lokal freistellen → WebP mit Alpha
+3. Auf den Inhalt der Alpha-Maske zuschneiden, etwas Rand lassen, Thumbnail erzeugen
+4. Kleiderbügel: Prüfen, ob er mit freigestellt wird. Falls ja, bekommt der Prüf-Screen einen Radierer-Pinsel (Phase 1b).
+
+### 5.3 Klassifizierung
+
+- Ein Vision-Call pro Item an OpenRouter mit dem Freisteller auf weißem Grund (~768px) und Structured Output mit striktem JSON-Schema. Enums wie im Datenmodell.
+- Prompt fordert: Hauptfarbe zuerst, Hex-Werte, realistische Werte für `formality` und `warmth`, passende Anlässe.
+
+### 5.4 Prüf-Screen
+
+- Freisteller groß, darunter alle Tags als antippbare Chips. „Passt“ speichert.
+- Bei mehreren Fotos: Prüfung nacheinander mit Weiter-Button, ohne Zurückspringen in den Katalog.
+
+### 5.5 Katalog-Ansicht
+
+- Raster der Freisteller auf ruhigem, hellem Hintergrund
+- Filter: Slot bzw. Kategorie, Farbe, Anlass (wichtig!), Saison, Stil, Favoriten, „Lange nicht getragen“ (wichtig!)
+- Item-Detail: alle Tags bearbeiten, Trage-Anzahl, zuletzt getragen, „heute getragen“-Button, Outfits mit diesem Teil, archivieren oder löschen
+
+## 6. Feature: Claudia kombiniert (Phase 2)
+
+### 6.1 Wetter (Open-Meteo)
+
+- Forecast-API ohne Key: aktuelle Temperatur, gefühlte Temperatur, Niederschlagswahrscheinlichkeit und -menge, Wind, Tagesverlauf. Ergebnis ~1 h cachen.
+- Standort über Geolocation-API; Fallback manuelle Stadtsuche über Open-Meteo-Geocoding.
+
+### 6.2 Kombinier-Logik (lokal, regelbasiert, reine TS-Funktionen, mit Vitest getestet)
+
+Aufbau eines Outfits im MVP:
+
+- (`top` + `bottom`) oder `onepiece`
+- `shoes` sind Pflicht, sobald Schuhe im Katalog sind.
+- `outerwear` ist nebensächlich (nur zwei Jacken): nicht gescort, nicht im Swipe-Stapel, nicht standardmäßig an die Anprobe. Stattdessen Hinweiskarte bei passendem Wetter, z. B. „Heute 8 °C und Regen – nimm die Regenjacke mit“.
+- `layer` und `accessory` stehen im Datenmodell, werden aber noch nicht genutzt.
+
+**Hoodies:**
+
+- Hoodie, Sweatshirt und Pullover sind eigenständige Oberteile (Slot `top`), keine Layer.
+- Hoodies bekommen einen Bonus bei Alltag, Gemütlich/Zuhause und Uni/Arbeit (wenn casual passt); Hoodie-Outfits sollen regelmäßig vorkommen.
+- Wiederholung bei Hoodies schwächer bestrafen.
+
+**Harte Filter:**
+
+- Status `active`
+- Anlass passt (wenn gewählt)
+- Wärme und Saison passen zur gefühlten Temperatur (z. B. keine Shorts bei 5 °C)
+- Bei Regen keine Schuhe mit `weatherSensitive`
+
+**Score-Faktoren** (gewichtet, Gewichte zentral konfigurierbar):
+
+1. Farbharmonie: Neutrale Farben (Schwarz, Weiß, Grau, Beige, Denim-Blau, Navy) passen zu allem. Sonst Farbabstand im HSL-Raum: analog oder komplementär gut, „knapp daneben“ schlecht. Höchstens ein auffälliges Muster pro Outfit.
+2. Formalität: Teile höchstens 1 Stufe auseinander, passend zum Anlass.
+3. Schuhe: passen zu Anlass, Formalität, Wetter und Farbe
+4. Wetter: Wärme-Summe passt zur gefühlten Temperatur
+5. Stil-Kohärenz: überlappende `styles`
+6. „Lange nicht getragen“-Bonus über der Schwelle; Malus für Teile, die in den letzten 2–3 Tagen getragen wurden (bei Hoodies schwächer).
+7. Gelernte Vorlieben aus Swipes (siehe 0).
+8. Vielfalt: im Stapel nicht 5-mal dasselbe Oberteil.
+
+Die Engine liefert pro Outfit einen kurzen Begründungstext aus Regeln, z. B. „Neutral + Akzentfarbe, passt zu 14 °C, Hose lange nicht getragen“.
+
+### 6.3 Startseite „Heute“
+
+- Wetterkarte und Anlass-Auswahl (Chips)
+- Claudias Vorschläge als Swipe-Stapel: rechts = gefällt mir, links = nein, hoch = „Ziehe ich heute an“ (WearLog + `lastWornAt`/`wearCount`)
+- Outfit als zusammengesetzte Karte: Oberteil oben, Hose darunter, Schuhe unten, aus Freistellern.
+- Button „Speichern“ fürs Lookbook
+
+### 6.4 Selbst kombinieren
+
+- Drei horizontal wischbare Karussells: Oberteil / Unterteil / Schuhe, alternativ Kleid statt Ober- und Unterteil.
+- Jede Reihe festhaltbar (Schloss). „Mischen“ würfelt die nicht festgehaltenen Reihen score-basiert neu.
+- Ergebnis speichern, als „heute getragen“ markieren oder an die Anprobe schicken.
+
+### 6.5 Lookbook
+
+Gespeicherte Outfits, filterbar nach Anlass, mit Anprobe-Bild, falls vorhanden.
+
+## 7. Feature: Claudia fragen + Shop-Check (Phase 3)
+
+### 7.1 Chat mit Claudia
+
+- Kontext pro Anfrage kompakt: Katalog als JSON (IDs + Tags, keine Bilder), aktuelles Wetter, gewählter Anlass, Trage-Historie der letzten 14 Tage, gelernte Vorlieben in Kurzform.
+- Strukturierte Antwort: Text plus Outfit-Vorschläge als Item-IDs. Die App zeigt Outfit-Karten mit Bildern und Buttons (Speichern, Heute anziehen, Anprobe).
+- **[Entscheidung]** Item-IDs aus der Antwort werden gegen den Katalog validiert; unbekannte IDs werden verworfen.
+- Persönlichkeit: freundlich, locker, kurz (2–4 Sätze), Deutsch, ehrlich. Nutzt nur Teile aus dem Katalog, erfindet nichts, sagt, wenn etwas fehlt.
+- Chatverlauf lokal speichern, löschbar.
+
+### 7.2 Shop-Check
+
+- Foto eines Teils im Laden → dieselbe Pipeline (Freistellen + Klassifizieren), aber nicht im Katalog speichern.
+- Ergebnis: Anzahl sinnvoller neuer Outfits mit den besten 3–5 als Karten; ähnliche vorhandene Teile (Farbe, Kategorie, Muster); kurzes Fazit von Claudia.
+- Button „Gekauft → in den Schrank übernehmen“
+
+## 8. Feature: Anprobe (Phase 4)
+
+- Avatar: eigenes Ganzkörperfoto (Tipps im UI) oder neutrale Platzhalter-Figur, lokal gespeichert.
+- An das Bildmodell: Avatar + Freisteller von Oberteil, Unterteil oder Kleid und Schuhe, höchstens ~5 Bilder. Jacken nur, wenn ausdrücklich gewählt.
+- Prompt: Identität, Gesicht, Körperform, Haut und Pose exakt beibehalten; nur die Kleidung ersetzen; Farben, Muster, Logos, Schnitte originalgetreu; neutraler heller Hintergrund, Ganzkörper.
+- Endpoint und Modell laut aktueller Doku, Modell in den Einstellungen wählbar. Antwort als Blob am Outfit speichern.
+- Cache: gleiches Outfit + gleicher Avatar → nicht neu generieren, außer ausdrücklich „neu“.
+- Vorher Kosten anzeigen und bestätigen. Fehler- und Timeout-Behandlung (Generierung kann über eine Minute dauern).
+
+## 9. Später / optional (nicht jetzt bauen, aber nicht verbauen)
+
+- Ausmist-Modus per Swipe: behalten / aussortieren
+- Layering und Accessoires in der Logik
+- Packliste für Reisen
+- Lückenanalyse
+- Statistiken: meistgetragen, Kosten pro Tragen (optionales Preisfeld)
+- Sync zwischen Geräten
+
+## 10. UI/UX
+
+- Mobile-first, Bottom-Navigation: **Heute · Schrank · Kombinieren · Claudia · Mehr** (Lookbook, Shop-Check, Einstellungen, Backup)
+- Hell und dunkel, große Touch-Flächen, flüssige Swipe-Animationen
+- Freisteller auf ruhigem, leicht getöntem Hintergrund mit weichem Schatten
+- Leere Zustände mit klarer nächster Aktion („Fotografiere dein erstes Teil“)
+- Claudia hat einen kleinen, wiedererkennbaren Avatar und taucht als Absenderin von Vorschlägen und Hinweisen auf
