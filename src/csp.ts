@@ -1,0 +1,28 @@
+// Single source of truth for the Content Security Policy (injected as meta tag at build time).
+// New external hosts only together with the test in csp.test.ts.
+export const CONNECT_HOSTS = [
+  'https://openrouter.ai',
+  'https://api.open-meteo.com',
+  'https://geocoding-api.open-meteo.com',
+  // TODO(1.6): host of the segmentation model files
+] as const
+
+export const CSP_DIRECTIVES: Record<string, readonly string[]> = {
+  'default-src': ["'self'"],
+  'script-src': ["'self'"],
+  // React and motion set inline styles; no user-controlled CSS exists.
+  'style-src': ["'self'", "'unsafe-inline'"],
+  'img-src': ["'self'", 'blob:', 'data:'],
+  'connect-src': ["'self'", ...CONNECT_HOSTS],
+  'worker-src': ["'self'", 'blob:'],
+  'manifest-src': ["'self'"],
+  'object-src': ["'none'"],
+  'base-uri': ["'self'"],
+  'form-action': ["'none'"],
+}
+
+export function cspString(): string {
+  return Object.entries(CSP_DIRECTIVES)
+    .map(([name, values]) => `${name} ${values.join(' ')}`)
+    .join('; ')
+}
