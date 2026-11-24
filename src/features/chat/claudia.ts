@@ -81,7 +81,8 @@ export async function askClaudia(
     messages: buildMessages(opts.context, opts.history, opts.question),
     schemaName: 'claudia_answer',
     schema: answerSchema,
-    maxTokens: 800,
+    // reasoning models spend part of the budget on hidden thinking (~600 tokens seen live); 800 cut answers off
+    maxTokens: 2500,
   })
   return { ...validateAnswer(json, opts.items), cost }
 }
