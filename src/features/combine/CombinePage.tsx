@@ -1,14 +1,144 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { db } from '../../db/db'
+import { feedbackRepo, outfitsRepo, wearRepo } from '../../db/repositories'
+import { learnPreferences } from '../../engine/preferences'
+import { shuffle, type Locks, type Mode } from '../../engine/recommend'
+import { localDay } from '../../lib/format'
+import type { Item, Slot } from '../../types/domain'
 import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
+import { Toast } from '../../ui/Toast'
+import type { WeatherCache } from '../today/useWeather'
+import { useSetting } from '../settings/useSetting'
+import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
+import { Carousel } from './Carousel'
+
+// module-level so the React purity lint does not mistake event handlers for render code
+const clock = () => Date.now()
+
+type Row = 'top' | 'bottom' | 'onepiece' | 'shoes'
+const ROWS: Record<Mode, { slot: Row; label: string; plural: string }[]> = {
+  separates: [
+    { slot: 'top', label: 'Oberteil', plural: 'Oberteile' },
+    { slot: 'bottom', label: 'Unterteil', plural: 'Unterteile' },
+    { slot: 'shoes', label: 'Schuhe', plural: 'Schuhe' },
+  ],
+  onepiece: [
+    { slot: 'onepiece', label: 'Kleid', plural: 'Kleider' },
+    { slot: 'shoes', label: 'Schuhe', plural: 'Schuhe' },
+  ],
+}
 
 export function CombinePage() {
+  const items = useLiveQuery(() => db.items.where('status').equals('active').sortBy('createdAt'))
+  const weather = useSetting<WeatherCache>('weather')
+  const notWornDays = useSetting<number>('notWornDays') ?? NOT_WORN_DAYS_DEFAULT
+  const [mode, setMode] = useState<Mode>('separates')
+  const [index, setIndex] = useState<Record<Row, number>>({ top: 0, bottom: 0, onepiece: 0, shoes: 0 })
+  const [locked, setLocked] = useState<Partial<Record<Row, boolean>>>({})
+  const [message, setMessage] = useState<string>()
+
+  const all = items ?? []
+  const bySlot = (slot: Slot) => all.filter((i) => i.slot === slot)
+  const lists: Record<Row, Item[]> = { top: bySlot('top'), bottom: bySlot('bottom'), onepiece: bySlot('onepiece'), shoes: bySlot('shoes') }
+  const rows = ROWS[mode].filter((r) => r.slot !== 'shoes' || lists.shoes.length)
+  const selected = (slot: Row) => lists[slot][Math.min(index[slot], lists[slot].length - 1)]
+  const missing = rows.find((r) => !lists[r.slot].length)
+  const hasDresses = lists.onepiece.length > 0
+
+  const pieces = () => Object.fromEntries(rows.map((r) => [r.slot, selected(r.slot)?.id]))
+  const say = (text: string) => {
+    setMessage(text)
+    setTimeout(() => setMessage(undefined), 2200)
+  }
+
+  const onMix = async () => {
+    const locks: Locks = Object.fromEntries(rows.filter((r) => locked[r.slot]).map((r) => [r.slot, selected(r.slot)!.id]))
+    const f = weather?.forecast
+    const ctx = {
+      now: clock(),
+      weather: f && { feelsLike: f.feelsLike, rain: f.rain },
+      longUnwornDays: notWornDays,
+      prefs: learnPreferences(await db.feedback.toArray()),
+    }
+    const next = shuffle(all, ctx, locks, Math.random, mode)
+    if (!next) return say('Dazu finde ich gerade keine passende Kombi.')
+    setIndex((old) => {
+      const updated = { ...old }
+      for (const r of rows) {
+        const id = next[r.slot]?.id
+        const i = lists[r.slot].findIndex((x) => x.id === id)
+        if (i >= 0) updated[r.slot] = i
+      }
+      return updated
+    })
+  }
+
+  const onSave = () => void outfitsRepo(db).save(pieces(), 'manual', clock()).then(() => say('Im Lookbook gespeichert ☆'))
+  const onWear = () => {
+    const now = clock()
+    const ids = Object.values(pieces()).filter((x): x is string => !!x)
+    void feedbackRepo(db).add({ itemIds: ids, verdict: 'wearToday', createdAt: now })
+    void wearRepo(db).log(ids, localDay(now), now).then(() => say('Viel Spaß heute! Ist eingetragen ✓'))
+  }
+
+  if (!items) return null
   return (
     <Page title="Kombinieren">
-      <EmptyState
-        title="Hier stellst du selbst zusammen"
-        text="Dafür brauchst du ein paar Oberteile, Hosen und Schuhe in deinem Schrank."
-        action={{ label: 'Zum Schrank', to: '/schrank' }}
-      />
+      {hasDresses && (
+        <div className="mx-4 mb-3 flex rounded-full bg-surface-2 p-1" role="tablist">
+          {(['separates', 'onepiece'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="tab"
+              aria-selected={mode === m}
+              onClick={() => setMode(m)}
+              className={`min-h-10 flex-1 rounded-full text-sm font-medium ${mode === m ? 'bg-surface shadow-soft' : 'text-muted'}`}
+            >
+              {m === 'separates' ? 'Ober- & Unterteil' : 'Kleid'}
+            </button>
+          ))}
+        </div>
+      )}
+      {missing ? (
+        <EmptyState
+          title={`Noch keine ${missing.plural}`}
+          text="Fotografiere ein paar Teile, dann kannst du hier selbst kombinieren."
+          action={{ label: 'Zum Schrank', to: '/schrank' }}
+        />
+      ) : (
+        <>
+          <div className="flex flex-col gap-2">
+            {rows.map((r) => (
+              <Carousel
+                key={`${mode}-${r.slot}`}
+                label={r.label}
+                items={lists[r.slot]}
+                index={Math.min(index[r.slot], lists[r.slot].length - 1)}
+                onIndex={(i) => setIndex((old) => ({ ...old, [r.slot]: i }))}
+                locked={!!locked[r.slot]}
+                onLock={() => setLocked((l) => ({ ...l, [r.slot]: !l[r.slot] }))}
+                className={r.slot === 'shoes' ? 'h-[15dvh]' : mode === 'onepiece' ? 'h-[36dvh]' : 'h-[22dvh]'}
+              />
+            ))}
+          </div>
+          <div className="mx-4 mt-4 flex gap-2">
+            <button type="button" onClick={() => void onMix()} className="min-h-12 flex-1 rounded-full bg-accent font-medium text-on-accent shadow-soft active:scale-[0.98]">
+              🎲 Mischen
+            </button>
+            <button type="button" onClick={onSave} aria-label="Im Lookbook speichern" className="grid min-h-12 min-w-12 place-items-center rounded-full bg-surface shadow-soft active:scale-95">
+              ☆
+            </button>
+            <button type="button" onClick={onWear} className="min-h-12 rounded-full bg-surface px-4 text-sm font-medium shadow-soft active:scale-95">
+              Heute getragen
+            </button>
+          </div>
+          <p className="mx-4 mt-2 text-center text-xs text-muted">Wisch die Reihen zur Seite. 🔒 hält eine Reihe beim Mischen fest.</p>
+        </>
+      )}
+      <Toast text={message} />
     </Page>
   )
 }

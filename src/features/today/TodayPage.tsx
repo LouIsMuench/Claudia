@@ -10,6 +10,7 @@ import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
 import { Cutout } from '../../ui/Cutout'
 import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
+import { Toast } from '../../ui/Toast'
 import type { Id } from '../../types/domain'
 import { emptyText } from './emptyText'
 import { SwipeStack, type Verdict } from './SwipeStack'
@@ -111,9 +112,7 @@ export function TodayPage() {
       ) : (
         stack && <SwipeStack suggestions={stack.suggestions} onSwipe={onSwipe} onSave={onSave} />
       )}
-      <p aria-live="polite" className={`pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] mx-auto w-fit rounded-full bg-text px-4 py-2 text-sm text-bg shadow-soft transition-opacity ${toast ? 'opacity-100' : 'opacity-0'}`}>
-        {toast}
-      </p>
+      <Toast text={toast} />
     </Page>
   )
 }

@@ -65,15 +65,18 @@ export function recommend(items: Item[], ctx: EngineContext, count: number): { s
 
 export type Locks = Partial<Record<'top' | 'bottom' | 'onepiece' | 'shoes', Id>>
 
-const matches = (p: Pieces, locks: Locks) => (Object.keys(locks) as (keyof Locks)[]).every((slot) => p[slot]?.id === locks[slot])
+export type Mode = 'separates' | 'onepiece'
+
+const matches = (p: Pieces, locks: Locks, mode?: Mode) =>
+  (!mode || (mode === 'onepiece') === !!p.onepiece) && (Object.keys(locks) as (keyof Locks)[]).every((slot) => p[slot]?.id === locks[slot])
 
 /**
  * "Mischen": a new outfit that keeps the locked pieces, picked at random among the best fitting ones.
- * If the locks clash with occasion or weather, those rules are relaxed rather than returning nothing.
+ * If the locks clash with occasion or weather, those rules are relaxed rather than returning nothing. `mode` keeps it to separates or a dress.
  */
-export function shuffle(items: Item[], ctx: EngineContext, locks: Locks, random: () => number): Pieces | undefined {
-  let pool = scoreAll(items, ctx).scored.filter((s) => matches(s.pieces, locks))
-  if (!pool.length) pool = scoreAll(items, { ...ctx, occasion: undefined, weather: undefined }).scored.filter((s) => matches(s.pieces, locks))
+export function shuffle(items: Item[], ctx: EngineContext, locks: Locks, random: () => number, mode?: Mode): Pieces | undefined {
+  let pool = scoreAll(items, ctx).scored.filter((s) => matches(s.pieces, locks, mode))
+  if (!pool.length) pool = scoreAll(items, { ...ctx, occasion: undefined, weather: undefined }).scored.filter((s) => matches(s.pieces, locks, mode))
   const top = pool.slice(0, SHUFFLE.topN)
   if (!top.length) return undefined
   const weights = top.map((s) => Math.max(s.score, 0.01) ** SHUFFLE.power)

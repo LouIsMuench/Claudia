@@ -75,3 +75,11 @@ test('jacket hint when it is cool or rainy, never a jacket in the outfit', () =>
   expect(jacketHint([], { feelsLike: 3, rain: false })).toEqual({ text: 'Heute 3 °C – zieh dir eine warme Jacke an.' })
   expect(recommend([...wardrobe, coat], ctx, 50).suggestions.some((s) => Object.values(s.pieces).includes(coat))).toBe(false)
 })
+
+test('shuffle stays in the chosen mode: separates or dress', () => {
+  const dress = item('dress', 'kleid', { colors: hex('#111111') })
+  for (const r of [0, 0.3, 0.6, 0.99]) {
+    expect(shuffle([...wardrobe, dress], ctx, {}, () => r, 'separates')?.onepiece).toBeUndefined()
+    expect(shuffle([...wardrobe, dress], ctx, {}, () => r, 'onepiece')?.onepiece?.id).toBe('dress')
+  }
+})
