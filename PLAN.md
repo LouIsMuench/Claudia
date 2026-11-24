@@ -60,3 +60,16 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 - [x] 4.4 Anprobe-Einstiege aus Heute, Kombinieren, Chat, Lookbook
 - [x] → Handy-Checkliste Phase 4 (`docs/checkliste-phase-4.md`)
 - [x] 4.2b **Echte Anprobe nachholen** (nach Freigabe, kostet Geld): `$env:OPENROUTER_API_KEY = '…'; npx vitest run tests/tryon-live.test.ts --reporter=verbose`, Kostenschätzung gegen `usage.cost` abgleichen, Prompt ggf. nachschärfen
+
+## Phase 5 – Android-App (APK)
+
+Ziel: installierbare APK mit Capacitor, Daten im App-Speicher (Chrome-Daten löschen betrifft sie nicht mehr), API-Key im Android-Keystore. Die Web-Version bleibt lauffähig; Geräte-Unterschiede nur in `src/platform/`.
+
+- [ ] 5.1 Doku lesen (Capacitor aktuell, Android-Voraussetzungen, Plugins), Entscheidung + Versionen in SPEC 0; PC-Voraussetzungen prüfen (JDK, Android SDK/Studio) und fehlende Schritte für Louis auflisten
+- [ ] 5.2 Capacitor einrichten (`android/`, App-ID, Name „Claudia“, Icons/Splash aus dem vorhandenen Logo), Build-Skripte `npm run apk:debug` / `apk:release`; Service Worker im nativen Build aus; CSP für den WebView-Origin prüfen und testen
+- [ ] 5.3 Plattform-Implementierungen native: Foto (Kamera + Galerie-Mehrfachauswahl), Key-Speicher (Android-Keystore), Standort, `persist()` entfällt; Laufzeit-Weiche native/web an einer Stelle
+- [ ] 5.4 Backup im WebView: ZIP-Export über Speichern/Teilen-Dialog, Import über Dateiauswahl; Round-Trip am Gerät
+- [ ] 5.5 Release-Signierung: Keystore anlegen (außerhalb des Repos, nie committen), Sicherungshinweis; versionCode/versionName aus `package.json`; Update-Test (neue APK über alte installieren → Daten bleiben)
+- [ ] 5.6 Umzug PWA → APK: Backup aus der PWA in der APK einspielen; Anleitung in `docs/`
+- [ ] 5.7 Freistellen (1.6) im WebView prüfen: WebGPU verfügbar? sonst WASM; Modelldateien gebündelt oder Runtime-Cache
+- [ ] → Handy-Checkliste Phase 5 (Installation, Update, Daten bleiben nach „Chrome-Daten löschen“, Deinstallation löscht Daten → vorher sichern)
