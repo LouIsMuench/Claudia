@@ -24,3 +24,19 @@ export const SEASONS_BY_TEMP: readonly { min: number; seasons: readonly Season[]
 
 /** Patterns that do not count as loud; at most one loud pattern among the clothes (shoes excluded). */
 export const QUIET_PATTERNS: readonly Pattern[] = ['uni', 'logo']
+
+/** Colour harmony (factor 1). Blue counts as neutral when dark (navy) or muted (denim). */
+export const COLOR = {
+  navyMaxLightness: 0.3,
+  denimMaxSaturation: 0.45,
+  /** hue distance up to this many degrees: analogous */
+  analogMaxDeg: 30,
+  /** hue distance from this many degrees: complementary */
+  complementaryMinDeg: 150,
+  allNeutral: 0.8,
+  oneAccent: 1,
+  analog: 1,
+  complementary: 0.9,
+  /** "knapp daneben" */
+  clash: 0.3,
+}

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
-import { buildCandidates, type EngineContext } from './filters'
+import { buildCandidates } from './filters'
+import type { EngineContext } from './types'
 import { NOW, item } from './testItems'
 
 const ctx = (over: Partial<EngineContext> = {}): EngineContext => ({ now: NOW, longUnwornDays: 60, ...over })

@@ -1,0 +1,37 @@
+import type { Id, Item } from '../types/domain'
+
+export interface Weather {
+  /** felt temperature in °C for the coming hours */
+  feelsLike: number
+  rain: boolean
+}
+
+export interface EngineContext {
+  now: number
+  occasion?: Id
+  /** missing → no temperature or rain rules (offline, no place yet) */
+  weather?: Weather
+  /** settings threshold "lange nicht getragen" in days */
+  longUnwornDays: number
+}
+
+/** An outfit as the engine sees it. Outerwear, layers and accessories are not part of it (SPEC 6.2). */
+export interface Pieces {
+  top?: Item
+  bottom?: Item
+  onepiece?: Item
+  shoes?: Item
+}
+
+export type FilterName = 'none' | 'occasion' | 'weather' | 'rain' | 'pattern'
+/** Why no outfit came out: the first needed slot that ran dry and the filter that emptied it ('none': nothing in the wardrobe). */
+export interface EmptyReason {
+  slot: 'top' | 'bottom' | 'onepiece' | 'shoes' | 'outfit'
+  filter: FilterName
+}
+
+/** One score factor: a value in [0, 1] and, if it speaks for the outfit, a short German keyword for the reason text. */
+export interface FactorResult {
+  score: number
+  reason?: string
+}
