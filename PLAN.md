@@ -45,7 +45,7 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 
 ## Phase 3 – Claudia fragen + Shop-Check
 
-- [ ] 3.1 Chat-Kontext-Builder (Katalog-JSON, Wetter, Anlass, 14 Tage Historie, Vorlieben) – getestet
+- [x] 3.1 Chat-Kontext-Builder (Katalog-JSON, Wetter, Anlass, 14 Tage Historie, Vorlieben) – getestet
 - [ ] 3.2 Chat-Call mit Structured Output (Text + Outfit-IDs), ID-Validierung, Persona-Prompt
 - [ ] 3.3 Chat-UI mit Outfit-Karten und Aktionen, Verlauf speichern/löschen
 - [ ] 3.4 Shop-Check: Pipeline ohne Speichern, neue Outfits zählen + Top 3–5, ähnliche Teile, Fazit, „Gekauft → übernehmen“

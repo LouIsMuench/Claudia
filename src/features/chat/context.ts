@@ -1,0 +1,56 @@
+// Chat context (SPEC 7.1): everything Claudia knows, as compact JSON. Pure: data and time come in as parameters.
+// The wardrobe has < 100 items (SPEC 0), so it always goes in whole; short keys are explained in the system prompt.
+import type { Preferences } from '../../engine/preferences'
+import type { Weather } from '../../engine/types'
+import { localDay } from '../../lib/format'
+import type { Id, Item, Occasion, WearLog } from '../../types/domain'
+
+const DAY = 86_400_000
+const HISTORY_DAYS = 14
+/** learned item weight from which an item counts as liked / disliked */
+const PREF_THRESHOLD = 0.3
+
+export interface ChatContextInput {
+  items: Item[]
+  occasions: readonly Occasion[]
+  wearLogs: WearLog[]
+  prefs?: Preferences
+  weather?: Weather
+  occasion?: Id
+  now: number
+}
+
+export function buildChatContext({ items, occasions, wearLogs, prefs, weather, occasion, now }: ChatContextInput): string {
+  const active = items.filter((i) => i.status === 'active')
+  const ids = new Set(active.map((i) => i.id))
+  const since = localDay(now - HISTORY_DAYS * DAY)
+  const weights = Object.entries(prefs?.items ?? {}).filter(([id]) => ids.has(id))
+  return JSON.stringify({
+    heute: new Date(now).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }),
+    wetter: weather ? { gefuehlt: Math.round(weather.feelsLike), regen: weather.rain } : null,
+    anlass: occasions.find((o) => o.id === occasion)?.label ?? null,
+    anlaesse: Object.fromEntries(occasions.map((o) => [o.id, o.label])),
+    teile: active.map((i) => ({
+      id: i.id,
+      k: i.category,
+      f: i.colors.map((c) => c.name),
+      m: i.pattern,
+      ...(i.material ? { mat: i.material } : {}),
+      st: i.styles,
+      a: i.occasions,
+      s: i.seasons,
+      w: i.warmth,
+      fo: i.formality,
+      ...(i.weatherSensitive ? { nr: true } : {}),
+      ...(i.favorite ? { fav: true } : {}),
+      zg: i.lastWornAt === undefined ? null : Math.floor((now - i.lastWornAt) / DAY),
+      ...(i.notes ? { n: i.notes } : {}),
+    })),
+    getragen: wearLogs
+      .filter((l) => l.date >= since)
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((l) => ({ d: l.date, ids: l.itemIds.filter((id) => ids.has(id)) })),
+    mag: weights.filter(([, w]) => w >= PREF_THRESHOLD).map(([id]) => id),
+    magNicht: weights.filter(([, w]) => w <= -PREF_THRESHOLD).map(([id]) => id),
+  })
+}
