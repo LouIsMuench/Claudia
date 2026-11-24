@@ -6,19 +6,25 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { cspString } from './src/csp.ts'
 
 // CSP only in the production build: the dev server needs inline scripts and websockets for HMR.
-const csp: Plugin = {
+const csp = (native: boolean): Plugin => ({
   name: 'claudia-csp',
   apply: 'build',
   transformIndexHtml: () => [
-    { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: cspString() }, injectTo: 'head-prepend' },
+    {
+      tag: 'meta',
+      attrs: { 'http-equiv': 'Content-Security-Policy', content: cspString(native ? 'native' : 'web') },
+      injectTo: 'head-prepend',
+    },
   ],
-}
+})
 
-export default defineConfig({
+// `vite build --mode native` (npm run build:native): app for the Capacitor WebView, without service worker and manifest.
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     tailwindcss(),
-    csp,
+    csp(mode === 'native'),
+    mode !== 'native' &&
     VitePWA({
       registerType: 'autoUpdate',
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,ico}'] },
@@ -43,4 +49,4 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
   },
-})
+}))

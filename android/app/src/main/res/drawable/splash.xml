@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown until the WebView paints: app background with the logo. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_background" />
+    <item android:width="96dp" android:height="96dp" android:gravity="center">
+        <layer-list>
+            <item><shape android:shape="oval"><solid android:color="@color/ic_launcher_background" /></shape></item>
+            <item android:drawable="@drawable/ic_claudia_logo_inner" />
+        </layer-list>
+    </item>
+</layer-list>

@@ -23,3 +23,9 @@ dist-ssr
 *.sln
 *.sw?
 tests/tryon-live-result.*
+
+# Android build output and signing (keystore + passwords live outside the repo, see docs/apk-bauen.md)
+apk/
+*.jks
+*.keystore
+signing.properties

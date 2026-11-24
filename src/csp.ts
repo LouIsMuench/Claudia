@@ -21,8 +21,15 @@ export const CSP_DIRECTIVES: Record<string, readonly string[]> = {
   'form-action': ["'none'"],
 }
 
-export function cspString(): string {
-  return Object.entries(CSP_DIRECTIVES)
+// The Capacitor WebView serves the app from https://localhost ('self'); its bridge script is injected at
+// document start (not inline) and plugin calls bypass fetch, so it needs no extra host. It has no web manifest.
+export const NATIVE_CSP_DIRECTIVES: Record<string, readonly string[]> = {
+  ...CSP_DIRECTIVES,
+  'manifest-src': ["'none'"],
+}
+
+export function cspString(target: 'web' | 'native' = 'web'): string {
+  return Object.entries(target === 'native' ? NATIVE_CSP_DIRECTIVES : CSP_DIRECTIVES)
     .map(([name, values]) => `${name} ${values.join(' ')}`)
     .join('; ')
 }
