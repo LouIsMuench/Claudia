@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { Icon } from './Icon'
 
-/** `back`: path of the parent screen; shows a back button. */
+/** `back`: parent screen, used when there is no in-app history (e.g. opened directly); otherwise back keeps filters. */
 export function Page({ title, back, children }: { title: string; back?: string; children: ReactNode }) {
   const navigate = useNavigate()
   return (
@@ -11,7 +11,7 @@ export function Page({ title, back, children }: { title: string; back?: string; 
         {back && (
           <button
             type="button"
-            onClick={() => navigate(back)}
+            onClick={() => ((window.history.state as { idx?: number } | null)?.idx ? navigate(-1) : navigate(back))}
             className="-ml-2 grid size-11 place-items-center rounded-full active:bg-surface-2"
             aria-label="Zurück"
           >

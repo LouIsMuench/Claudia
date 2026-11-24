@@ -60,7 +60,7 @@ export function ModelSettings() {
               {models && !info && 'Dieses Modell finde ich in der Liste nicht. '}
               {info && role === 'classify' && `≈ ${formatNumber(classifyCents(info))} Cent pro Teil. `}
               {current[role] !== DEFAULT_MODELS[role] && (
-                <button type="button" className="text-accent underline" onClick={() => save(role, '')}>
+                <button type="button" className="min-h-11 text-accent underline" onClick={() => save(role, '')}>
                   Standard wiederherstellen
                 </button>
               )}

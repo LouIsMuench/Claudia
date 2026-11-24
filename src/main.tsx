@@ -12,6 +12,8 @@ void persistentStorage.request()
 // Resume photo jobs left over from the last session, and continue when the network returns.
 void queue.kick()
 window.addEventListener('online', () => void queue.kick())
+// a network error can happen while the browser still claims to be online: retry when the app comes back to front
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void queue.kick())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

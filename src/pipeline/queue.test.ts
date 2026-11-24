@@ -94,7 +94,7 @@ test('a network error during the call keeps the job waiting for the next kick', 
   )
   await q.kick()
   await q.idle()
-  expect((await db.jobs.toArray())[0]!.status).toBe('classifying')
+  expect((await db.jobs.toArray())[0]).toMatchObject({ status: 'classifying', error: 'offline' })
   fail = false
   await q.kick()
   await q.idle()

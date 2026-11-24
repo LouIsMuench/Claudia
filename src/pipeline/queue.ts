@@ -42,9 +42,8 @@ export function createQueue(db: ClaudiaDB, steps: QueueSteps, isOnline: () => bo
         await db.jobs.update(job.id, { ...patch, status: 'review', error: undefined })
       }
     } catch (e) {
-      if (e instanceof OfflineError) {
-        paused = true // stays 'classifying'; kick() on the 'online' event resumes it
-      } else if (e instanceof BlockedError) {
+      if (e instanceof OfflineError || e instanceof BlockedError) {
+        // stays 'classifying' with a visible hint; the next external kick() resumes it
         paused = true
         await db.jobs.update(job.id, { error: e.message })
       } else {
