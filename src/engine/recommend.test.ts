@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { learnPreferences } from './preferences'
-import { jacketHint, recommend, shuffle } from './recommend'
+import { jacketHint, outfitsWith, recommend, shuffle } from './recommend'
+import { SHOPCHECK } from './weights'
 import { DAY, NOW, hex, item } from './testItems'
 import type { Item } from '../types/domain'
 
@@ -89,4 +90,25 @@ test('outfits already swiped today are left out of a new stack', () => {
   const seen = first.map((s) => Object.values(s.pieces).map((i) => i!.id))
   const again = recommend(wardrobe, { ...ctx, seen }, 3).suggestions
   expect(again.some((s) => first.some((f) => key(f) === key(s) && f.pieces.shoes?.id === s.pieces.shoes?.id))).toBe(false)
+})
+
+test('shop-check: only good outfits that contain the candidate, best first', () => {
+  const candidate = item('new', 'tshirt', { colors: hex('#f7f7f5') })
+  const good = outfitsWith(wardrobe, candidate, ctx)
+  expect(good.length).toBeGreaterThan(0)
+  for (const s of good) {
+    expect(s.pieces.top?.id).toBe('new')
+    expect(s.score).toBeGreaterThanOrEqual(SHOPCHECK.minScore)
+  }
+  expect(good.map((s) => s.score)).toEqual(good.map((s) => s.score).toSorted((a, b) => b - a))
+})
+
+test('shop-check: a piece that clashes with the wardrobe counts fewer good outfits', () => {
+  const fits = item('fits', 'tshirt', { colors: hex('#f7f7f5') })
+  const clashes = item('clashes', 'top', { colors: hex('#e0218a'), pattern: 'gebluemt', styles: ['elegant'], formality: 5, warmth: 5 })
+  expect(outfitsWith(wardrobe, clashes, ctx).length).toBeLessThan(outfitsWith(wardrobe, fits, ctx).length)
+})
+
+test('shop-check: jackets are not combined yet, so they give no outfits', () => {
+  expect(outfitsWith(wardrobe, item('coat', 'mantel'), ctx)).toEqual([])
 })

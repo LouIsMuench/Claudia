@@ -110,3 +110,6 @@ export const SHUFFLE = { topN: 8, power: 3 }
 
 /** Jacket hint below this felt temperature or when it rains. */
 export const JACKET = { belowTemp: 16 }
+
+/** Shop-check: an outfit with the new piece counts as sensible from this score on (≈ the better half of the example wardrobe). */
+export const SHOPCHECK = { minScore: 0.65 }

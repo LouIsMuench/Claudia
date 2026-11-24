@@ -5,7 +5,7 @@ import { buildCandidates, idealWarmth } from './filters'
 import { history, hoodieBonus, isHoodie } from './history'
 import { preference } from './preferences'
 import type { EmptyReason, EngineContext, FactorResult, Pieces, Weather } from './types'
-import { FACTOR_WEIGHTS, HOODIE_BONUS, JACKET, SHUFFLE, VARIETY } from './weights'
+import { FACTOR_WEIGHTS, HOODIE_BONUS, JACKET, SHOPCHECK, SHUFFLE, VARIETY } from './weights'
 
 export interface Suggestion {
   pieces: Pieces
@@ -43,6 +43,13 @@ export function scoreOutfit(p: Pieces, ctx: EngineContext): Suggestion {
 export function scoreAll(items: Item[], ctx: EngineContext): { scored: Suggestion[]; empty?: EmptyReason } {
   const { outfits, empty } = buildCandidates(items, ctx)
   return { scored: outfits.map((p) => scoreOutfit(p, ctx)).sort((a, b) => b.score - a.score), empty }
+}
+
+/** Shop-check: the good outfits a new piece would bring, best first. Outerwear, layers and accessories give none (SPEC 6.2). */
+export function outfitsWith(items: Item[], candidate: Item, ctx: EngineContext): Suggestion[] {
+  return scoreAll([...items, candidate], ctx).scored.filter(
+    (s) => s.score >= SHOPCHECK.minScore && piecesOf(s.pieces).some((i) => i.id === candidate.id),
+  )
 }
 
 /** Claudia's stack: greedy picks, every earlier use of a piece lowers the next outfits with it (less for hoodies). */
