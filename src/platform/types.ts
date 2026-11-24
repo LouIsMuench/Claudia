@@ -19,3 +19,8 @@ export interface PersistentStorage {
   request(): Promise<PersistStatus>
   status(): Promise<PersistStatus>
 }
+
+export interface LocationSource {
+  /** Current position; rejects with a German, user-facing message (denied, unavailable, insecure page). */
+  current(): Promise<{ lat: number; lon: number }>
+}

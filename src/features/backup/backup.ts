@@ -9,7 +9,7 @@ import type { ChatMessage, Feedback, Id, Item, Outfit, SettingEntry, WearLog } f
 const FORMAT = 'claudia-backup'
 const VERSION = 1
 /** UI flags that describe this device, not the wardrobe. */
-const DEVICE_SETTINGS = new Set(['apiKeySet', 'onboarded'])
+const DEVICE_SETTINGS = new Set(['apiKeySet', 'onboarded', 'weather'])
 
 interface BackupData {
   format: typeof FORMAT

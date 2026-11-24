@@ -101,6 +101,13 @@ Endgültige Entscheidung nach Test an den Fotos aus `testdata/` (Qualität auf P
 - **Farbfilter** über Farbfamilien (Hex → Schwarz/Weiß/Grau/Beige/Braun/Rot/Rosa/Orange/Gelb/Grün/Blau/Lila, `src/lib/colors.ts`).
 - **Verschoben:** Anlässe und die Schwelle „lange nicht getragen“ in den Einstellungen bearbeiten (Datenmodell und Defaults sind da, UI fehlt); im Item-Detail „Outfits mit diesem Teil“ nur als Anzahl (Outfits gibt es ab Phase 2); verwaiste Bilder nach Abbruch mitten im Freistellen werden nicht aufgeräumt (Backups lassen sie weg); 429/5xx brauchen „Erneut versuchen“ von Hand.
 
+### Wetter (Open-Meteo, Doku gelesen und Endpunkte getestet 2026-11-24)
+
+- Forecast `https://api.open-meteo.com/v1/forecast` mit `current` (Temperatur, gefühlt, Niederschlag, `precipitation_probability` – funktioniert auch unter `current`, Wettercode, Wind in km/h), `hourly` (gefühlt, Regenwahrscheinlichkeit, Code), `daily` (Min/Max), `timezone=auto`, `forecast_days=2`, `timeformat=unixtime`. CORS `*`, Limit 600 Aufrufe/Minute (Header).
+- Geocoding `https://geocoding-api.open-meteo.com/v1/search?name=…&language=de`; ohne Treffer fehlt `results` ganz, unter 2 Zeichen gibt es nie Treffer.
+- **[Entscheidung Phase 2]** Engine-Eingabe ist `{ feelsLike, rain }`: Mittel der gefühlten Temperatur über die nächsten 12 Stunden; Regen, wenn in diesem Fenster eine Stunde ≥ 50 % hat, ein Regen-Code kommt oder es gerade regnet. Ohne Wetter (noch kein Ort, offline ohne Cache) laufen die Vorschläge ohne Temperatur-/Regenregeln.
+- Ort in `settings.location` (`{ name, region, lat, lon }`, Gerätestandort auf 2 Nachkommastellen gerundet), Wetter-Cache in `settings.weather` (1 h, gerätebezogen, nicht im Backup). Schlägt das Neuladen fehl, bleibt der letzte Stand mit Uhrzeit sichtbar. Geolocation über `platform/location` (nur im secure context, also per `adb reverse`, nicht im WLAN über die IP); die Stadtsuche funktioniert immer.
+
 ### Offen / wird in der jeweiligen Phase geklärt
 
 - OpenRouter: aktuelle Doku zu Structured Outputs, Bild-Inputs, Image API, Kostenangabe in der Antwort, Modell-Listen-Endpunkte → vor Schritt 1.8 bzw. 4.x nachschlagen.
