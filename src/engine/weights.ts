@@ -66,3 +66,18 @@ export const SHOES = { warmthShare: 0.4 }
 
 /** Weather warmth (factor 4): reason "passt zu X °C" from this score on. */
 export const WARMTH = { reasonMinScore: 0.85, noWeather: 0.5 }
+
+/** Wear history (factor 6) and hoodie rules (SPEC 6.2). */
+export const HISTORY = {
+  /** worn within this many days → malus */
+  recentDays: 3,
+  longUnworn: 1,
+  normal: 0.5,
+  recent: 0,
+  /** share of the recent-wear malus a hoodie gets */
+  hoodieRecentShare: 0.3,
+}
+export const HOODIE_CATEGORIES: readonly string[] = ['hoodie']
+/** Occasions with a hoodie bonus; 'uni-arbeit' only with a casual bottom. No occasion counts as everyday. */
+export const HOODIE_OCCASIONS: readonly string[] = ['alltag', 'zuhause']
+export const CASUAL_STYLES: readonly string[] = ['casual', 'sportlich', 'streetwear', 'cozy']

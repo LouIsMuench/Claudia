@@ -1,3 +1,4 @@
+import { isLongNotWorn } from '../../engine/history'
 import { colorFamily, type ColorFamily } from '../../lib/colors'
 import type { Category, Id, Item, Season, Slot, Style } from '../../types/domain'
 
@@ -13,11 +14,6 @@ export interface CatalogFilter {
   /** show the archive instead of the active wardrobe */
   archived?: boolean
 }
-
-const DAY = 86_400_000
-
-/** "Long not worn": last worn (or, if never worn, added) more than `days` ago. */
-export const isLongNotWorn = (item: Item, now: number, days: number) => now - (item.lastWornAt ?? item.createdAt) > days * DAY
 
 const overlaps = <T,>(wanted: T[] | undefined, has: T[]) => !wanted?.length || wanted.some((w) => has.includes(w))
 
