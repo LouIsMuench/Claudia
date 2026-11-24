@@ -34,7 +34,7 @@ Claudia ist eine persönliche Kleiderschrank- und Outfit-App als PWA für **eine
 
 ### Plattformweiche und Sicherheit
 
-- **`src/platform/`**: Features rufen gerätenahe Funktionen nur über diese Schicht auf: Foto aufnehmen/auswählen, sicherer Speicher für den API-Key, dauerhafter Speicher (`persist()`). Heute gibt es nur die PWA-Implementierung. Ein späteres APK (Capacitor, dann mit Android-Keystore) braucht so nur neue Implementierungen hinter derselben Schnittstelle. **[Entscheidung 2026-11-24]** Der Nutzer will eine installierbare APK (Daten unabhängig von Chrome): kommt als Phase 5 mit Capacitor, siehe `PLAN.md` und `prompts/prompt-phase-5.md`.
+- **`src/platform/`**: Features rufen gerätenahe Funktionen nur über diese Schicht auf: Foto aufnehmen/auswählen, sicherer Speicher für den API-Key, dauerhafter Speicher (`persist()`). Heute gibt es nur die PWA-Implementierung. Ein späteres APK (Capacitor, dann mit Android-Keystore) braucht so nur neue Implementierungen hinter derselben Schnittstelle. **[Entscheidung 2026-11-24]** Der Nutzer will eine installierbare APK (Daten unabhängig von Chrome): kommt als Phase 5 mit Capacitor, siehe `PLAN.md` und `prompts/prompt-phase-5.md`. **appId: `app.claudia` – nie ändern** (Updates, Daten und Berechtigungen hängen daran).
 - **Content Security Policy** als Meta-Tag beim Build: `connect-src` nur `'self'`, `https://openrouter.ai`, `https://api.open-meteo.com`, `https://geocoding-api.open-meteo.com` und der Host der Segmentierungs-Modelldateien. Bilder als `blob:`/`data:`. Die Policy steht an einer Stelle und hat einen Test.
 - **Prüf-Gate** `npm run check` = Typecheck + Lint + Vitest. Muss vor jedem Commit grün sein.
 
