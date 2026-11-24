@@ -23,7 +23,7 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 - [x] 1.7 Onboarding + Einstellungen: API-Key-Eingabe, Verschlüsselung (AES-GCM, nicht exportierbarer Key), Hinweis Ausgabenlimit, Modell-Felder mit Modellliste von OpenRouter
 - [x] 1.8 Klassifizierung: OpenRouter-Doku prüfen, JSON-Schema aus den Enums, Vision-Call mit Freisteller auf Weiß (768 px), Validierung, Kostenerfassung
 - [x] 1.9 Prüf-Screen: großer Freisteller, Tag-Chips, „Passt“, Weiter durch alle Fotos
-- [ ] 1.10 Katalog-Raster + Filter (Slot/Kategorie, Farbe, Anlass, Saison, Stil, Favoriten, lange nicht getragen)
+- [x] 1.10 Katalog-Raster + Filter (Slot/Kategorie, Farbe, Anlass, Saison, Stil, Favoriten, lange nicht getragen)
 - [ ] 1.11 Item-Detail: bearbeiten, Trage-Statistik, „heute getragen“, archivieren, löschen
 - [ ] 1.12 Backup: ZIP-Export/-Import (JSON + Bilder, ohne API-Key), Tests für Round-Trip
 - [ ] 1.13 (1b) Radierer-Pinsel im Prüf-Screen, falls Bügel mit freigestellt werden

@@ -1,24 +1,77 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { db } from '../../db/db'
+import { CATEGORY_LABELS } from '../../lib/labels'
+import { queue } from '../../pipeline/appQueue'
+import { Cutout } from '../../ui/Cutout'
 import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
-import { queue } from '../../pipeline/appQueue'
+import { useSetting } from '../settings/useSetting'
 import { AddPhotos } from './AddPhotos'
+import { CatalogFilters } from './CatalogFilters'
+import { filterItems, type CatalogFilter } from './filter'
 import { JobProgress } from './JobProgress'
 
+export const NOT_WORN_DAYS_DEFAULT = 60
+
+function parseFilter(raw: string | null): CatalogFilter {
+  try {
+    return raw ? (JSON.parse(raw) as CatalogFilter) : {}
+  } catch {
+    return {}
+  }
+}
+
 export function WardrobePage() {
-  const itemCount = useLiveQuery(() => db.items.count())
+  const items = useLiveQuery(() => db.items.where('status').equals('active').reverse().sortBy('createdAt'))
   const jobCount = useLiveQuery(() => db.jobs.count())
+  const notWornDays = useSetting<number>('notWornDays') ?? NOT_WORN_DAYS_DEFAULT
+  // filter lives in the URL, so it survives opening an item and coming back
+  const [params, setParams] = useSearchParams()
+  const filter = parseFilter(params.get('f'))
+  const setFilter = (f: CatalogFilter) => setParams(Object.keys(f).length ? { f: JSON.stringify(f) } : {}, { replace: true })
+  const [now] = useState(() => Date.now())
+
+  const shown = items ? filterItems(items, filter, now, notWornDays) : []
 
   return (
     <Page title="Schrank">
       <AddPhotos />
       <JobProgress onRetry={(id) => void queue.retry(id)} />
-      {itemCount === 0 && !jobCount && (
+      {items?.length === 0 && !jobCount && (
         <EmptyState
           title="Dein Schrank ist noch leer"
           text="Fotografiere dein erstes Teil – flach auf dem Boden oder am Bügel. Du kannst auch mehrere Fotos aus der Galerie wählen. Den Rest erledige ich."
         />
+      )}
+      {!!items?.length && (
+        <>
+          <CatalogFilters items={items} value={filter} onChange={setFilter} />
+          {shown.length === 0 ? (
+            <div className="px-6 py-10 text-center text-muted">
+              <p>Dazu finde ich nichts in deinem Schrank.</p>
+              <button type="button" onClick={() => setFilter({})} className="mt-2 min-h-11 text-accent underline">
+                Alle Teile zeigen
+              </button>
+            </div>
+          ) : (
+            <ul className="grid grid-cols-2 gap-3 p-4 min-[480px]:grid-cols-3">
+              {shown.map((item) => (
+                <li key={item.id}>
+                  <Link to={`/schrank/${item.id}`} className="relative block active:scale-[0.98]">
+                    <Cutout imageId={item.thumbnailId} alt={CATEGORY_LABELS[item.category]} className="aspect-square" />
+                    {item.favorite && (
+                      <span className="absolute top-2 right-2.5 text-accent" aria-label="Lieblingsteil">
+                        ♥
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </Page>
   )
