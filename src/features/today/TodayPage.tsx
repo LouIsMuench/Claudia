@@ -1,18 +1,119 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useRef, useState } from 'react'
+import { db } from '../../db/db'
+import { feedbackRepo, outfitsRepo, settingsRepo, wearRepo } from '../../db/repositories'
+import type { Suggestion } from '../../engine/recommend'
+import { jacketHint } from '../../engine/recommend'
+import { localDay } from '../../lib/format'
+import { Chip } from '../../ui/Chip'
+import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
+import { Cutout } from '../../ui/Cutout'
 import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
+import type { Id } from '../../types/domain'
+import { emptyText } from './emptyText'
+import { SwipeStack, type Verdict } from './SwipeStack'
+import { useStack } from './useStack'
 import { useWeather } from './useWeather'
 import { WeatherCard } from './WeatherCard'
 
+const ids = (s: Suggestion) => [s.pieces.top, s.pieces.bottom, s.pieces.onepiece, s.pieces.shoes].flatMap((i) => (i ? [i.id] : []))
+const outfitItems = (s: Suggestion) => ({ top: s.pieces.top?.id, bottom: s.pieces.bottom?.id, onepiece: s.pieces.onepiece?.id, shoes: s.pieces.shoes?.id })
+
+const TOAST: Record<Verdict, string> = {
+  like: 'Gemerkt: gefällt dir ♥',
+  dislike: 'Okay, merk ich mir.',
+  wearToday: 'Viel Spaß heute! Ist eingetragen ✓',
+}
+
 export function TodayPage() {
   const weather = useWeather()
+  const occasions = useLiveQuery(() => settingsRepo(db).occasions())
+  const items = useLiveQuery(() => db.items.where('status').equals('active').toArray())
+  const [occasion, setOccasion] = useState<Id>()
+  const [refresh, setRefresh] = useState(0)
+  const [toast, setToast] = useState<string>()
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  const f = weather.forecast
+  const engineWeather = f && { feelsLike: f.feelsLike, rain: f.rain }
+  // wait for the cached forecast (or a failed first load) so the stack is not computed twice
+  const ready = weather.place !== undefined && (!weather.place || !!f || !!weather.error)
+  const { stack, pop } = useStack(occasion, engineWeather, ready, refresh)
+  const hint = items && jacketHint(items, engineWeather)
+  const occasionLabel = occasions?.find((o) => o.id === occasion)?.label
+
+  const say = (text: string) => {
+    setToast(text)
+    clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setToast(undefined), 2200)
+  }
+
+  const onSwipe = (s: Suggestion, verdict: Verdict) => {
+    pop()
+    const now = Date.now()
+    void feedbackRepo(db).add({ itemIds: ids(s), verdict, occasion, weatherSnapshot: engineWeather, createdAt: now })
+    if (verdict === 'wearToday') void wearRepo(db).log(ids(s), localDay(now), now)
+    say(TOAST[verdict])
+  }
+
+  const onSave = (s: Suggestion) => {
+    void outfitsRepo(db).save(outfitItems(s), 'claudia', Date.now(), occasion).then(() => say('Im Lookbook gespeichert ☆'))
+  }
+
+  if (items && items.length === 0) {
+    return (
+      <Page title="Heute">
+        <WeatherCard weather={weather} />
+        <EmptyState
+          title="Noch keine Vorschläge"
+          text="Sobald ein paar Teile in deinem Schrank sind, stelle ich dir hier jeden Tag passende Outfits zusammen."
+          action={{ label: 'Zum Schrank', to: '/schrank' }}
+        />
+      </Page>
+    )
+  }
+
+  const empty = stack?.empty && emptyText(stack.empty, occasionLabel, f?.feelsLike)
   return (
     <Page title="Heute">
       <WeatherCard weather={weather} />
-      <EmptyState
-        title="Noch keine Vorschläge"
-        text="Sobald ein paar Teile in deinem Schrank sind, stelle ich dir hier jeden Tag passende Outfits zusammen."
-        action={{ label: 'Zum Schrank', to: '/schrank' }}
-      />
+      <div className="mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        <Chip selected={!occasion} onClick={() => setOccasion(undefined)}>
+          Egal
+        </Chip>
+        {occasions?.map((o) => (
+          <Chip key={o.id} selected={occasion === o.id} onClick={() => setOccasion(occasion === o.id ? undefined : o.id)}>
+            {o.label}
+          </Chip>
+        ))}
+      </div>
+      {hint && (
+        <section className="mx-4 mb-4 flex items-center gap-3 rounded-card bg-surface p-3 shadow-soft">
+          {hint.item ? <Cutout imageId={hint.item.thumbnailId} alt="Jacke" className="size-14 shrink-0" /> : <ClaudiaAvatar className="size-10 shrink-0" />}
+          <p className="text-sm">{hint.text}</p>
+        </section>
+      )}
+      {empty ? (
+        <EmptyState title={empty.title} text={empty.text} action={stack.empty?.filter === 'occasion' ? undefined : { label: 'Zum Schrank', to: '/schrank' }} />
+      ) : stack && stack.suggestions.length === 0 ? (
+        <div className="flex flex-col items-center gap-4 px-6 py-10 text-center">
+          <ClaudiaAvatar className="size-14" />
+          <p className="text-muted">Das waren alle Vorschläge für jetzt.</p>
+          <button
+            type="button"
+            onClick={() => setRefresh((r) => r + 1)}
+            className="min-h-12 rounded-full bg-accent px-6 font-medium text-on-accent shadow-soft active:scale-[0.98]"
+          >
+            Neue Vorschläge
+          </button>
+        </div>
+      ) : (
+        stack && <SwipeStack suggestions={stack.suggestions} onSwipe={onSwipe} onSave={onSave} />
+      )}
+      <p aria-live="polite" className={`pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] mx-auto w-fit rounded-full bg-text px-4 py-2 text-sm text-bg shadow-soft transition-opacity ${toast ? 'opacity-100' : 'opacity-0'}`}>
+        {toast}
+      </p>
     </Page>
   )
 }

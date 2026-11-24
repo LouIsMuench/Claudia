@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { persistentStorage, type PersistStatus } from '../../platform'
 import { Page } from '../../ui/Page'
 import { ApiKeyForm } from './ApiKeyForm'
 import { ModelSettings } from './ModelSettings'
+
+// dev-only tools; the import disappears from the production build
+const DevSeed = import.meta.env.DEV ? lazy(() => import('../../dev/DevSeed')) : undefined
 
 const TEXT: Record<PersistStatus, { title: string; text: string }> = {
   persisted: {
@@ -59,6 +62,11 @@ export function SettingsPage() {
           </>
         )}
       </section>
+      {DevSeed && (
+        <Suspense>
+          <DevSeed />
+        </Suspense>
+      )}
     </Page>
   )
 }
