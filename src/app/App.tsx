@@ -9,6 +9,7 @@ import { MorePage } from '../features/settings/MorePage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { ShopCheckPage } from '../features/shopcheck/ShopCheckPage'
 import { TodayPage } from '../features/today/TodayPage'
+import { ItemDetailPage } from '../features/wardrobe/ItemDetailPage'
 import { ReviewPage } from '../features/wardrobe/ReviewPage'
 import { WardrobePage } from '../features/wardrobe/WardrobePage'
 import { BottomNav } from './BottomNav'
@@ -24,6 +25,7 @@ export function App() {
           <Route index element={<TodayPage />} />
           <Route path="schrank" element={<WardrobePage />} />
           <Route path="schrank/pruefen" element={<ReviewPage />} />
+          <Route path="schrank/:id" element={<ItemDetailPage />} />
           <Route path="kombinieren" element={<CombinePage />} />
           <Route path="claudia" element={<ChatPage />} />
           <Route path="mehr" element={<MorePage />} />

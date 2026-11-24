@@ -52,7 +52,7 @@ export function ReviewPage() {
       <div className="px-4 pb-28">
         <Cutout key={job.id} imageId={job.cutoutId} alt={CATEGORY_LABELS[tags.category]} className="aspect-square w-full" />
         <p className="mt-4 mb-5 text-muted">Stimmt alles? Tipp an, was nicht passt.</p>
-        <TagEditor value={tags} onChange={(t) => setEdits({ jobId: job.id, tags: t })} />
+        <TagEditor key={job.id} value={tags} onChange={(patch) => setEdits({ jobId: job.id, tags: { ...tags, ...patch } })} />
       </div>
       <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 border-t border-border bg-bg/95 backdrop-blur">
         <div className="mx-auto flex max-w-xl gap-3 px-4 py-3">

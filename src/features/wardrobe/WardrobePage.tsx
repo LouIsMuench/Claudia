@@ -24,7 +24,7 @@ function parseFilter(raw: string | null): CatalogFilter {
 }
 
 export function WardrobePage() {
-  const items = useLiveQuery(() => db.items.where('status').equals('active').reverse().sortBy('createdAt'))
+  const items = useLiveQuery(() => db.items.orderBy('createdAt').reverse().toArray())
   const jobCount = useLiveQuery(() => db.jobs.count())
   const notWornDays = useSetting<number>('notWornDays') ?? NOT_WORN_DAYS_DEFAULT
   // filter lives in the URL, so it survives opening an item and coming back
@@ -39,7 +39,7 @@ export function WardrobePage() {
     <Page title="Schrank">
       <AddPhotos />
       <JobProgress onRetry={(id) => void queue.retry(id)} />
-      {items?.length === 0 && !jobCount && (
+      {items?.every((i) => i.status !== 'active') && !filter.archived && !jobCount && (
         <EmptyState
           title="Dein Schrank ist noch leer"
           text="Fotografiere dein erstes Teil – flach auf dem Boden oder am Bügel. Du kannst auch mehrere Fotos aus der Galerie wählen. Den Rest erledige ich."

@@ -67,6 +67,9 @@ export function CatalogFilters({ items, value, onChange }: { items: Item[]; valu
             <Chip selected={!!value.favorites} onClick={() => set({ favorites: !value.favorites || undefined })}>
               ♥ Lieblingsteile
             </Chip>
+            <Chip selected={!!value.archived} onClick={() => set({ archived: !value.archived || undefined })}>
+              Archiv
+            </Chip>
           </Group>
           <Group label="Anlass">
             {occasions?.map((o) => (

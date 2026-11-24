@@ -10,6 +10,8 @@ export interface CatalogFilter {
   styles?: Style[]
   favorites?: boolean
   notWorn?: boolean
+  /** show the archive instead of the active wardrobe */
+  archived?: boolean
 }
 
 const DAY = 86_400_000
@@ -19,11 +21,11 @@ export const isLongNotWorn = (item: Item, now: number, days: number) => now - (i
 
 const overlaps = <T,>(wanted: T[] | undefined, has: T[]) => !wanted?.length || wanted.some((w) => has.includes(w))
 
-/** Active items matching every set filter; within one filter (e.g. two colours) any value matches. */
+/** Active (or, with `archived`, archived) items matching every set filter; within one filter (e.g. two colours) any value matches. */
 export function filterItems(items: Item[], f: CatalogFilter, now: number, notWornDays: number): Item[] {
   return items.filter(
     (item) =>
-      item.status === 'active' &&
+      item.status === (f.archived ? 'archived' : 'active') &&
       (!f.slot || item.slot === f.slot) &&
       (!f.category || item.category === f.category) &&
       overlaps(f.colors, item.colors.map((c) => colorFamily(c.hex))) &&
@@ -37,4 +39,4 @@ export function filterItems(items: Item[], f: CatalogFilter, now: number, notWor
 
 /** Number of set filters besides slot/category (for the "Filter (2)" button). */
 export const activeFilterCount = (f: CatalogFilter) =>
-  [f.colors?.length, f.occasions?.length, f.seasons?.length, f.styles?.length, f.favorites, f.notWorn].filter(Boolean).length
+  [f.colors?.length, f.occasions?.length, f.seasons?.length, f.styles?.length, f.favorites, f.notWorn, f.archived].filter(Boolean).length

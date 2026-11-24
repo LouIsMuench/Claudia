@@ -56,6 +56,10 @@ test('long not worn: never-worn items count from when they were added', () => {
   expect(ids({ notWorn: true })).toEqual(['jeans'])
 })
 
+test('archived shows only the archive', () => {
+  expect(ids({ archived: true })).toEqual(['old'])
+})
+
 test('activeFilterCount ignores slot and category', () => {
   expect(activeFilterCount({ slot: 'top', colors: ['rot'], notWorn: true, styles: [] })).toBe(2)
 })

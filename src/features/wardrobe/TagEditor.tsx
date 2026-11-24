@@ -26,11 +26,11 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
-/** Every tag as tappable chips. Used by the review screen and the item detail. */
-export function TagEditor({ value, onChange }: { value: ItemTags; onChange: (v: ItemTags) => void }) {
+/** Every tag as tappable chips. Used by the review screen and the item detail; reports only the changed fields. */
+export function TagEditor({ value, onChange }: { value: ItemTags; onChange: (patch: Partial<ItemTags>) => void }) {
   const occasions = useLiveQuery(() => settingsRepo(db).occasions())
   const [allCategories, setAllCategories] = useState(false)
-  const set = (patch: Partial<ItemTags>) => onChange({ ...value, ...patch })
+  const set = onChange
 
   return (
     <div className="space-y-5">
@@ -142,8 +142,8 @@ export function TagEditor({ value, onChange }: { value: ItemTags; onChange: (v: 
           <label key={field} className="text-sm font-medium text-muted">
             {field === 'material' ? 'Material' : 'Marke'}
             <input
-              value={value[field] ?? ''}
-              onChange={(e) => set({ [field]: e.target.value || undefined })}
+              defaultValue={value[field] ?? ''}
+              onBlur={(e) => e.target.value !== (value[field] ?? '') && set({ [field]: e.target.value.trim() || undefined })}
               className="mt-1 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-base text-text"
             />
           </label>

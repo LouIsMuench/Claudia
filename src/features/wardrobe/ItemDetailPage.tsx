@@ -1,0 +1,108 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router'
+import { db } from '../../db/db'
+import { itemsRepo, wearRepo } from '../../db/repositories'
+import { formatDate, localDay } from '../../lib/date'
+import { CATEGORY_LABELS } from '../../lib/labels'
+import { Cutout } from '../../ui/Cutout'
+import { EmptyState } from '../../ui/EmptyState'
+import { Page } from '../../ui/Page'
+import { TagEditor } from './TagEditor'
+
+const btn = 'min-h-12 rounded-full border border-border px-5 font-medium active:scale-[0.98] disabled:opacity-50'
+
+export function ItemDetailPage() {
+  const { id = '' } = useParams()
+  const navigate = useNavigate()
+  const [today] = useState(() => localDay(Date.now()))
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const item = useLiveQuery(() => db.items.get(id), [id])
+  const wornToday = useLiveQuery(() => db.wearLogs.where('date').equals(today).filter((l) => l.itemIds.includes(id)).count(), [id, today])
+  const outfitCount = useLiveQuery(
+    () => db.outfits.filter((o) => Object.values(o.items).flat().includes(id)).count(),
+    [id],
+  )
+
+  if (item === undefined && wornToday === undefined) return null
+  if (!item)
+    return (
+      <Page title="Nicht gefunden" back="/schrank">
+        <EmptyState title="Dieses Teil gibt es nicht mehr" text="Vielleicht hast du es gelöscht." action={{ label: 'Zum Schrank', to: '/schrank' }} />
+      </Page>
+    )
+
+  const repo = itemsRepo(db)
+  const update = (changes: Parameters<typeof repo.update>[1]) => void repo.update(item.id, changes, Date.now())
+  const archived = item.status === 'archived'
+
+  return (
+    <Page title={CATEGORY_LABELS[item.category]} back="/schrank">
+      <div className="space-y-6 px-4 pb-8">
+        <div className="relative">
+          <Cutout imageId={item.photoCutoutId} alt={CATEGORY_LABELS[item.category]} className="aspect-square w-full" />
+          <button
+            type="button"
+            aria-pressed={item.favorite}
+            aria-label={item.favorite ? 'Kein Lieblingsteil mehr' : 'Als Lieblingsteil markieren'}
+            onClick={() => update({ favorite: !item.favorite })}
+            className={`absolute top-3 right-3 grid size-12 place-items-center rounded-full bg-surface text-2xl shadow-soft ${item.favorite ? 'text-accent' : 'text-muted'}`}
+          >
+            {item.favorite ? '♥' : '♡'}
+          </button>
+        </div>
+
+        <section className="rounded-card bg-surface p-4 shadow-soft">
+          <p>
+            {item.wearCount === 0
+              ? 'Noch nie getragen.'
+              : `${item.wearCount}× getragen, zuletzt am ${formatDate(item.lastWornAt ?? item.updatedAt)}.`}
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            {outfitCount ? `In ${outfitCount} ${outfitCount === 1 ? 'Outfit' : 'Outfits'}.` : 'Noch in keinem gespeicherten Outfit.'}
+          </p>
+          {!archived && (
+            <button
+              type="button"
+              disabled={!!wornToday}
+              onClick={() => void wearRepo(db).log([item.id], today, Date.now())}
+              className="mt-3 min-h-12 w-full rounded-full bg-accent px-5 font-medium text-on-accent shadow-soft active:scale-[0.98] disabled:bg-accent-soft disabled:text-text disabled:shadow-none"
+            >
+              {wornToday ? 'Heute getragen ✓' : 'Heute getragen'}
+            </button>
+          )}
+        </section>
+
+        <TagEditor value={item} onChange={(patch) => update({ ...patch, userEdited: true })} />
+
+        <section className="flex flex-wrap gap-3 border-t border-border pt-6">
+          <button type="button" className={btn} onClick={() => update({ status: archived ? 'active' : 'archived' })}>
+            {archived ? 'Zurück in den Schrank' : 'Archivieren'}
+          </button>
+          {!confirmDelete ? (
+            <button type="button" className={`${btn} text-red-700 dark:text-red-300`} onClick={() => setConfirmDelete(true)}>
+              Löschen
+            </button>
+          ) : (
+            <div className="w-full rounded-card bg-surface p-4 shadow-soft" role="alertdialog" aria-label="Löschen bestätigen">
+              <p className="font-medium">Wirklich löschen?</p>
+              <p className="mt-1 text-sm text-muted">Das Teil und seine Fotos sind dann weg. Archivieren hebt es stattdessen auf.</p>
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  className="min-h-12 rounded-full bg-red-700 px-5 font-medium text-white active:scale-[0.98]"
+                  onClick={() => void repo.remove(item.id).then(() => navigate('/schrank', { replace: true }))}
+                >
+                  Endgültig löschen
+                </button>
+                <button type="button" className={btn} onClick={() => setConfirmDelete(false)}>
+                  Abbrechen
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+    </Page>
+  )
+}
