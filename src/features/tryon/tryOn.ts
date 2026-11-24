@@ -24,6 +24,13 @@ export function tryOnPieces(o: OutfitItems, byId: ReadonlyMap<Id, Item>) {
   })
 }
 
+/** Link to the try-on of an outfit (jackets are left out; she adds one on the page if she wants). */
+export function tryOnLink(items: OutfitItems, source: Outfit['source']) {
+  const p = new URLSearchParams({ source })
+  for (const s of ['top', 'bottom', 'onepiece', 'shoes'] as const) if (items[s]) p.set(s, items[s])
+  return `/anprobe?${p}`
+}
+
 const PERSON = {
   photo: 'Reference image 1 shows the person. Use exactly this person.',
   placeholder:
