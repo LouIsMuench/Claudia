@@ -16,7 +16,7 @@ const steps: QueueSteps = {
     const photo = await imagesRepo(db).get(job.sourceImageId)
     if (!photo) throw new Error('Das Foto fehlt. Bitte füge es noch einmal hinzu.')
     const { cutout, thumbnail } = await cropCutout(await segmenter.segment(photo))
-    // shortcut: if the app closes right here, these two images stay orphaned; a cleanup pass can come with backup (1.12)
+    // shortcut: if the app closes right here, these two images stay orphaned in the db (backups skip them); add a cleanup pass if storage ever matters
     return { cutoutId: await imagesRepo(db).put(cutout), thumbnailId: await imagesRepo(db).put(thumbnail) }
   },
 

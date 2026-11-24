@@ -6,3 +6,6 @@ export function localDay(now: number): string {
 
 /** e.g. "3. November 2026" */
 export const formatDate = (ts: number) => new Date(ts).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })
+
+/** German decimal with exactly two digits, e.g. 0,03 */
+export const formatNumber = (n: number) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })

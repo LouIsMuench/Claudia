@@ -4,6 +4,7 @@ import { settingsRepo } from '../../db/repositories'
 import { listModels, type ModelInfo } from '../../services/openrouter/client'
 import { monthKey, type MonthCost } from '../../services/openrouter/costs'
 import { DEFAULT_MODELS, type ModelRole, type ModelSettings } from '../../services/openrouter/defaults'
+import { formatNumber } from '../../lib/format'
 import { useSetting } from './useSetting'
 
 const ROLES: { role: ModelRole; label: string; fits: (m: ModelInfo) => boolean }[] = [
@@ -57,7 +58,7 @@ export function ModelSettings() {
             </datalist>
             <p className="mt-1 text-xs text-muted">
               {models && !info && 'Dieses Modell finde ich in der Liste nicht. '}
-              {info && role === 'classify' && `≈ ${classifyCents(info).toFixed(2)} Cent pro Teil. `}
+              {info && role === 'classify' && `≈ ${formatNumber(classifyCents(info))} Cent pro Teil. `}
               {current[role] !== DEFAULT_MODELS[role] && (
                 <button type="button" className="text-accent underline" onClick={() => save(role, '')}>
                   Standard wiederherstellen
@@ -68,7 +69,7 @@ export function ModelSettings() {
         )
       })}
       <p className="text-sm text-muted">
-        Kosten diesen Monat: {((costs?.month === thisMonth ? costs.usd : 0) * 100).toFixed(2)} Cent
+        Kosten diesen Monat: {formatNumber((costs?.month === thisMonth ? costs.usd : 0) * 100)} Cent
       </p>
     </div>
   )

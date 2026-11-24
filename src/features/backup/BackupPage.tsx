@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { db } from '../../db/db'
 import { settingsRepo } from '../../db/repositories'
-import { formatDate, localDay } from '../../lib/date'
+import { formatDate, localDay } from '../../lib/format'
 import { Page } from '../../ui/Page'
 import { useSetting } from '../settings/useSetting'
 import { BackupError } from '../../lib/errors'

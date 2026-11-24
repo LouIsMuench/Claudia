@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { queue } from '../../pipeline/appQueue'
 import { ApiError } from '../../services/openrouter/client'
 import { removeApiKey, saveApiKey } from '../../services/openrouter/settings'
+import { formatNumber } from '../../lib/format'
 import { useSetting } from './useSetting'
 
 const btn = 'min-h-11 rounded-full px-5 font-medium active:scale-[0.98] disabled:opacity-50'
@@ -26,7 +27,7 @@ export function ApiKeyForm({ onSaved }: { onSaved?: () => void }) {
       const hint =
         info.limitRemaining === null
           ? ' Tipp: Setz bei OpenRouter noch ein Ausgabenlimit für den Key.'
-          : ` Noch ${info.limitRemaining.toFixed(2)} $ bis zum Limit.`
+          : ` Noch ${formatNumber(info.limitRemaining)} $ bis zum Limit.`
       setMessage({ ok: true, text: `Gespeichert.${hint}` })
       void queue.kick()
       onSaved?.()
