@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { Icon } from './Icon'
 
-export function Page({ title, back = false, children }: { title: string; back?: boolean; children: ReactNode }) {
+/** `back`: path of the parent screen; shows a back button. */
+export function Page({ title, back, children }: { title: string; back?: string; children: ReactNode }) {
   const navigate = useNavigate()
   return (
     <section className="mx-auto w-full max-w-xl">
@@ -10,7 +11,7 @@ export function Page({ title, back = false, children }: { title: string; back?: 
         {back && (
           <button
             type="button"
-            onClick={() => navigate('/mehr')}
+            onClick={() => navigate(back)}
             className="-ml-2 grid size-11 place-items-center rounded-full active:bg-surface-2"
             aria-label="Zurück"
           >

@@ -22,7 +22,7 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 - [ ] 1.6 **Freistell-Vergleich** an Fotos aus `testdata/` (imgly vs. transformers.js/BiRefNet, RMBG als Referenz) → Entscheidung in SPEC, Implementierung im Worker, WebGPU mit WASM-Fallback, Modell-Runtime-Cache
 - [x] 1.7 Onboarding + Einstellungen: API-Key-Eingabe, Verschlüsselung (AES-GCM, nicht exportierbarer Key), Hinweis Ausgabenlimit, Modell-Felder mit Modellliste von OpenRouter
 - [x] 1.8 Klassifizierung: OpenRouter-Doku prüfen, JSON-Schema aus den Enums, Vision-Call mit Freisteller auf Weiß (768 px), Validierung, Kostenerfassung
-- [ ] 1.9 Prüf-Screen: großer Freisteller, Tag-Chips, „Passt“, Weiter durch alle Fotos
+- [x] 1.9 Prüf-Screen: großer Freisteller, Tag-Chips, „Passt“, Weiter durch alle Fotos
 - [ ] 1.10 Katalog-Raster + Filter (Slot/Kategorie, Farbe, Anlass, Saison, Stil, Favoriten, lange nicht getragen)
 - [ ] 1.11 Item-Detail: bearbeiten, Trage-Statistik, „heute getragen“, archivieren, löschen
 - [ ] 1.12 Backup: ZIP-Export/-Import (JSON + Bilder, ohne API-Key), Tests für Round-Trip

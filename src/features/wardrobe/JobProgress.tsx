@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Link } from 'react-router'
 import { db } from '../../db/db'
 import type { JobStatus } from '../../types/domain'
 
@@ -33,6 +34,14 @@ export function JobProgress({ onRetry }: { onRetry: (id: string) => void }) {
             </li>
           ))}
       </ul>
+      {!!counts.get('review') && (
+        <Link
+          to="/schrank/pruefen"
+          className="mt-3 inline-flex min-h-11 items-center rounded-full bg-accent px-5 font-medium text-on-accent active:scale-[0.98]"
+        >
+          Jetzt prüfen
+        </Link>
+      )}
       {blocked && <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">{blocked.error}</p>}
       {failed.map((j) => (
         <div key={j.id} className="mt-3 flex items-center gap-3 text-sm">

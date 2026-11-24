@@ -1,7 +1,8 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { openDb, type ClaudiaDB } from './db'
-import { imagesRepo, itemsRepo, settingsRepo, wearRepo, type NewItem } from './repositories'
+import type { ItemTags } from '../types/domain'
+import { imagesRepo, itemsRepo, jobsRepo, settingsRepo, wearRepo, type NewItem } from './repositories'
 
 let db: ClaudiaDB
 
@@ -75,4 +76,47 @@ test('settings round-trip', async () => {
   expect(await settings.get('notWornDays')).toBeUndefined()
   await settings.set('notWornDays', 60)
   expect(await settings.get<number>('notWornDays')).toBe(60)
+})
+
+test('a reviewed job becomes an item with its images; discarding removes everything', async () => {
+  const jobs = jobsRepo(db)
+  const images = imagesRepo(db)
+  const jobId = await jobs.add(new Blob(['photo']), 5)
+  await db.jobs.update(jobId, {
+    status: 'review',
+    cutoutId: await images.put(new Blob(['cut'])),
+    thumbnailId: await images.put(new Blob(['thumb'])),
+    aiRaw: { category: 'jeans' },
+  })
+  const job = (await db.jobs.get(jobId))!
+  const tags: ItemTags = {
+    slot: 'bottom',
+    category: 'jeans',
+    colors: [],
+    pattern: 'uni',
+    styles: [],
+    occasions: ['alltag'],
+    seasons: [],
+    warmth: 3,
+    formality: 2,
+    weatherSensitive: false,
+  }
+  const itemId = await jobs.save(jobId, tags, true, 99)
+  expect(await db.jobs.count()).toBe(0)
+  expect(await itemsRepo(db).get(itemId)).toMatchObject({
+    ...tags,
+    photoOriginalId: job.sourceImageId,
+    photoCutoutId: job.cutoutId,
+    thumbnailId: job.thumbnailId,
+    aiRaw: { category: 'jeans' },
+    userEdited: true,
+    status: 'active',
+    createdAt: 99,
+  })
+  expect(await db.images.count()).toBe(3)
+
+  const other = await jobs.add(new Blob(['x']), 6)
+  await jobs.discard(other)
+  expect(await db.jobs.count()).toBe(0)
+  expect(await db.images.count()).toBe(3)
 })

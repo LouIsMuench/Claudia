@@ -119,6 +119,12 @@ export interface Item {
   userEdited: boolean
 }
 
+/** The descriptive fields of an item: what classification fills in and the tag editor changes. */
+export type ItemTags = Pick<
+  Item,
+  'slot' | 'category' | 'colors' | 'pattern' | 'material' | 'styles' | 'occasions' | 'seasons' | 'warmth' | 'formality' | 'weatherSensitive' | 'brand'
+>
+
 export interface StoredImage {
   id: Id
   blob: Blob

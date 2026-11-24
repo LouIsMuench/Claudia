@@ -27,7 +27,7 @@ export function SettingsPage() {
   }, [])
 
   return (
-    <Page title="Einstellungen" back>
+    <Page title="Einstellungen" back="/mehr">
       <section className="mx-4 mb-4 rounded-card bg-surface p-4 shadow-soft">
         <ApiKeyForm />
       </section>

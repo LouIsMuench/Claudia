@@ -1,0 +1,154 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState, type ReactNode } from 'react'
+import { db } from '../../db/db'
+import { settingsRepo } from '../../db/repositories'
+import {
+  CATEGORY_LABELS,
+  FORMALITY_LABELS,
+  PATTERN_LABELS,
+  SEASON_LABELS,
+  STYLE_LABELS,
+  WARMTH_LABELS,
+} from '../../lib/labels'
+import { Chip } from '../../ui/Chip'
+import { CATEGORIES, CATEGORY_SLOT, PATTERNS, SEASONS, STYLES, type ItemTags, type Level } from '../../types/domain'
+
+const LEVELS: Level[] = [1, 2, 3, 4, 5]
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <h3 className="mb-2 text-sm font-medium text-muted">{label}</h3>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
+  )
+}
+
+const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
+
+/** Every tag as tappable chips. Used by the review screen and the item detail. */
+export function TagEditor({ value, onChange }: { value: ItemTags; onChange: (v: ItemTags) => void }) {
+  const occasions = useLiveQuery(() => settingsRepo(db).occasions())
+  const [allCategories, setAllCategories] = useState(false)
+  const set = (patch: Partial<ItemTags>) => onChange({ ...value, ...patch })
+
+  return (
+    <div className="space-y-5">
+      <Row label="Was ist es?">
+        {(allCategories ? CATEGORIES : [value.category]).map((c) => (
+          <Chip
+            key={c}
+            selected={c === value.category}
+            onClick={() => {
+              set({ category: c, slot: CATEGORY_SLOT[c] })
+              setAllCategories(!allCategories)
+            }}
+          >
+            {CATEGORY_LABELS[c]}
+          </Chip>
+        ))}
+        {!allCategories && (
+          <Chip selected={false} onClick={() => setAllCategories(true)}>
+            Ändern …
+          </Chip>
+        )}
+      </Row>
+
+      <Row label="Farben (Hauptfarbe zuerst)">
+        {value.colors.map((c, i) => (
+          <button
+            key={`${c.hex}-${i}`}
+            type="button"
+            onClick={() => set({ colors: value.colors.filter((_, j) => j !== i) })}
+            className="flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface pr-3 pl-1.5 text-sm"
+            aria-label={`${c.name} entfernen`}
+          >
+            <span className="size-8 rounded-full border border-border" style={{ background: c.hex }} />
+            {c.name}
+            <span aria-hidden="true" className="text-muted">
+              ×
+            </span>
+          </button>
+        ))}
+        <label className="flex min-h-11 cursor-pointer items-center rounded-full border border-dashed border-border px-4 text-sm text-muted">
+          + Farbe
+          <input
+            type="color"
+            className="sr-only"
+            onChange={(e) => set({ colors: [...value.colors, { hex: e.target.value, name: 'eigene Farbe', share: 0 }] })}
+          />
+        </label>
+      </Row>
+
+      <Row label="Muster">
+        {PATTERNS.map((p) => (
+          <Chip key={p} selected={p === value.pattern} onClick={() => set({ pattern: p })}>
+            {PATTERN_LABELS[p]}
+          </Chip>
+        ))}
+      </Row>
+
+      <Row label="Anlässe">
+        {occasions?.map((o) => (
+          <Chip key={o.id} selected={value.occasions.includes(o.id)} onClick={() => set({ occasions: toggle(value.occasions, o.id) })}>
+            {o.label}
+          </Chip>
+        ))}
+      </Row>
+
+      <Row label="Jahreszeiten">
+        {SEASONS.map((s) => (
+          <Chip key={s} selected={value.seasons.includes(s)} onClick={() => set({ seasons: toggle(value.seasons, s) })}>
+            {SEASON_LABELS[s]}
+          </Chip>
+        ))}
+      </Row>
+
+      <Row label="Stil">
+        {STYLES.map((s) => (
+          <Chip key={s} selected={value.styles.includes(s)} onClick={() => set({ styles: toggle(value.styles, s) })}>
+            {STYLE_LABELS[s]}
+          </Chip>
+        ))}
+      </Row>
+
+      <Row label="Wie warm?">
+        {LEVELS.map((l) => (
+          <Chip key={l} selected={l === value.warmth} onClick={() => set({ warmth: l })}>
+            {WARMTH_LABELS[l - 1]}
+          </Chip>
+        ))}
+      </Row>
+
+      <Row label="Wie schick?">
+        {LEVELS.map((l) => (
+          <Chip key={l} selected={l === value.formality} onClick={() => set({ formality: l })}>
+            {FORMALITY_LABELS[l - 1]}
+          </Chip>
+        ))}
+      </Row>
+
+      <Row label="Bei Regen">
+        <Chip selected={!value.weatherSensitive} onClick={() => set({ weatherSensitive: false })}>
+          Kein Problem
+        </Chip>
+        <Chip selected={!!value.weatherSensitive} onClick={() => set({ weatherSensitive: true })}>
+          Lieber nicht
+        </Chip>
+      </Row>
+
+      <div className="grid grid-cols-2 gap-3">
+        {(['material', 'brand'] as const).map((field) => (
+          <label key={field} className="text-sm font-medium text-muted">
+            {field === 'material' ? 'Material' : 'Marke'}
+            <input
+              value={value[field] ?? ''}
+              onChange={(e) => set({ [field]: e.target.value || undefined })}
+              className="mt-1 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-base text-text"
+            />
+          </label>
+        ))}
+      </div>
+    </div>
+  )
+}

@@ -1,4 +1,4 @@
-import { DEFAULT_OCCASIONS, type Id, type Item, type Occasion } from '../types/domain'
+import { DEFAULT_OCCASIONS, type Id, type Item, type ItemTags, type Occasion } from '../types/domain'
 import type { ClaudiaDB } from './db'
 
 const newId = () => crypto.randomUUID()
@@ -36,6 +36,37 @@ export const jobsRepo = (db: ClaudiaDB) => ({
     return db.transaction('rw', db.images, db.jobs, async () => {
       const sourceImageId = await imagesRepo(db).put(photo)
       return db.jobs.add({ id: newId(), createdAt: now, status: 'waiting', sourceImageId })
+    })
+  },
+  /** Turns a reviewed job into an item (its images move over) and removes the job. */
+  async save(jobId: Id, tags: ItemTags, userEdited: boolean, now: number): Promise<Id> {
+    return db.transaction('rw', db.jobs, db.items, async () => {
+      const job = await db.jobs.get(jobId)
+      if (!job?.cutoutId || !job.thumbnailId) throw new Error('job not ready')
+      const id = await itemsRepo(db).add(
+        {
+          ...tags,
+          photoOriginalId: job.sourceImageId,
+          photoCutoutId: job.cutoutId,
+          thumbnailId: job.thumbnailId,
+          favorite: false,
+          status: 'active',
+          aiRaw: job.aiRaw,
+          userEdited,
+        },
+        now,
+      )
+      await db.jobs.delete(jobId)
+      return id
+    })
+  },
+  /** Deletes a job with all its images. */
+  async discard(jobId: Id) {
+    await db.transaction('rw', db.jobs, db.images, async () => {
+      const job = await db.jobs.get(jobId)
+      if (!job) return
+      await db.images.bulkDelete([job.sourceImageId, job.cutoutId, job.thumbnailId].filter((x): x is Id => !!x))
+      await db.jobs.delete(jobId)
     })
   },
 })

@@ -7,30 +7,15 @@ import {
   SEASONS,
   STYLES,
   type Category,
-  type Color,
   type Id,
+  type ItemTags,
   type Level,
   type Occasion,
   type Pattern,
-  type Season,
-  type Slot,
-  type Style,
 } from '../types/domain'
 
-export interface Draft {
-  slot: Slot
-  category: Category
-  colors: Color[]
-  pattern: Pattern
-  material?: string
-  styles: Style[]
-  occasions: Id[]
-  seasons: Season[]
-  warmth: Level
-  formality: Level
-  weatherSensitive: boolean
-  brand?: string
-}
+/** The tags the model fills in; the same fields the review screen and item detail edit. */
+export type Draft = ItemTags
 
 const LEVELS = [1, 2, 3, 4, 5] as const
 

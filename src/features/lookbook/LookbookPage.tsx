@@ -3,7 +3,7 @@ import { Page } from '../../ui/Page'
 
 export function LookbookPage() {
   return (
-    <Page title="Lookbook" back>
+    <Page title="Lookbook" back="/mehr">
       <EmptyState
         title="Noch keine Lieblings-Outfits"
         text="Wenn dir ein Vorschlag gefällt, speichere ihn – er landet dann hier."
