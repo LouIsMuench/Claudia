@@ -40,7 +40,7 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 - [x] 2.7 Outfit-Karte (Oberteil/Hose/Schuhe bzw. Kleid/Schuhe aus Freistellern)
 - [x] 2.8 „Heute“: Wetterkarte, Anlass-Chips, Swipe-Stapel (rechts/links/hoch), Feedback + WearLog, Speichern, Jacken-Hinweiskarte
 - [x] 2.9 Selbst kombinieren: drei Karussells, Kleid-Modus, Schlösser, score-basiertes Mischen, Speichern/Getragen
-- [ ] 2.10 Lookbook mit Anlass-Filter
+- [x] 2.10 Lookbook mit Anlass-Filter
 - [ ] → Handy-Checkliste Phase 2
 
 ## Phase 3 – Claudia fragen + Shop-Check
