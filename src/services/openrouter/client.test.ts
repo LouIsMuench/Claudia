@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { OfflineError } from '../../lib/errors'
-import { ApiError, chatJson, keyInfo, parseModels } from './client'
+import { ApiError, chatJson, generateImage, imagePricing, keyInfo, parseModels } from './client'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -48,4 +48,43 @@ test('parseModels reads prices and capabilities and skips junk', () => {
   expect(models).toEqual([
     { id: 'a/b', name: 'B', promptPrice: 1e-7, completionPrice: 5e-7, vision: true, structured: true, imageOutput: false },
   ])
+})
+
+test('generateImage sends references as b64_json request and decodes the image and cost', async () => {
+  respond(200, { created: 1, data: [{ b64_json: btoa('\x89PNG'), media_type: 'image/png' }], usage: { cost: 0.039 } })
+  const res = await generateImage('k', { model: 'g/img', prompt: 'p', references: ['data:image/jpeg;base64,AAA'], aspectRatio: '2:3' })
+  expect(res.cost).toBe(0.039)
+  expect(res.blob.type).toBe('image/png')
+  expect([...new Uint8Array(await res.blob.arrayBuffer())]).toEqual([0x89, 0x50, 0x4e, 0x47])
+  const [url, init] = vi.mocked(fetch).mock.calls[0]!
+  expect(url).toBe('https://openrouter.ai/api/v1/images')
+  expect(JSON.parse(String(init!.body))).toEqual({
+    model: 'g/img',
+    prompt: 'p',
+    n: 1,
+    response_format: 'b64_json',
+    aspect_ratio: '2:3',
+    input_references: [{ type: 'image_url', image_url: { url: 'data:image/jpeg;base64,AAA' } }],
+  })
+})
+
+test('generateImage without an image in the answer is an ApiError', async () => {
+  respond(200, { data: [{ url: 'https://storage.example/x.png' }] })
+  await expect(generateImage('k', { model: 'm', prompt: 'p', references: [] })).rejects.toBeInstanceOf(ApiError)
+})
+
+test('a cancelled or timed-out request keeps its abort reason instead of becoming OfflineError', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new DOMException('aborted', 'AbortError'))))
+  const c = new AbortController()
+  c.abort(new DOMException('timeout', 'TimeoutError'))
+  await expect(generateImage('k', { model: 'm', prompt: 'p', references: [], signal: c.signal })).rejects.toMatchObject({ name: 'TimeoutError' })
+})
+
+test('imagePricing reads the price list per endpoint', async () => {
+  respond(200, {
+    id: 'a/b',
+    endpoints: [{ provider_slug: 'x', pricing: [{ billable: 'output_image', unit: 'image', cost_usd: 0.02 }, { billable: 'input_image', unit: 'image', cost_usd: 0.008, variant: 'v' }, { junk: 1 }] }],
+  })
+  expect(await imagePricing('a/b')).toEqual([[{ billable: 'output_image', unit: 'image', usd: 0.02 }, { billable: 'input_image', unit: 'image', usd: 0.008, variant: 'v' }]])
+  expect(vi.mocked(fetch).mock.calls[0]![0]).toBe('https://openrouter.ai/api/v1/images/models/a/b/endpoints')
 })

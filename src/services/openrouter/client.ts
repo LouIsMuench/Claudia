@@ -33,7 +33,9 @@ async function request(path: string, init: RequestInit & { key?: string } = {}):
   let res: Response
   try {
     res = await fetch(API + path, { ...init, headers })
-  } catch {
+  } catch (e) {
+    // cancelled or timed out by the caller: not a network problem
+    if (init.signal?.aborted) throw init.signal.reason ?? e
     throw new OfflineError('Keine Internetverbindung. Ich mache weiter, sobald du wieder online bist.')
   }
   const body: unknown = await res.json().catch(() => undefined)
@@ -133,4 +135,50 @@ export async function chatJson(
     throw new ApiError('Die Antwort des Modells war unvollständig. Versuch es noch einmal oder wähle ein anderes Modell.', 502)
   }
   return { json, cost }
+}
+
+export type ImagePrice = { billable: string; unit: string; usd: number; variant?: string }
+
+/** Price list per provider endpoint of an image model (public, no key). Empty if the model is unknown. */
+export async function imagePricing(model: string): Promise<ImagePrice[][]> {
+  const body = await request(`/images/models/${model.split('/').map(encodeURIComponent).join('/')}/endpoints`)
+  const eps = isObj(body) && Array.isArray(body.endpoints) ? body.endpoints : []
+  return eps.filter(isObj).map((e) =>
+    (Array.isArray(e.pricing) ? e.pricing : []).filter(isObj).flatMap((p) =>
+      typeof p.cost_usd === 'number'
+        ? [{ billable: String(p.billable), unit: String(p.unit), usd: p.cost_usd, ...(typeof p.variant === 'string' ? { variant: p.variant } : {}) }]
+        : [],
+    ),
+  )
+}
+
+/**
+ * Image generation via POST /images (docs read 2026-11-24) with reference images as data: URLs.
+ * Always b64_json: a returned url would point at a storage host outside our CSP.
+ */
+export async function generateImage(
+  key: string,
+  opts: { model: string; prompt: string; references: string[]; aspectRatio?: string; signal?: AbortSignal },
+): Promise<{ blob: Blob; cost?: number }> {
+  const body = await request('/images', {
+    key,
+    method: 'POST',
+    signal: opts.signal,
+    body: JSON.stringify({
+      model: opts.model,
+      prompt: opts.prompt,
+      n: 1,
+      response_format: 'b64_json',
+      ...(opts.aspectRatio ? { aspect_ratio: opts.aspectRatio } : {}),
+      input_references: opts.references.map((url) => ({ type: 'image_url', image_url: { url } })),
+    }),
+  })
+  const first = isObj(body) && Array.isArray(body.data) && isObj(body.data[0]) ? body.data[0] : {}
+  if (typeof first.b64_json !== 'string' || !first.b64_json)
+    throw new ApiError('Das Modell hat kein Bild geliefert. Versuch es noch einmal oder wähle ein anderes Modell.', 502)
+  const usage = isObj(body) && isObj(body.usage) ? body.usage : {}
+  // data: URLs cannot be fetched under our CSP (connect-src), so decode by hand
+  const bytes = Uint8Array.from(atob(first.b64_json), (c) => c.charCodeAt(0))
+  const type = typeof first.media_type === 'string' ? first.media_type : 'image/png'
+  return { blob: new Blob([bytes], { type }), cost: typeof usage.cost === 'number' ? usage.cost : undefined }
 }

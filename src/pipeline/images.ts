@@ -31,8 +31,11 @@ export async function cropCutout(cutout: Blob): Promise<{ cutout: Blob; thumbnai
 }
 
 /** Cutout on white, 768 px, as data: URL for the vision model (SPEC 5.3). */
-export async function cutoutForVision(cutout: Blob): Promise<string> {
-  const [jpeg] = await run({ op: 'onWhite', blob: cutout, max: 768, quality: 0.85 })
+export const cutoutForVision = (cutout: Blob) => jpegDataUrl(cutout, 768)
+
+/** Image flattened on white (cutouts) as JPEG data: URL, longer edge ≤ max – what API providers accept everywhere. */
+export async function jpegDataUrl(blob: Blob, max: number): Promise<string> {
+  const [jpeg] = await run({ op: 'onWhite', blob, max, quality: 0.85 })
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(String(reader.result))

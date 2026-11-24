@@ -1,0 +1,95 @@
+import type { ClaudiaDB } from '../../db/db'
+import { outfitKey } from '../../db/repositories'
+import { newId } from '../../lib/id'
+import type { ImagePrice } from '../../services/openrouter/client'
+import type { Id, Item, Outfit, OutfitItems } from '../../types/domain'
+import type { Avatar } from './avatar'
+import template from './tryOnPrompt.md?raw'
+
+/** Order and wording of the garment references; at most 4 garments + avatar = 5 images (SPEC 8). */
+const GARMENT_SLOTS = [
+  ['onepiece', 'dress / one-piece'],
+  ['top', 'top'],
+  ['bottom', 'bottom (trousers, jeans or skirt)'],
+  ['shoes', 'shoes'],
+  ['outerwear', 'jacket / coat, worn open over the outfit'],
+] as const
+
+/** Pieces sent to the model: dress or top + bottom, shoes, the jacket only if it is part of the outfit. */
+export function tryOnPieces(o: OutfitItems, byId: ReadonlyMap<Id, Item>) {
+  return GARMENT_SLOTS.flatMap(([slot, label]) => {
+    if ((slot === 'top' || slot === 'bottom') && o.onepiece) return []
+    const item = o[slot] ? byId.get(o[slot]) : undefined
+    return item ? [{ item, label }] : []
+  })
+}
+
+const PERSON = {
+  photo: 'Reference image 1 shows the person. Use exactly this person.',
+  placeholder:
+    'There is no photo of the person. Show a neutral, faceless, light-grey fashion mannequin figure with a natural adult female body shape, standing straight, arms relaxed at the sides.',
+}
+
+export function tryOnPrompt(avatar: Avatar['kind'], garmentLabels: readonly string[]) {
+  const first = avatar === 'photo' ? 2 : 1
+  return template
+    .replace('{{PERSON}}', PERSON[avatar])
+    .replace('{{GARMENTS}}', garmentLabels.map((l, i) => `- Reference image ${first + i}: ${l}`).join('\n'))
+}
+
+// shortcut: token-priced models (Gemini, GPT-image) do not state tokens per image in the price list; Google lists
+// 1120 output tokens for a 1K image, OpenAI ~1400–1600 for a medium portrait. Replace once real usage.cost is known.
+const TOKENS = { output_image: 1500, input_image: 600, input_text: 400 }
+
+/**
+ * Rough USD for one image with `inputImages` references, from the per-endpoint price lists.
+ * Takes the most expensive endpoint (we do not pick the provider). undefined if nothing is priced.
+ */
+export function estimateUsd(endpoints: readonly (readonly ImagePrice[])[], inputImages: number): number | undefined {
+  const perEndpoint = endpoints.map((prices) => {
+    let sum = 0
+    for (const billable of new Set(prices.map((p) => p.billable))) {
+      const options = prices.filter((p) => p.billable === billable)
+      // the base price has no variant; with variants only (1k, 2k …) take the cheapest, i.e. the smallest size
+      const p = options.find((o) => !o.variant) ?? options.toSorted((a, b) => a.usd - b.usd)[0]!
+      // input_image / input_reference are billed per reference; output and prompt text once
+      const count = billable.startsWith('input') && billable !== 'input_text' ? inputImages : 1
+      const units = p.unit === 'token' ? (TOKENS[billable as keyof typeof TOKENS] ?? 0) : 1 // megapixel: ~1 MP each
+      sum += p.usd * units * count
+    }
+    return sum
+  })
+  const max = Math.max(0, ...perEndpoint)
+  return max > 0 ? max : undefined
+}
+
+/** Cache: an outfit row with the same pieces and a try-on made with this avatar. Occasion does not matter. */
+export async function findTryOn(db: ClaudiaDB, items: OutfitItems, avatarId: Id): Promise<Outfit | undefined> {
+  const key = outfitKey(items)
+  return (await db.outfits.toArray()).find((o) => o.tryOnImageId && o.tryOnMeta?.avatarId === avatarId && outfitKey(o.items) === key)
+}
+
+/**
+ * Stores a new try-on image on an outfit row with these pieces (the one that already has a try-on, else any,
+ * else a new unsaved row so it stays out of the lookbook) and deletes the image it replaces.
+ */
+export async function attachTryOn(
+  db: ClaudiaDB,
+  items: OutfitItems,
+  source: Outfit['source'],
+  image: Blob,
+  meta: NonNullable<Outfit['tryOnMeta']>,
+): Promise<Id> {
+  const key = outfitKey(items)
+  return db.transaction('rw', db.outfits, db.images, async () => {
+    const same = (await db.outfits.toArray()).filter((o) => outfitKey(o.items) === key)
+    const row = same.find((o) => o.tryOnImageId) ?? same[0]
+    const imageId = await db.images.add({ id: newId(), blob: image })
+    if (row) {
+      if (row.tryOnImageId) await db.images.delete(row.tryOnImageId)
+      await db.outfits.update(row.id, { tryOnImageId: imageId, tryOnMeta: meta })
+      return row.id
+    }
+    return db.outfits.add({ id: newId(), createdAt: meta.createdAt, items, source, saved: false, tryOnImageId: imageId, tryOnMeta: meta })
+  })
+}
