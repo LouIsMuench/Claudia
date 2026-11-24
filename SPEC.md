@@ -165,6 +165,12 @@ Endgültige Entscheidung nach Test an den Fotos aus `testdata/` (Qualität auf P
   **Erste echte Anprobe (2026-11-24, Freigabe der Nutzerin):** Standardmodell, Platzhalter-Figur + rotes Shirt (1 Referenz): 16 s, JPEG (273 KB), **4,68 Cent** laut `usage.cost`. Schätzung damals 4,50 Cent → Annahme auf 1 600 Tokens angehoben. Ergebnis gut: Shirt in Farbe und Schnitt getroffen, Schaufensterfigur wie beschrieben; Hose und Schuhe hat das Modell ergänzt (neutral grau), weil keine angegeben waren. Mit Avatar-Foto und 5 Referenzen noch nicht getestet. Live-Test: `tests/tryon-live.test.ts` (Platzhalter-Figur + rotes Shirt, Ergebnis als Datei, `IMAGE_MODEL` überschreibt das Modell).
 - **Verschoben:** Preis pro Bild im Modellfeld der Einstellungen (steht nur auf der Anprobe-Seite); Anprobe-Bild teilen/speichern in die Galerie; Jacke auch auf der Outfit-Karte zeigen.
 
+### Modellverwaltung (2026-11-24, Wunsch des Nutzers)
+
+- Statt drei Freitextfeldern: **„Meine Modelle“** (Einstellung `myModels`, Liste von IDs) plus Zuordnung pro Aufgabe (`models`, wie bisher). Suche über die OpenRouter-Modellliste (alle Wörter müssen in Name oder ID vorkommen, nur Modelle, die mindestens eine Aufgabe können, höchstens 20 Treffer), „Hinzufügen“ legt das Modell in die Liste, Chips „Erkennen / Chat / Anprobe“ ordnen zu. Jede Aufgabe hat genau ein Modell; ein ersetztes Modell bleibt in der Liste. Entfernen geht nur bei Modellen ohne Aufgabe. „Alle Aufgaben auf Standard zurücksetzen“ leert `models`.
+- **[Entscheidung]** Bildmodelle werden nur für die Anprobe angeboten, auch wenn sie laut Liste Structured Outputs können (langsam und teuer für Text). Erkennen braucht Bild-Input + Structured Outputs, Chat Structured Outputs.
+- Preis-Hinweise: Erkennen ≈ 1 500/400 Tokens, Chat ≈ 5 000/1 000 Tokens (live gemessen ~5 200 Eingabe inkl. Kontext, bis ~800 Ausgabe inkl. Denken); Bildpreise stehen vor jeder Anprobe.
+
 ### Offen / wird in der jeweiligen Phase geklärt
 
 - OpenRouter: aktuelle Doku zu Structured Outputs, Bild-Inputs, Image API, Kostenangabe in der Antwort, Modell-Listen-Endpunkte → vor Schritt 1.8 bzw. 4.x nachschlagen.

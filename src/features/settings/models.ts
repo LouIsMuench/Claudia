@@ -1,0 +1,27 @@
+import type { ModelInfo } from '../../services/openrouter/client'
+import type { ModelRole, ModelSettings } from '../../services/openrouter/defaults'
+
+// image models also list structured output, but are slow and pricey for text: keep them to the try-on
+export const ROLES: { role: ModelRole; label: string; fits: (m: ModelInfo) => boolean }[] = [
+  { role: 'classify', label: 'Erkennen', fits: (m) => m.vision && m.structured && !m.imageOutput },
+  { role: 'chat', label: 'Chat', fits: (m) => m.structured && !m.imageOutput },
+  { role: 'image', label: 'Anprobe', fits: (m) => m.imageOutput },
+]
+
+/** Models that can do at least one job, matching every word of the query in name or id; best fits first, max 20. */
+export function searchModels(models: readonly ModelInfo[], query: string): ModelInfo[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  if (!words.length) return []
+  return models
+    .filter((m) => ROLES.some((r) => r.fits(m)))
+    .filter((m) => words.every((w) => `${m.id} ${m.name}`.toLowerCase().includes(w)))
+    .toSorted((a, b) => Number(b.id.toLowerCase().startsWith(words[0]!)) - Number(a.id.toLowerCase().startsWith(words[0]!)))
+    .slice(0, 20)
+}
+
+/** Her list: the models in use first (in role order), then the added ones; no duplicates. */
+export const myModelIds = (current: ModelSettings, added: readonly string[]) => [...new Set([...ROLES.map((r) => current[r.role]), ...added])]
+
+/** Rough cents: one classification (~1500 in / ~400 out), one chat question (~5000 in / ~1000 out incl. thinking, seen live). */
+export const classifyCents = (m: ModelInfo) => (m.promptPrice * 1500 + m.completionPrice * 400) * 100
+export const chatCents = (m: ModelInfo) => (m.promptPrice * 5000 + m.completionPrice * 1000) * 100
