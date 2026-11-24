@@ -1,4 +1,6 @@
 import { Route, Routes } from 'react-router'
+import { useSetting } from '../features/settings/useSetting'
+import { Onboarding } from '../features/onboarding/Onboarding'
 import { BackupPage } from '../features/backup/BackupPage'
 import { ChatPage } from '../features/chat/ChatPage'
 import { CombinePage } from '../features/combine/CombinePage'
@@ -11,6 +13,9 @@ import { WardrobePage } from '../features/wardrobe/WardrobePage'
 import { BottomNav } from './BottomNav'
 
 export function App() {
+  const onboarded = useSetting<boolean>('onboarded')
+  if (onboarded === undefined) return null
+  if (!onboarded) return <Onboarding />
   return (
     <div className="min-h-dvh pb-[calc(4rem+env(safe-area-inset-bottom))]">
       <main>

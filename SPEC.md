@@ -69,6 +69,16 @@ Endgültige Entscheidung nach Test an den Fotos aus `testdata/` (Qualität auf P
 - AES-GCM mit nicht exportierbarem `CryptoKey` in IndexedDB (wie spezifiziert). Hinweis im UI: Das schützt vor Klartext im Speicher und versehentlichem Export, nicht vor Code, der im selben Origin läuft.
 - Der API-Key wird **nicht** ins Backup exportiert.
 
+**[Entscheidung 2026-11-24, Phase 1]** Umsetzung: Secrets liegen in einer **eigenen** IndexedDB-Datenbank `claudia-secrets` (nicht in `settings`), damit Backup/Export sie technisch nicht erfassen kann. Zugriff nur über `platform/secretStore`. Der Key wird beim Speichern mit `GET /api/v1/key` geprüft. OpenRouter erlaubt Aufrufe direkt aus dem Browser (CORS am 2026-11-24 getestet, auch mit `Authorization`-Header).
+
+### OpenRouter (Doku gelesen 2026-11-24)
+
+- Klassifizierung über `POST /api/v1/chat/completions` mit `response_format: { type: 'json_schema', json_schema: { name, strict: true, schema } }` und `provider: { require_parameters: true }`, damit nur Anbieter mit Structured Outputs angefragt werden. Bild als `image_url` mit `data:`-URL (WebP/JPEG/PNG erlaubt).
+- `usage.cost` (USD) kommt standardmäßig in jeder Antwort mit (`usage: { include: true }` ist veraltet) und wird für den Kostenzähler genutzt.
+- Fehler kommen als `{ error: { code, message, metadata? } }`, auch innerhalb einer 200-Antwort. Sie werden auf deutsche Meldungen abgebildet (401 Key, 402 Guthaben/Limit, 429, 5xx).
+- Modellliste: `GET /api/v1/models?output_modalities=all` (ohne Key). Preise sind Strings in USD pro Token.
+- **Default-Modelle** (`src/services/openrouter/defaults.ts`, Preise Stand 2026-11-24): Klassifizierung `anthropic/claude-haiku-5.5` (0,10 $/0,50 $ pro Mio. Tokens, ≈ 0,04 Cent pro Teil), Chat `anthropic/claude-sonnet-5.5` (2 $/10 $), Bild `google/gemini-nano-banana-2.1` (wird in Phase 4 geprüft). Alternativen für die Klassifizierung: `openai/gpt-6-luna` (gleicher Preis), `google/gemini-3.5-flash-lite` (≈ 0,15 Cent).
+
 ### Warteschlange
 
 - Dexie-Tabelle `jobs` mit Status pro Foto. Läuft, solange die App offen ist (keine Background-Sync-Garantien unter Android). Beim App-Start und beim `online`-Event wird fortgesetzt.

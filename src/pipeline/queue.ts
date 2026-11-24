@@ -1,11 +1,8 @@
 import type { ClaudiaDB } from '../db/db'
+import { BlockedError, OfflineError } from '../lib/errors'
 import type { Id, Job } from '../types/domain'
 
-/** Thrown by a step when the network is gone: the job keeps its status and resumes when online. */
-export class OfflineError extends Error {}
-
-/** Thrown by a step when it cannot run yet (e.g. no API key): the job waits without failing. */
-export class BlockedError extends Error {}
+export { BlockedError, OfflineError }
 
 export interface QueueSteps {
   /** Cuts out the photo; returns cutoutId and thumbnailId. */

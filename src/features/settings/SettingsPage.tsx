@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { persistentStorage, type PersistStatus } from '../../platform'
 import { Page } from '../../ui/Page'
+import { ApiKeyForm } from './ApiKeyForm'
+import { ModelSettings } from './ModelSettings'
 
 const TEXT: Record<PersistStatus, { title: string; text: string }> = {
   persisted: {
@@ -26,6 +28,13 @@ export function SettingsPage() {
 
   return (
     <Page title="Einstellungen" back>
+      <section className="mx-4 mb-4 rounded-card bg-surface p-4 shadow-soft">
+        <ApiKeyForm />
+      </section>
+      <section className="mx-4 mb-4 rounded-card bg-surface p-4 shadow-soft">
+        <h2 className="mb-3 text-sm font-medium text-muted">KI-Modelle</h2>
+        <ModelSettings />
+      </section>
       <section className="mx-4 rounded-card bg-surface p-4 shadow-soft">
         <h2 className="text-sm font-medium text-muted">Speicher</h2>
         {status && (
