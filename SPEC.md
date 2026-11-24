@@ -25,7 +25,7 @@ Claudia ist eine persönliche Kleiderschrank- und Outfit-App als PWA für **eine
 - **react-router** (v8, Library-Modus) für die 5 Tabs + Unterseiten
 - **vite-plugin-pwa** (Workbox, `generateSW`): App-Shell precachen; ML-Modelldateien per Runtime-Cache (`CacheFirst`), weil sie für Precache zu groß sind und erst beim ersten Freistellen geladen werden.
 - **Dexie 4** + `dexie-react-hooks` (`useLiveQuery`) als einziger State für persistente Daten. Kein Redux/Zustand; flüchtiger UI-State bleibt in React.
-- **`@use-gesture/react` + `motion`** (Nachfolgepaket von `framer-motion`, gleiche API)
+- **`motion`** (Nachfolgepaket von `framer-motion`, gleiche API). **[Entscheidung Phase 2]** Kein `@use-gesture/react`: Die Drag-Gesten von motion reichen für den Swipe-Stapel (`drag`, `onDragEnd` mit `offset`/`velocity`), die Karussells sind natives CSS-Scroll-Snap.
 - **JSZip** für Backup
 - **Vitest** (+ `fake-indexeddb` für Datenlayer-Tests)
 - Bildverarbeitung: `createImageBitmap` (wendet EXIF-Orientierung an) + `OffscreenCanvas.convertToBlob({ type: 'image/webp' })`, in einem Web Worker.
@@ -107,6 +107,21 @@ Endgültige Entscheidung nach Test an den Fotos aus `testdata/` (Qualität auf P
 - Geocoding `https://geocoding-api.open-meteo.com/v1/search?name=…&language=de`; ohne Treffer fehlt `results` ganz, unter 2 Zeichen gibt es nie Treffer.
 - **[Entscheidung Phase 2]** Engine-Eingabe ist `{ feelsLike, rain }`: Mittel der gefühlten Temperatur über die nächsten 12 Stunden; Regen, wenn in diesem Fenster eine Stunde ≥ 50 % hat, ein Regen-Code kommt oder es gerade regnet. Ohne Wetter (noch kein Ort, offline ohne Cache) laufen die Vorschläge ohne Temperatur-/Regenregeln.
 - Ort in `settings.location` (`{ name, region, lat, lon }`, Gerätestandort auf 2 Nachkommastellen gerundet), Wetter-Cache in `settings.weather` (1 h, gerätebezogen, nicht im Backup). Schlägt das Neuladen fehl, bleibt der letzte Stand mit Uhrzeit sichtbar. Geolocation über `platform/location` (nur im secure context, also per `adb reverse`, nicht im WLAN über die IP); die Stadtsuche funktioniert immer.
+
+### Umsetzung Phase 2 – Kombinier-Engine und Oberfläche (2026-11-24)
+
+- **Engine** in `src/engine/` (rein, alle Zahlen in `weights.ts`): `filters.ts` (harte Filter, Kandidaten, Leer-Grund), `color.ts`, `factors.ts` (Formalität, Schuhe, Wärme, Stil), `history.ts` (Historie, Hoodie-Regeln; `isLongNotWorn` wird auch vom Katalogfilter genutzt), `preferences.ts`, `recommend.ts` (Score, Stapel, Mischen, Jacken-Hinweis).
+- **Startgewichte:** Farbe 0,25 · Formalität 0,15 · Wetter-Wärme 0,15 · Vorlieben 0,15 · Schuhe 0,10 · Stil 0,10 · Historie 0,10; Hoodie-Bonus +0,08; Vielfalt −0,15 pro Wiederholung eines Teils (Hoodies −0,075); Lernrate 0,3 (Swipe) bzw. 0,6 („Ziehe ich an“).
+- **[Entscheidung]** Harte Temperaturgrenze nur für Ausreißer: Wärme ≥ 3 Stufen neben dem Ideal (Ideal: ≥ 25 °C → 1, ≥ 18 → 2, ≥ 12 → 3, ≥ 5 → 4, darunter 5). **Oberteile** sind von der Kälte-Seite ausgenommen (ein T-Shirt unter dem Mantel ist okay); den Rest bewertet der Wärme-Faktor. Saison passt, wenn sie zur gefühlten Temperatur gehört; Teile ohne Saison oder ohne Anlass gehen immer durch.
+- **[Entscheidung]** „Höchstens ein auffälliges Muster“ ist ein **harter** Outfit-Filter; `logo` zählt nicht als auffällig, Schuhe zählen nicht mit (sonst verschwinden Hoodie-mit-Logo-Outfits).
+- **[Entscheidung]** Neutral: Schwarz, Weiß, Grau, Beige sowie Blau mit Helligkeit < 0,3 (Navy) oder Sättigung < 0,45 (Denim). Schuhfarbe läuft über die Farbharmonie, der Schuh-Faktor bewertet Formalität und Wärme.
+- **[Entscheidung]** Hoodie-Regeln gelten für die Kategorie `hoodie` (`HOODIE_CATEGORIES`). Bonus bei Alltag, Zuhause und ohne Anlass; bei Uni/Arbeit nur mit casual Unterteil.
+- **[Entscheidung]** Vorlieben werden nicht gespeichert, sondern bei jedem Stapel aus der `feedback`-Tabelle neu berechnet (Replay in Zeitreihenfolge) – kein Schema-Update nötig.
+- **Begründung:** bis zu 3 Stichworte in fester Reihenfolge der Aussagekraft (Historie, Vorliebe, Hoodie, Farbe, Wetter, Stil, Anlass). Leerer Stapel → Grund (`{ slot, filter }`) mit deutschem Text und nächster Aktion.
+- **Heute:** Stapel wird einmal pro Anlass/Wetter/„Neue Vorschläge“ berechnet und dann nur abgetragen (keine Live-Query, sonst mischt jeder Swipe neu). Rechts = like, links = dislike, hoch = „Ziehe ich an“ (Feedback + WearLog), dazu Buttons und „Im Lookbook speichern“. Jacken-Hinweis unter 16 °C oder bei Regen mit dem passendsten Mantel/der passendsten Jacke.
+- **Kombinieren:** CSS-Scroll-Snap-Karussells, Kleid-Modus (nur wenn Kleider da sind), Schlösser, „Mischen“ = gewichteter Zufall unter den 8 besten passenden Outfits (lockert Anlass/Wetter, wenn die Schlösser sonst nichts übrig lassen).
+- **Lookbook:** ein Eintrag pro Kombination und Anlass (`outfitsRepo.save`), gelöschte Teile werden als „nicht mehr im Schrank“ gezählt.
+- **Beispielschrank** (`src/dev/`, 29 Teile mit gezeichneten Umrissen) nur im Dev-Server unter Mehr → Einstellungen; per dynamischem Import, nicht im Build (geprüft). Beispiel-Stapel: `docs/beispiel-stapel.md`.
 
 ### Offen / wird in der jeweiligen Phase geklärt
 

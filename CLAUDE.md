@@ -4,7 +4,7 @@ Kleiderschrank- und Outfit-PWA, local-first. Vollständige Spezifikation: `SPEC.
 
 ## Stack
 
-Vite · React 19 · TypeScript 7 (strict) · oxlint · Tailwind CSS v4 · react-router · vite-plugin-pwa (Workbox) · Dexie 4 + dexie-react-hooks · @use-gesture/react + motion · JSZip · Vitest (+ fake-indexeddb)
+Vite · React 19 · TypeScript 7 (strict) · oxlint · Tailwind CSS v4 · react-router · vite-plugin-pwa (Workbox) · Dexie 4 + dexie-react-hooks · motion (Drag-Gesten) · JSZip · Vitest (+ fake-indexeddb)
 
 ## Befehle
 
