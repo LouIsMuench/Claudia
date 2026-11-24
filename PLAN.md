@@ -1,10 +1,11 @@
 # Claudia – Phasenplan
 
-Jeder Schritt endet mit: lauffähiger Stand, `npm test` + `npm run build` grün, Git-Commit. Häkchen setzen, wenn erledigt.
+Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` grün, Git-Commit. Häkchen setzen, wenn erledigt. Start-Prompts pro Phase: `prompts/`.
 
 ## Phase 0 – Grundgerüst
 
-- [ ] 0.1 Vite + React + TS (strict) + Tailwind v4 + ESLint + Vitest aufsetzen, `.gitignore`, erster Smoke-Test
+- [ ] 0.1 Vite + React + TS (strict) + Tailwind v4 + ESLint + Vitest aufsetzen, `npm run check`, `.gitignore`, erster Smoke-Test
+- [ ] 0.1b CSP als Build-Meta-Tag aus `src/csp.ts` + Test; `src/platform/` mit Schnittstellen (Foto, Key-Speicher, persist) und PWA-Implementierung
 - [ ] 0.2 App-Shell: Router, Bottom-Navigation (Heute · Schrank · Kombinieren · Claudia · Mehr), leere Seiten mit Leer-Zuständen, Hell/Dunkel-Theme, Claudia-Icon
 - [ ] 0.3 PWA: vite-plugin-pwa, Manifest, Icons, Offline-App-Shell; Test per `adb reverse` installierbar
 - [ ] 0.4 Dexie-Schema v1 (items, images, outfits, wearLogs, feedback, jobs, settings, chat) + Repositories + Tests mit fake-indexeddb

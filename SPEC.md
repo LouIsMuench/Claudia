@@ -30,6 +30,12 @@ Claudia ist eine persönliche Kleiderschrank- und Outfit-App als PWA für **eine
 - **Vitest** (+ `fake-indexeddb` für Datenlayer-Tests)
 - Bildverarbeitung: `createImageBitmap` (wendet EXIF-Orientierung an) + `OffscreenCanvas.convertToBlob({ type: 'image/webp' })`, in einem Web Worker.
 
+### Plattformweiche und Sicherheit
+
+- **`src/platform/`**: Features rufen gerätenahe Funktionen nur über diese Schicht auf: Foto aufnehmen/auswählen, sicherer Speicher für den API-Key, dauerhafter Speicher (`persist()`). Heute gibt es nur die PWA-Implementierung. Ein späteres APK (Capacitor, dann mit Android-Keystore) braucht so nur neue Implementierungen hinter derselben Schnittstelle. **Kein APK-Build jetzt.**
+- **Content Security Policy** als Meta-Tag beim Build: `connect-src` nur `'self'`, `https://openrouter.ai`, `https://api.open-meteo.com`, `https://geocoding-api.open-meteo.com` und der Host der Segmentierungs-Modelldateien. Bilder als `blob:`/`data:`. Die Policy steht an einer Stelle und hat einen Test.
+- **Prüf-Gate** `npm run check` = Typecheck + Lint + Vitest. Muss vor jedem Commit grün sein.
+
 ### Freistellen – vorläufige Einschätzung (Vergleich mit echten Fotos folgt)
 
 | Option | Lizenz (zu verifizieren) | Einschätzung |
@@ -69,8 +75,9 @@ Endgültige Entscheidung nach Test an den Fotos aus `testdata/` (Qualität auf P
 
 - HTTPS bzw. ein *secure context* ist Pflicht für Service Worker, Installation und Kamera. Chrome registriert Service Worker **nicht** auf Seiten mit Zertifikatsfehler, ein selbstsigniertes Zertifikat reicht also nicht für den PWA-Test.
 - **Weg 1 (empfohlen): USB + `adb reverse tcp:5173 tcp:5173`.** Am Handy `http://localhost:5173` öffnen. `localhost` gilt als secure context → Service Worker, Installation und Kamera funktionieren, und der Origin bleibt stabil (Daten bleiben erhalten).
-- **Weg 2 (schnell im WLAN):** `npm run dev -- --host` mit `@vitejs/plugin-basic-ssl`. Gut zum Anschauen, aber ohne Service Worker/Installation.
-- **Wichtig:** IndexedDB-Daten gehören zum Origin. Beim späteren Umzug auf echtes Hosting werden die Daten per ZIP-Backup übertragen.
+- **Weg 2 (schnell im WLAN):** `npm run dev -- --host`, am Handy `http://<PC-IP>:5173`. Fotos aufnehmen klappt (File-Input braucht keinen Secure Context), aber ohne Service Worker/Installation. Kein selbstsigniertes Zertifikat: Es bringt für die PWA nichts und verwirrt nur mit Warnungen.
+- **Kein Tailscale o. Ä.:** Die Nutzerin ist keine Technik-Nutzerin. Alles, was sie selbst einrichten müsste, fällt weg.
+- **Wichtig:** IndexedDB-Daten gehören zum Origin. Für den Alltag der Nutzerin braucht es eine feste HTTPS-Adresse, die sie einfach antippt und installiert, also früher oder später statisches Hosting (z. B. Cloudflare Pages). Bis dahin ist der Stand ein Test-Stand; Daten werden beim Umzug per ZIP-Backup übertragen.
 
 ### Offen / wird in der jeweiligen Phase geklärt
 
