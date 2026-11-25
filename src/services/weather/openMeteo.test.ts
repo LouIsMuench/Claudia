@@ -35,6 +35,15 @@ test('rain when any hour in the window reaches 50 %, or it is raining now', () =
   expect(parseForecast(raw(feels.map(() => 0), feels, 0.3), T0 * 1000).rain).toBe(true)
 })
 
+test('UV max is the highest hourly UV in the window; null hours count as 0', () => {
+  const feels = Array<number>(14).fill(10)
+  const data = raw(feels.map(() => 0), feels)
+  const uv: (number | null)[] = feels.map((_, i) => (i === 3 ? 5.2 : i === 13 ? 9 : null))
+  const f = parseForecast({ ...data, hourly: { ...data.hourly, uv_index: uv } }, T0 * 1000)
+  expect(f.uvMax).toBe(5.2)
+  expect(parseForecast(raw([0], [5]), T0 * 1000).uvMax).toBe(0)
+})
+
 test('an empty hourly window falls back to the current values', () => {
   const f = parseForecast(raw([0], [5]), T0 * 1000 + 30 * H)
   expect(f.hours).toEqual([])

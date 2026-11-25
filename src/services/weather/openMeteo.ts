@@ -1,7 +1,7 @@
 import { OfflineError } from '../../lib/errors'
 
 // Open-Meteo, no key. Docs read and endpoints probed 2026-11-24: CORS '*', `precipitation_probability`
-// works under `current`, `timeformat=unixtime` gives epoch seconds, geocoding omits `results` when nothing matches.
+// works under `current`, hourly `uv_index` (probed 2026-11-25), `timeformat=unixtime` gives epoch seconds, geocoding omits `results` when nothing matches.
 
 const FORECAST = 'https://api.open-meteo.com/v1/forecast'
 const GEOCODING = 'https://geocoding-api.open-meteo.com/v1/search'
@@ -19,6 +19,8 @@ export interface HourForecast {
   feelsLike: number
   precipProbability: number
   code: number
+  /** UV index; missing values count as 0 */
+  uv: number
 }
 
 export interface Forecast {
@@ -31,6 +33,8 @@ export interface Forecast {
   feelsLike: number
   /** Engine input: rain likely (≥ 50 %) or falling now within the next 12 hours. */
   rain: boolean
+  /** Highest UV index within the next 12 hours. */
+  uvMax: number
 }
 
 const WINDOW_HOURS = 12
@@ -63,9 +67,11 @@ export function parseForecast(json: unknown, now: number): Forecast {
   const feels = nums(h.apparent_temperature)
   const probs = nums(h.precipitation_probability)
   const codes = nums(h.weather_code)
+  // UV may be null for single hours; that is no reason to drop the whole forecast
+  const uvs = Array.isArray(h.uv_index) ? (h.uv_index as unknown[]).map((v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0)) : []
   const hourStart = now - (now % 3_600_000)
   const hours: HourForecast[] = times
-    .map((time, i) => ({ time, feelsLike: feels[i]!, precipProbability: probs[i] ?? 0, code: codes[i] ?? 0 }))
+    .map((time, i) => ({ time, feelsLike: feels[i]!, precipProbability: probs[i] ?? 0, code: codes[i] ?? 0, uv: uvs[i] ?? 0 }))
     .filter((x) => x.time >= hourStart && x.feelsLike !== undefined)
     .slice(0, WINDOW_HOURS)
   const current = {
@@ -76,7 +82,7 @@ export function parseForecast(json: unknown, now: number): Forecast {
     precipProbability: num(c.precipitation_probability),
   }
   // the hourly window is never empty with forecast_days=2; the current values are the fallback anyway
-  const window = hours.length ? hours : [{ time: now, feelsLike: current.feelsLike, precipProbability: current.precipProbability, code: current.code }]
+  const window = hours.length ? hours : [{ time: now, feelsLike: current.feelsLike, precipProbability: current.precipProbability, code: current.code, uv: 0 }]
   return {
     fetchedAt: now,
     current,
@@ -84,6 +90,7 @@ export function parseForecast(json: unknown, now: number): Forecast {
     hours,
     feelsLike: Math.round(window.reduce((s, x) => s + x.feelsLike, 0) / window.length),
     rain: window.some((x) => x.precipProbability >= RAIN_PROBABILITY || isRainCode(x.code)) || num(c.precipitation) > 0,
+    uvMax: Math.max(...window.map((x) => x.uv)),
   }
 }
 
@@ -92,7 +99,7 @@ export async function fetchForecast(place: Pick<Place, 'lat' | 'lon'>, now: numb
     latitude: String(place.lat),
     longitude: String(place.lon),
     current: 'temperature_2m,apparent_temperature,precipitation,precipitation_probability,weather_code,wind_speed_10m',
-    hourly: 'apparent_temperature,precipitation_probability,weather_code',
+    hourly: 'apparent_temperature,precipitation_probability,weather_code,uv_index',
     daily: 'temperature_2m_max,temperature_2m_min',
     timezone: 'auto',
     forecast_days: '2',
@@ -117,7 +124,7 @@ export async function searchPlaces(name: string): Promise<Place[]> {
   return parsePlaces(await getJson(`${GEOCODING}?${params}`))
 }
 
-const isRainCode = (code: number) => (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95
+export const isRainCode = (code: number) => (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95
 
 /** WMO weather code → short German label and an emoji as icon. */
 export function weatherLabel(code: number): { text: string; icon: string } {

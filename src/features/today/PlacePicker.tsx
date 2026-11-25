@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { locationSource } from '../../platform'
 import { searchPlaces, type Place } from '../../services/weather/openMeteo'
-import { setPlace } from './useWeather'
 
-/** City search (Open-Meteo geocoding) plus "use my location". Calls onDone after a place is set. */
-export function PlacePicker({ onDone }: { onDone?: () => void }) {
+/** City search (Open-Meteo geocoding) plus "use my location". Hands the chosen place to `onPick`. */
+export function PlacePicker({ onPick, placeholder = 'Stadt suchen, z. B. Leipzig' }: { onPick: (place: Place) => Promise<unknown> | void; placeholder?: string }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<Place[]>([])
   const [message, setMessage] = useState<string>()
@@ -23,8 +22,7 @@ export function PlacePicker({ onDone }: { onDone?: () => void }) {
   }, [query])
 
   const choose = async (p: Place) => {
-    await setPlace(p)
-    onDone?.()
+    await onPick(p)
   }
 
   const locate = async () => {
@@ -43,7 +41,7 @@ export function PlacePicker({ onDone }: { onDone?: () => void }) {
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Stadt suchen, z. B. Leipzig"
+        placeholder={placeholder}
         aria-label="Stadt suchen"
         className="min-h-12 rounded-full border border-border bg-bg px-5 outline-none focus:border-accent"
       />

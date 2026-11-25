@@ -37,7 +37,6 @@ export function ChatPage() {
 
   if (!messages || !items) return null
   const byId = new Map(items.map((i) => [i.id, i]))
-  const f = weather.forecast
 
   const say = (text: string) => {
     setToast(text)
@@ -51,7 +50,7 @@ export function ChatPage() {
     setError(undefined)
     setInput('')
     try {
-      await ask(q, occasion, f && { feelsLike: f.feelsLike, rain: f.rain })
+      await ask(q, occasion, weather.day)
     } catch (e) {
       setInput(q)
       setError({ text: e instanceof Error ? e.message : 'Da ist etwas schiefgegangen. Versuch es noch einmal.', settings: e instanceof NoKeyError })

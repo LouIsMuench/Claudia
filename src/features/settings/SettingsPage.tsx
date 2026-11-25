@@ -3,6 +3,7 @@ import { persistentStorage, type PersistStatus } from '../../platform'
 import { Page } from '../../ui/Page'
 import { ApiKeyForm } from './ApiKeyForm'
 import { ModelSettings } from './ModelSettings'
+import { PlaceSettings } from './PlaceSettings'
 
 // dev-only tools; the import disappears from the production build
 const DevSeed = import.meta.env.DEV ? lazy(() => import('../../dev/DevSeed')) : undefined
@@ -33,6 +34,11 @@ export function SettingsPage() {
     <Page title="Einstellungen" back="/mehr">
       <section className="mx-4 mb-4 rounded-card bg-surface p-4 shadow-soft">
         <ApiKeyForm />
+      </section>
+      <section className="mx-4 mb-4 rounded-card bg-surface p-4 shadow-soft">
+        <h2 className="mb-1 text-sm font-medium text-muted">Orte fürs Wetter</h2>
+        <p className="mb-2 text-sm text-muted">Auf „Heute“ tippst du an, wo du hinwillst. Einen anderen Ort kannst du dort für einen Tag wählen.</p>
+        <PlaceSettings />
       </section>
       <section className="mx-4 mb-4 rounded-card bg-surface p-4 shadow-soft">
         <h2 className="mb-3 text-sm font-medium text-muted">KI-Modelle</h2>

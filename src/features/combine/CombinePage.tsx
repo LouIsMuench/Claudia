@@ -10,7 +10,7 @@ import type { Item, Slot } from '../../types/domain'
 import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
 import { Toast } from '../../ui/Toast'
-import type { WeatherCache } from '../today/useWeather'
+import { useWeather } from '../today/useWeather'
 import { useSetting } from '../settings/useSetting'
 import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
 import { tryOnLink } from '../tryon/tryOn'
@@ -35,7 +35,7 @@ const ROWS: Record<Mode, { slot: Row; label: string; plural: string }[]> = {
 export function CombinePage() {
   const navigate = useNavigate()
   const items = useLiveQuery(() => db.items.where('status').equals('active').sortBy('createdAt'))
-  const weather = useSetting<WeatherCache>('weather')
+  const weather = useWeather()
   const notWornDays = useSetting<number>('notWornDays') ?? NOT_WORN_DAYS_DEFAULT
   const [mode, setMode] = useState<Mode>('separates')
   const [index, setIndex] = useState<Record<Row, number>>({ top: 0, bottom: 0, onepiece: 0, shoes: 0 })
@@ -58,10 +58,9 @@ export function CombinePage() {
 
   const onMix = async () => {
     const locks: Locks = Object.fromEntries(rows.filter((r) => locked[r.slot]).map((r) => [r.slot, selected(r.slot)!.id]))
-    const f = weather?.forecast
     const ctx = {
       now: clock(),
-      weather: f && { feelsLike: f.feelsLike, rain: f.rain },
+      weather: weather.day,
       longUnwornDays: notWornDays,
       prefs: learnPreferences(await db.feedback.toArray()),
     }

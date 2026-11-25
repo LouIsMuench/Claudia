@@ -39,10 +39,9 @@ export function TodayPage() {
   const [toast, setToast] = useState<string>()
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-  const f = weather.forecast
-  const engineWeather = f && { feelsLike: f.feelsLike, rain: f.rain }
-  // wait for the cached forecast (or a failed first load) so the stack is not computed twice
-  const ready = weather.place !== undefined && (!weather.place || !!f || !!weather.error)
+  const engineWeather = weather.day
+  // wait for the cached forecasts (or a failed load) so the stack is not computed twice
+  const ready = weather.place !== undefined && !weather.pending
   const { stack, pop } = useStack(occasion, engineWeather, ready, refresh)
   const hint = items && jacketHint(items, engineWeather)
   const occasionLabel = occasions?.find((o) => o.id === occasion)?.label
@@ -78,7 +77,7 @@ export function TodayPage() {
     )
   }
 
-  const empty = stack?.empty && emptyText(stack.empty, occasionLabel, f?.feelsLike)
+  const empty = stack?.empty && emptyText(stack.empty, occasionLabel, engineWeather?.feelsLike)
   return (
     <Page title="Heute">
       {/* fills the screen between header and bottom nav, so swiping up never has to compete with page scrolling */}
