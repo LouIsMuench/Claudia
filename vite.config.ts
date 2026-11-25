@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => ({
     mode !== 'native' &&
     VitePWA({
       registerType: 'autoUpdate',
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,ico}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'] },
       pwaAssets: { config: true, overrideManifestIcons: true, injectThemeColor: false },
       manifest: {
         name: 'Claudia',

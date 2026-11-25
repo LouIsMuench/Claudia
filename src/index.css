@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/dm-sans";
 
 /* Design tokens: light by default, dark via system setting. */
 :root {
@@ -31,6 +32,7 @@
 }
 
 @theme inline {
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --color-bg: var(--c-bg);
   --color-surface: var(--c-surface);
   --color-surface-2: var(--c-surface-2);
