@@ -136,7 +136,7 @@ Annahmen (beim jeweiligen Schritt prüfen, Ergebnis in SPEC 0):
 ### Kalender
 
 - [x] 7.4 Seite „Kalender“ (unter Mehr, dazu ein Einstieg von Heute): Monatsansicht mit Markierungen. Ein vergangener Tag zeigt die getragenen Outfits mit Fotos und Notiz, ein künftiger die geplanten. Einen einzelnen Tag planen geht aus dem Lookbook, aus „Kombinieren“ oder aus einem Vorschlag. Geplantes verschieben und löschen.
-- [ ] 7.5 „Heute“: Gibt es für heute ein geplantes Outfit, steht es vor dem Stapel („Geplant für heute“) mit „Anziehen“ und „Doch was anderes“.
+- [x] 7.5 „Heute“: Gibt es für heute ein geplantes Outfit, steht es vor dem Stapel („Geplant für heute“) mit „Anziehen“ und „Doch was anderes“.
 
 ### Reisen
 

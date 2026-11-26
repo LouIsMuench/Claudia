@@ -15,7 +15,9 @@ import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
 import { MaterialIcon } from '../../ui/MaterialIcon'
 import { Toast } from '../../ui/Toast'
-import type { Id } from '../../types/domain'
+import type { Id, Plan } from '../../types/domain'
+import { OutfitCard } from '../../ui/OutfitCard'
+import { resolveOutfit } from '../../ui/resolveOutfit'
 import { emptyText } from './emptyText'
 import { SwipeStack, type Verdict } from './SwipeStack'
 import { useStack } from './useStack'
@@ -31,6 +33,8 @@ const outfitItems = (s: Suggestion) => ({
   layer: s.pieces.layer?.id,
   belt: s.pieces.belt?.id,
 })
+
+const clock = () => Date.now()
 
 const TOAST: Record<Verdict, string> = {
   like: 'Gemerkt: gefällt dir.',
@@ -63,6 +67,16 @@ export function TodayPage() {
     return new Map(rows.map((o) => [outfitKey(o.items), o.tryOnImageId!]))
   }, [avatar])
   const occasionLabel = occasions?.find((o) => o.id === occasion)?.label
+  // Phase 7.5: today's first planned outfit she has not worn yet goes in front of the stack
+  const [skipPlan, setSkipPlan] = useState<Id>()
+  const plannedToday = useLiveQuery(async () => {
+    const day = localDay(clock())
+    const [plans, logs] = await Promise.all([db.plans.where('date').equals(day).toArray(), db.wearLogs.where('date').equals(day).toArray()])
+    const worn = new Set(logs.flatMap((l) => l.itemIds))
+    return plans.find((p) => Object.values(p.items).some((id) => typeof id === 'string' && !worn.has(id)))
+  })
+  const byId = new Map(items?.map((i) => [i.id, i]))
+  const plan = plannedToday && plannedToday.id !== skipPlan ? plannedToday : undefined
 
   const say = (text: string) => {
     setToast(text)
@@ -72,18 +86,26 @@ export function TodayPage() {
 
   const onSwipe = (s: Suggestion, verdict: Verdict) => {
     pop()
-    const now = Date.now()
+    const now = clock()
     void feedbackRepo(db).add({ itemIds: ids(s), verdict, occasion, weatherSnapshot: engineWeather, createdAt: now })
     if (verdict === 'wearToday') void wearRepo(db).log(ids(s), localDay(now), now).then(setMemoryLog)
     say(TOAST[verdict])
   }
 
+  const wearPlan = (p: Plan) => {
+    const now = clock()
+    const { ids } = resolveOutfit(p.items, byId)
+    void feedbackRepo(db).add({ itemIds: ids, verdict: 'wearToday', occasion: p.occasion, weatherSnapshot: engineWeather, createdAt: now })
+    void wearRepo(db).log(ids, localDay(now), now).then(setMemoryLog)
+    say(TOAST.wearToday)
+  }
+
   const onPlan = (s: Suggestion, d: string) => {
-    void plansRepo(db).add(outfitItems(s), d, 'suggestion', Date.now(), occasion).then(() => say(`Geplant für ${dayLabel(d)}`))
+    void plansRepo(db).add(outfitItems(s), d, 'suggestion', clock(), occasion).then(() => say(`Geplant für ${dayLabel(d)}`))
   }
 
   const onSave = (s: Suggestion) => {
-    void outfitsRepo(db).save(outfitItems(s), 'claudia', Date.now(), occasion).then(() => say('Im Lookbook gespeichert'))
+    void outfitsRepo(db).save(outfitItems(s), 'claudia', clock(), occasion).then(() => say('Im Lookbook gespeichert'))
   }
 
   if (items && items.length === 0) {
@@ -142,7 +164,20 @@ export function TodayPage() {
             <p className="text-sm">{hint.text}</p>
           </section>
         )}
-        {empty ? (
+        {plan ? (
+          <section className="mx-4 flex min-h-0 flex-1 flex-col gap-3 pb-3">
+            <h2 className="font-semibold">Geplant für heute</h2>
+            <OutfitCard {...resolveOutfit(plan.items, byId)} className="min-h-0 flex-1" />
+            <div className="flex gap-2">
+              <button type="button" onClick={() => wearPlan(plan)} className="min-h-12 flex-1 rounded-full bg-accent font-medium text-on-accent shadow-soft active:scale-[0.98]">
+                Anziehen
+              </button>
+              <button type="button" onClick={() => setSkipPlan(plan.id)} className="min-h-12 flex-1 rounded-full bg-surface font-medium shadow-soft active:scale-[0.98]">
+                Doch was anderes
+              </button>
+            </div>
+          </section>
+        ) : empty ? (
           <EmptyState title={empty.title} text={empty.text} action={stack.empty?.filter === 'occasion' ? undefined : { label: 'Zum Schrank', to: '/schrank' }} />
         ) : stack && stack.suggestions.length === 0 ? (
           <div className="flex flex-col items-center gap-4 px-6 py-10 text-center">
