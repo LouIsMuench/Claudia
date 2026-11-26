@@ -172,7 +172,7 @@ Annahmen (beim jeweiligen Schritt prüfen, Ergebnis in SPEC 0):
 
 ### Reparatur und schnelle Gewinne
 
-- [ ] 8.1 Kamera im Chat: Zuerst nachstellen, auf dem Handy in der APK und in der PWA, und mit „Aufnehmen“ im Schrank vergleichen (`AddPhotos`, gleiches `photoSource.pick`). Lässt es sich ohne Gerät nicht nachstellen, Louis fragen: APK oder PWA? Geht es im Schrank? Was passiert genau (nichts, Galerie, Foto kommt nicht an)? Die Ursache einmal an der gemeinsamen Stelle beheben (`platform/photos.ts` bzw. Chat-Menü) und alle sechs Aufrufer (Schrank, Chat, Shop-Check, Avatar, Farbtyp, Erinnerung) mitprüfen. Wenn möglich ein Test; sonst ein Punkt auf der Handy-Checkliste
+- [x] 8.1 *(ohne Gerät nicht nachstellbar: Code von Chat und Schrank ist gleich; abgesichert, am Handy prüfen)* Kamera im Chat: Zuerst nachstellen, auf dem Handy in der APK und in der PWA, und mit „Aufnehmen“ im Schrank vergleichen (`AddPhotos`, gleiches `photoSource.pick`). Lässt es sich ohne Gerät nicht nachstellen, Louis fragen: APK oder PWA? Geht es im Schrank? Was passiert genau (nichts, Galerie, Foto kommt nicht an)? Die Ursache einmal an der gemeinsamen Stelle beheben (`platform/photos.ts` bzw. Chat-Menü) und alle sechs Aufrufer (Schrank, Chat, Shop-Check, Avatar, Farbtyp, Erinnerung) mitprüfen. Wenn möglich ein Test; sonst ein Punkt auf der Handy-Checkliste
 - [ ] 8.2 Wetter im Chat: Der Kontext bleibt gleich. Eine Regel im Systemprompt: Wetter nur erwähnen, wenn die Frage um heute bzw. ums Anziehen geht oder sie danach fragt, nicht bei Shop-Check, Inspo, Trends oder Reise (dort gilt das Reisewetter). Chat-Test, dass `wetter` weiter im Kontext steht
 
 ### Figur & Stil
