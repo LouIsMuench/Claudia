@@ -21,6 +21,8 @@ import { photoSource } from '../../platform'
 import { useImageUrl } from '../../ui/useImageUrl'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { MaterialIcon } from '../../ui/MaterialIcon'
+import { Cutout } from '../../ui/Cutout'
+import { nearDuplicates } from '../../engine/duplicates'
 
 const EXAMPLES = ['Was ziehe ich heute an?', 'Was passt zu meiner Lieblingshose?', 'Ich hab ein Date heute Abend – Ideen?']
 
@@ -252,7 +254,7 @@ function Message({
   if (message.role === 'user') {
     return (
       <div className="flex max-w-[85%] flex-col items-end gap-1 self-end">
-        {message.newPiece && <NewPiecePhoto message={message} piece={message.newPiece} />}
+        {message.newPiece && <NewPiecePhoto message={message} piece={message.newPiece} byId={byId} />}
         <p className="rounded-card rounded-br-md bg-accent-soft px-4 py-2">{message.text}</p>
       </div>
     )
@@ -360,8 +362,9 @@ function Searches({ searches }: { searches: SearchSuggestion[] }) {
 }
 
 /** The shop photo with a clear status: only for the assessment until she taps "Gekauft". */
-function NewPiecePhoto({ message, piece }: { message: ChatMessage; piece: Item }) {
+function NewPiecePhoto({ message, piece, byId }: { message: ChatMessage; piece: Item; byId: ReadonlyMap<Id, Item> }) {
   const url = useImageUrl(piece.thumbnailId)
+  const duplicates = message.pieceAdded ? [] : nearDuplicates(piece, [...byId.values()].filter((i) => !isNewPiece(i.id)))
   return (
     <div className="flex w-56 flex-col gap-1 rounded-card bg-surface p-2 shadow-soft">
       {url && <img src={url} alt={`Neues Teil: ${CATEGORY_LABELS[piece.category]}`} className="aspect-square w-full rounded-xl object-cover" />}
@@ -372,6 +375,18 @@ function NewPiecePhoto({ message, piece }: { message: ChatMessage; piece: Item }
         </p>
       ) : (
         <>
+          {duplicates.length > 0 && (
+            <div className="flex flex-col gap-1 px-1">
+              <p className="text-sm font-medium">Du hast schon fast das Gleiche:</p>
+              <div className="flex gap-2">
+                {duplicates.map((i) => (
+                  <Link key={i.id} to={`/schrank/${i.id}`} aria-label={CATEGORY_LABELS[i.category]}>
+                    <Cutout imageId={i.thumbnailId} alt={CATEGORY_LABELS[i.category]} className="size-14" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
           <p className="px-1 text-xs text-muted">Nur zur Einschätzung – nicht in deinem Schrank.</p>
           <button
             type="button"
