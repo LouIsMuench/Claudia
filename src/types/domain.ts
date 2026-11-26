@@ -228,10 +228,23 @@ export interface SettingEntry {
   value: unknown
 }
 
+/** A change Claudia proposes in the chat (Phase 6.11); carried out only when she accepts it. */
+export interface ProposedChange {
+  kind: 'note' | 'weight' | 'reset'
+  /** note */
+  text?: string
+  target?: 'chat' | 'anprobe'
+  /** weight: a knob from engine/tuning.ts */
+  knob?: string
+  direction?: 'mehr' | 'weniger' | 'standard'
+  state: 'open' | 'accepted' | 'declined'
+}
+
 export interface ChatMessage {
   id: Id
   createdAt: number
   role: 'user' | 'claudia'
   text: string
   outfits?: OutfitItems[]
+  changes?: ProposedChange[]
 }

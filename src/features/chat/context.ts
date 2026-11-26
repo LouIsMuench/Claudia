@@ -4,6 +4,8 @@ import type { Preferences } from '../../engine/preferences'
 import type { Weather } from '../../engine/types'
 import { localDay } from '../../lib/format'
 import { PROFILE_LABELS } from '../../lib/labels'
+import { changedKnobs } from '../memory/knobs'
+import type { Note } from '../memory/notes'
 import type { ColorProfile, Id, Item, Occasion, WearLog } from '../../types/domain'
 
 const DAY = 86_400_000
@@ -20,10 +22,13 @@ export interface ChatContextInput {
   occasion?: Id
   /** only when she switched the colour type on for the chat */
   profile?: ColorProfile
+  /** her confirmed notes and knobs (Phase 6.11), so Claudia knows what is already set */
+  notes?: Note[]
+  tuning?: unknown
   now: number
 }
 
-export function buildChatContext({ items, occasions, wearLogs, prefs, weather, occasion, profile, now }: ChatContextInput): string {
+export function buildChatContext({ items, occasions, wearLogs, prefs, weather, occasion, profile, notes = [], tuning, now }: ChatContextInput): string {
   const active = items.filter((i) => i.status === 'active')
   const ids = new Set(active.map((i) => i.id))
   const since = localDay(now - HISTORY_DAYS * DAY)
@@ -57,6 +62,8 @@ export function buildChatContext({ items, occasions, wearLogs, prefs, weather, o
     mag: weights.filter(([, w]) => w >= PREF_THRESHOLD).map(([id]) => id),
     magNicht: weights.filter(([, w]) => w <= -PREF_THRESHOLD).map(([id]) => id),
     ...(profile ? { profil: profileBlock(profile) } : {}),
+    merkzettel: notes.map((n) => ({ z: n.target, t: n.text })),
+    regler: Object.fromEntries(changedKnobs(tuning).map(([k, m]) => [k, m > 1 ? 'mehr' : 'weniger'])),
   })
 }
 

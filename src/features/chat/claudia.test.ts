@@ -17,6 +17,7 @@ describe('validateAnswer', () => {
     expect(validateAnswer({ text: 'Hi', outfits: [{ ids: ['t', 'j', 's', 'm'] }] }, items)).toEqual({
       text: 'Hi',
       outfits: [{ top: 't', bottom: 'j', shoes: 's', outerwear: 'm' }],
+      changes: [],
     })
   })
 

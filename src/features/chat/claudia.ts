@@ -1,7 +1,8 @@
 // Asking Claudia: structured answer (text + outfits as item IDs), validated against the catalog (SPEC 7.1).
 import { rolesOf } from '../../engine/filters'
 import { chatJson, type ChatMessage as ApiMessage } from '../../services/openrouter/client'
-import type { ChatMessage, Id, Item, OutfitItems } from '../../types/domain'
+import type { ChatMessage, Id, Item, OutfitItems, ProposedChange } from '../../types/domain'
+import { changesSchema, validateChanges } from '../memory/changes'
 import { chatNotesBlock, type Note } from '../memory/notes'
 import systemPrompt from './systemPrompt.md?raw'
 
@@ -14,7 +15,7 @@ const HISTORY_MESSAGES = 8
 export const answerSchema = {
   type: 'object',
   additionalProperties: false,
-  required: ['text', 'outfits'],
+  required: ['text', 'outfits', 'changes'],
   properties: {
     text: { type: 'string', description: 'Claudias Antwort, 2–4 Sätze, Deutsch' },
     outfits: {
@@ -27,12 +28,14 @@ export const answerSchema = {
         properties: { ids: { type: 'array', items: { type: 'string' }, description: 'IDs aus "teile"' } },
       },
     },
+    changes: changesSchema,
   },
 } as const
 
 export interface Answer {
   text: string
   outfits: OutfitItems[]
+  changes: ProposedChange[]
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
@@ -69,8 +72,9 @@ export function validateAnswer(json: unknown, items: Item[]): Answer {
     .map((o) => toOutfit(isObj(o) ? o.ids : undefined, catalog))
     .filter((o): o is OutfitItems => !!o)
     .slice(0, 3)
+  const changes = validateChanges(isObj(json) ? json.changes : undefined)
   if (!text && !outfits.length) throw new Error('Claudia hat gerade keine Antwort hinbekommen. Frag noch einmal.')
-  return { text, outfits }
+  return { text, outfits, changes }
 }
 
 /** The conversation for the API: fixed system prompt (+ her notes), earlier turns, then the context and the new question. */

@@ -27,6 +27,13 @@ describe('buildChatContext', () => {
     expect(ctx({ profile }).profil).toEqual({ farbtyp: 'Winter', unterton: 'Kühl (rosig)', haut: 'Hell', kontrast: 'Stark', haar: 'Dunkelbraun', augen: 'Blau', analyse: 'Kühl und klar.' })
   })
 
+  test('notes and changed knobs go in, so Claudia does not propose them twice', () => {
+    expect(ctx()).toMatchObject({ merkzettel: [], regler: {} })
+    const c = ctx({ notes: [{ id: 'a', text: 'Zur Uni nie Röcke', target: 'chat', createdAt: 1 }], tuning: { hoodie: 1.5, color: 0.5, junk: 9 } })
+    expect(c.merkzettel).toEqual([{ z: 'chat', t: 'Zur Uni nie Röcke' }])
+    expect(c.regler).toEqual({ color: 'weniger', hoodie: 'mehr' })
+  })
+
   test('no weather and no occasion are null', () => {
     const c = ctx()
     expect(c.wetter).toBeNull()

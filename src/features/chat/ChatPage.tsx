@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { db } from '../../db/db'
 import { chatRepo, outfitsRepo, settingsRepo, wearRepo } from '../../db/repositories'
 import { localDay } from '../../lib/format'
-import type { ChatMessage, Id, Item, OutfitItems } from '../../types/domain'
+import type { ChatMessage, Id, Item, OutfitItems, ProposedChange } from '../../types/domain'
 import { Chip } from '../../ui/Chip'
 import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
 import { EmptyState } from '../../ui/EmptyState'
@@ -13,6 +13,7 @@ import { resolveOutfit } from '../../ui/resolveOutfit'
 import { Page } from '../../ui/Page'
 import { Toast } from '../../ui/Toast'
 import { useWeather } from '../today/useWeather'
+import { changeText, decideChange } from '../memory/changes'
 import { tryOnLink } from '../tryon/tryOn'
 import { ask, NoKeyError } from './ask'
 
@@ -201,6 +202,7 @@ function Message({
         <ClaudiaAvatar className="size-8 shrink-0" />
         <p className="max-w-[85%] rounded-card rounded-tl-md bg-surface px-4 py-2 shadow-soft">{message.text}</p>
       </div>
+      {message.changes?.map((c, i) => <ChangeCard key={i} messageId={message.id} index={i} change={c} />)}
       {!!message.outfits?.length && (
         <ul className="flex gap-3 overflow-x-auto pb-1 pl-10 [scrollbar-width:none]">
           {message.outfits.map((o, i) => {
@@ -231,6 +233,38 @@ function Message({
             )
           })}
         </ul>
+      )}
+    </div>
+  )
+}
+
+const decideClock = () => Date.now()
+
+/** "Claudia möchte sich merken: …" with Übernehmen / Lieber nicht; nothing happens without her tap. */
+function ChangeCard({ messageId, index, change }: { messageId: Id; index: number; change: ProposedChange }) {
+  const decide = (accept: boolean) => void decideChange(db, messageId, index, accept, decideClock())
+  return (
+    <div className="ml-10 max-w-[85%] rounded-card border border-border bg-surface px-4 py-3">
+      <p className="text-sm">{changeText(change)}</p>
+      {change.state === 'open' ? (
+        <div className="mt-2 flex gap-2">
+          <button type="button" onClick={() => decide(true)} className="min-h-11 flex-1 rounded-full bg-accent px-4 text-sm font-medium text-on-accent active:scale-[0.98]">
+            Übernehmen
+          </button>
+          <button type="button" onClick={() => decide(false)} className="min-h-11 flex-1 rounded-full border border-border px-4 text-sm font-medium active:scale-[0.98]">
+            Lieber nicht
+          </button>
+        </div>
+      ) : (
+        <p className="mt-1 text-xs text-muted">
+          {change.state === 'accepted' ? (
+            <>
+              Übernommen ✓ · <Link to="/mehr/claudia" className="text-accent underline">ansehen</Link>
+            </>
+          ) : (
+            'Nicht übernommen'
+          )}
+        </p>
       )}
     </div>
   )

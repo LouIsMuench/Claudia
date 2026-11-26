@@ -21,7 +21,7 @@ export async function ask(question: string, occasion: Id | undefined, weather: W
   if (!key) throw new NoKeyError('Damit ich antworten kann, brauche ich deinen API-Key. Trag ihn unter Mehr → Einstellungen ein.')
   if (!navigator.onLine) throw new OfflineError(OFFLINE)
 
-  const [history, items, occasions, wearLogs, feedback, { chat: model }, profile, profileInChat, notes] = await Promise.all([
+  const [history, items, occasions, wearLogs, feedback, { chat: model }, profile, profileInChat, rawNotes, tuning] = await Promise.all([
     chatRepo(db).list(),
     db.items.toArray(),
     settingsRepo(db).occasions(),
@@ -31,8 +31,10 @@ export async function ask(question: string, occasion: Id | undefined, weather: W
     settingsRepo(db).get<ColorProfile>('profile'),
     settingsRepo(db).get<boolean>('profileInChat'),
     settingsRepo(db).get<unknown>('claudiaNotes'),
+    settingsRepo(db).get<unknown>('tuning'),
   ])
   const now = Date.now()
+  const notes = sanitizeNotes(rawNotes)
   const questionId = await chatRepo(db).add({ createdAt: now, role: 'user', text: question })
   try {
     const context = buildChatContext({
@@ -43,11 +45,13 @@ export async function ask(question: string, occasion: Id | undefined, weather: W
       weather,
       occasion,
       profile: profileInChat !== false ? profile : undefined,
+      notes,
+      tuning,
       now,
     })
-    const answer = await askClaudia(key, model, { context, history, question, items, notes: sanitizeNotes(notes) })
+    const answer = await askClaudia(key, model, { context, history, question, items, notes })
     if (answer.cost) await addCost(db, answer.cost, Date.now())
-    await chatRepo(db).add({ createdAt: Date.now(), role: 'claudia', text: answer.text, outfits: answer.outfits })
+    await chatRepo(db).add({ createdAt: Date.now(), role: 'claudia', text: answer.text, outfits: answer.outfits, ...(answer.changes.length ? { changes: answer.changes } : {}) })
   } catch (e) {
     await chatRepo(db).remove(questionId)
     throw e instanceof OfflineError ? new OfflineError(OFFLINE) : e
