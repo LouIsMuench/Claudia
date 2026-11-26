@@ -3,6 +3,8 @@ import { backButton as webBackButton } from './back'
 import { fileSaver as webFileSaver } from './files'
 import { nativeBackButton } from './native/back'
 import { nativeFileSaver } from './native/files'
+import { nativeNotifications } from './native/notifications'
+import { notifications as webNotifications } from './notifications'
 import { nativeSecretStore } from './native/secrets'
 import { nativePersistentStorage } from './native/storage'
 import { secretStore as webSecretStore } from './secrets'
@@ -20,3 +22,4 @@ export const secretStore = native ? nativeSecretStore : webSecretStore
 export const persistentStorage = native ? nativePersistentStorage : webPersistentStorage
 export const fileSaver = native ? nativeFileSaver : webFileSaver
 export const backButton = native ? nativeBackButton : webBackButton
+export const notifications = native ? nativeNotifications : webNotifications

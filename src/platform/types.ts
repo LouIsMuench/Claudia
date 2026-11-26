@@ -36,3 +36,23 @@ export interface BackButton {
   /** Leaves the app (only from the back handler). */
   exit(): void
 }
+
+export interface ScheduledReminder {
+  /** small positive integer, unique within one reschedule */
+  id: number
+  at: Date
+  title: string
+  body: string
+  extra: { tripId: string; kind: 'wash' | 'pack' }
+}
+
+export interface Notifications {
+  /** whether reminders can be shown, or the system would still ask ('prompt'); web: 'unsupported' */
+  status(): Promise<'granted' | 'prompt' | 'denied' | 'unsupported'>
+  /** shows the system question; true if she allows it */
+  request(): Promise<boolean>
+  /** replaces every scheduled reminder with this list (only when granted) */
+  reschedule(reminders: ScheduledReminder[]): Promise<void>
+  /** a tapped reminder; returns unsubscribe */
+  onOpen(handler: (extra: ScheduledReminder['extra']) => void): () => void
+}

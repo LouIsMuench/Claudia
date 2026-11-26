@@ -24,6 +24,7 @@ import { ReviewPage } from '../features/wardrobe/ReviewPage'
 import { WardrobePage } from '../features/wardrobe/WardrobePage'
 import { BottomNav } from './BottomNav'
 import { useHardwareBack } from './useHardwareBack'
+import { useTripNotifications } from '../features/trips/useTripNotifications'
 
 // Development only: background-removal comparison, reachable even before onboarding.
 const CutoutCompare = import.meta.env.DEV ? lazy(() => import('../dev/CutoutCompare')) : undefined
@@ -31,6 +32,7 @@ const CutoutCompare = import.meta.env.DEV ? lazy(() => import('../dev/CutoutComp
 export function App() {
   const onboarded = useSetting<boolean>('onboarded')
   useHardwareBack()
+  useTripNotifications()
   const { pathname } = useLocation()
   if (CutoutCompare && pathname === '/dev/freistellen')
     return (

@@ -9,6 +9,7 @@ import type { Pieces } from '../../engine/types'
 import { dayLabel, daysFromTo, localDay } from '../../lib/format'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { fetchTripWeather, type TripDayWeather } from '../../services/weather/tripWeather'
+import { notifications } from '../../platform'
 import type { Id, Trip } from '../../types/domain'
 import { Chip } from '../../ui/Chip'
 import { Cutout } from '../../ui/Cutout'
@@ -55,6 +56,8 @@ export function TripPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const [confirmDelete, setConfirmDelete] = useState(false)
+  /** Phase 7.12: before the system asks for notifications, Claudia explains why */
+  const [askNotify, setAskNotify] = useState(false)
 
   // editing: the saved trip and its outfits
   useEffect(() => {
@@ -109,6 +112,12 @@ export function TripPage() {
     setOutfits((list) =>
       list?.map((x, i) => (i === index ? { ...x, locked: x.locked.includes(pieceId) ? x.locked.filter((l) => l !== pieceId) : [...x.locked, pieceId] } : x)),
     )
+
+  /** The first save asks for notifications (APK only), with an explanation first; a no keeps the cards on "Heute". */
+  const onSave = async () => {
+    if (!askNotify && !(await settingsRepo(db).get<boolean>('notificationsDeclined')) && (await notifications.status()) === 'prompt') return setAskNotify(true)
+    await save()
+  }
 
   const save = async () => {
     const template = await settingsRepo(db).get<unknown>('packTemplate')
@@ -242,9 +251,26 @@ export function TripPage() {
               </div>
             ))}
             <p className="text-center text-xs text-muted">Tipp auf ein Teil, um es festzuhalten. „Anderes“ tauscht den Rest.</p>
-            <button type="button" disabled={!outfits.some((o) => o.pieces)} onClick={() => void save()} className={`${btn} bg-accent text-on-accent shadow-soft`}>
-              {id ? 'Änderungen speichern' : 'Übernehmen – in den Kalender'}
-            </button>
+            {askNotify ? (
+              <div className="flex flex-col gap-3 rounded-card bg-surface p-4 shadow-soft">
+                <p>
+                  Soll ich dich erinnern? Eine Woche vorher ans Waschen und am Abend vor der Abreise ans Packen. Dafür fragt dein Handy gleich, ob Claudia
+                  Benachrichtigungen schicken darf.
+                </p>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => void notifications.request().finally(() => void save())} className={`${btn} bg-accent text-on-accent shadow-soft`}>
+                    Ja, erinnern
+                  </button>
+                  <button type="button" onClick={() => void settingsRepo(db).set('notificationsDeclined', true).then(save)} className={`${btn} border border-border bg-surface`}>
+                    Nein danke
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button type="button" disabled={!outfits.some((o) => o.pieces)} onClick={() => void onSave()} className={`${btn} bg-accent text-on-accent shadow-soft`}>
+                {id ? 'Änderungen speichern' : 'Übernehmen – in den Kalender'}
+              </button>
+            )}
           </section>
         )}
 
