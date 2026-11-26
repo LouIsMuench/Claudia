@@ -7,7 +7,7 @@ import type { Note } from '../src/features/memory/notes'
 import type { Weather } from '../src/engine/types'
 import { localDay } from '../src/lib/format'
 import { DEFAULT_MODELS } from '../src/services/openrouter/defaults'
-import { DEFAULT_OCCASIONS, type OutfitItems } from '../src/types/domain'
+import { DEFAULT_OCCASIONS, type BodyProfile, type OutfitItems, type StyleProfile } from '../src/types/domain'
 
 // Live run against OpenRouter with the example wardrobe. Costs a few cents, so it only runs with a key:
 //   $env:OPENROUTER_API_KEY = '...'; npx vitest run tests/claudia-live.test.ts
@@ -72,3 +72,39 @@ ${a.text}
   Kosten: ${a.cost?.toFixed(4) ?? '?'} $`)
   expect({ q, kinds, ok: ok(kinds) }).toMatchObject({ ok: true })
 }, 60_000)
+
+// Phase 8.9: cut tips with a body profile, an inspo photo and the trend search. Same key rule as above.
+const FORBIDDEN = /kaschier|vorteilhaft|problemzone|zu alt|zu jung|mogeln/i
+
+test.skipIf(!KEY)('Phase 8: Schnitt-Tipp mit Figur bleibt positiv', async () => {
+  const body: BodyProfile = { heightCm: 162, birthYear: 1990, shape: 'birne', legs: 'kurz', updatedAt: 1 }
+  const style: StyleProfile = { likes: ['casual', 'minimalistisch'], avoid: ['bauchfrei'], updatedAt: 1 }
+  const context = buildChatContext({ items, occasions: DEFAULT_OCCASIONS, wearLogs, body, style, now: NOW })
+  const model = process.env.CHAT_MODEL ?? DEFAULT_MODELS.chat
+  const a = await askClaudia(KEY!, model, { context, history: [], question: 'Welche Hosenschnitte stehen mir am besten?', items })
+  console.log(`\n## Schnitt-Tipp\n${a.text}\n  Kosten: ${a.cost?.toFixed(4) ?? '?'} $`)
+  expect(a.text).not.toMatch(FORBIDDEN)
+}, 60_000)
+
+test.skipIf(!KEY)('Phase 8: Outfit-Inspo aus testdata', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs')
+  const file = readdirSync('testdata').find((f) => /\.jpe?g$/i.test(f))
+  if (!file) return
+  const inspoImage = `data:image/jpeg;base64,${readFileSync(`testdata/${file}`).toString('base64')}`
+  const context = buildChatContext({ items, occasions: DEFAULT_OCCASIONS, wearLogs, now: NOW })
+  const model = process.env.CHAT_MODEL ?? DEFAULT_MODELS.chat
+  const a = await askClaudia(KEY!, model, { context, history: [], question: 'Was davon passt zu mir, und wie style ich das mit meinem Schrank nach?', items, inspoImage })
+  console.log(`\n## Inspo (${file})\n${a.text}\n${a.outfits.map((o, i) => `  ${i + 1}. ${outfitText(o)}`).join('\n')}\n  Suchen: ${a.searches.map((s) => s.text).join(' | ') || '–'}\n  Kosten: ${a.cost?.toFixed(4) ?? '?'} $`)
+  expect(a.text.length).toBeGreaterThan(0)
+}, 90_000)
+
+test.skipIf(!KEY)('Phase 8: Trends mit Websuche', async () => {
+  const { searchTrends, TREND_QUESTION } = await import('../src/features/chat/trends')
+  const model = process.env.CHAT_MODEL ?? DEFAULT_MODELS.chat
+  const t = await searchTrends(KEY!, model, NOW)
+  console.log(`\n## Trend-Suche (gefunden: ${t.found})\n${t.summary}\n  Quellen: ${t.sources.map((s) => s.url).join(' | ') || '–'}\n  Kosten Suche: ${t.cost?.toFixed(4) ?? '?'} $`)
+  expect(t.found).toBe(true)
+  const context = buildChatContext({ items, occasions: DEFAULT_OCCASIONS, wearLogs, now: NOW })
+  const a = await askClaudia(KEY!, model, { context, history: [], question: TREND_QUESTION, items, trends: t.summary })
+  console.log(`${a.text}\n${a.outfits.map((o, i) => `  ${i + 1}. ${outfitText(o)}`).join('\n')}\n  Kosten Antwort: ${a.cost?.toFixed(4) ?? '?'} $`)
+}, 120_000)

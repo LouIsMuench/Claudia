@@ -197,11 +197,11 @@ Annahmen (beim jeweiligen Schritt prüfen, Ergebnis in SPEC 0):
 
   Ein Vorschaubild hängt an der Nachricht (`images`, geht mit „Verlauf löschen“ weg), dazu der Hinweis „Inspo – nicht in deinem Schrank“. Kein Kontext-Block über mehrere Nachrichten: Rückfragen sehen das Bild nicht, der Systemprompt sagt das. Kann das Chat-Modell keine Bilder (`vision` aus der Modellliste), kommt ein klarer Hinweis mit Link zu den Einstellungen. Doku-Stand Bild-Input aus 6.6 nutzen. Kosten ≈ eine Chat-Frage plus ein Bild (≈ 2 Cent) in SPEC 0
 - [x] 8.8 *(live ungetestet → 8.9)* Trends: **zuerst die OpenRouter-Doku zur Websuche lesen** (Plugin `web` bzw. `:online` bzw. Server-Tool, Preis pro Suche, Quellen-Annotationen, Verträglichkeit mit Structured Outputs). Chip „Was ist gerade angesagt?“ über dem Eingabefeld, mit Kostenschätzung auf dem Tipp („ca. X Cent“, der Tipp ist die Bestätigung wie bei der Anprobe). Die Anfrage läuft mit aktivierter Websuche, höchstens 3–5 Ergebnisse, Fokus Damenmode, aktuelle Saison, Deutschland/Europa. Claudia bezieht die Trends auf ihren Schrank, Stil und Farbtyp: Was kann sie schon tragen (Outfits), was fehlt (`suchen`)? Was sie nicht trägt, nennt sie nur kurz. Die Quellen stehen als Links unter der Antwort (externer Browser wie bei `suchen`, kein `fetch`, CSP unverändert). Freie Trend-Fragen ohne Knopf beantwortet sie aus ihrem Wissen, mit dem Satz „Für das Allerneueste tipp auf ‚Was ist gerade angesagt?‘“ (Systemprompt). Die echten Kosten laufen in den Monatszähler. Passt die Websuche nicht zu Structured Outputs: Optionen nennen, entscheiden, in SPEC 0
-- [ ] 8.9 *(kostet Geld, nur nach Freigabe)* Live-Test mit echtem Key, erweitert in `tests/claudia-live.test.ts`:
+- [ ] 8.9 *(kostet Geld, nur nach Freigabe; Test vorbereitet: `$env:OPENROUTER_API_KEY = '…'; npx vitest run tests/claudia-live.test.ts`)* Live-Test mit echtem Key, erweitert in `tests/claudia-live.test.ts`:
   - Schnitt-Frage mit Figurprofil (Ton prüfen: positiv, keine Bewertung);
   - eine Inspo mit einem Testfoto aus `testdata/`;
   - einmal Trends;
   - einmal „Schnitte nachtragen“ für 3 Teile.
 
   Kosten gegen die Schätzungen abgleichen, den Systemprompt ggf. nachschärfen
-- [ ] → Handy-Checkliste Phase 8 (`docs/checkliste-phase-8.md`)
+- [x] → Handy-Checkliste Phase 8 (`docs/checkliste-phase-8.md`)
