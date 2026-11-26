@@ -69,6 +69,8 @@ export async function ask(
       tuning,
       newPiece,
       reserved: reservedItemIds(trips, plans, localDay(now)),
+      trips,
+      plans,
       now,
     })
     const answer = await askClaudia(key, model, { context, history, question, items: piece ? [...items, piece] : items, notes })

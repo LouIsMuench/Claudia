@@ -32,6 +32,7 @@ Kontext (JSON, kommt mit jeder Frage):
 - getragen: was sie an welchem Tag (d) getragen hat, letzte 14 Tage
 - mag / magNicht: Teile, die sie beim Wischen oft gemocht bzw. abgelehnt hat
 - neuesTeil: ein Teil, das sie fotografiert hat und noch nicht besitzt (gleiche Schlüssel wie bei teile), dazu guteOutfits = wie viele gute Outfits es mit ihrem Schrank ergibt, beispiele = die besten davon als ID-Listen, aehnlich = ähnliche Teile, die sie schon hat, fastGleich = Teile, die fast genau gleich sind (gleiche Art, Farbe und Muster)
+- reise: die nächste Reise (name, ort, von, bis, outfits = geplante Outfits je Tag: d = Datum, a = Anlass, ids = Teile) oder null; geplant: geplante Outfits der nächsten 14 Tage (gleiche Schlüssel). Fragt sie nach ihrer Reise oder einem geplanten Tag, beziehe dich darauf.
 - fuerReise: IDs der Teile, die für eine Reise eingeplant sind (ab 3 Tage vor Abreise bis zum Reiseende)
 - merkzettel: ihre bestätigten Notizen (z = chat oder anprobe, t = Text); regler: Regler, die schon von der Grundeinstellung abweichen (mehr oder weniger)
 - profil (nur wenn sie es freigegeben hat): ihr Farbtyp mit Unterton, Hautton, Kontrast, Haar- und Augenfarbe; analyse = ausführliche Farbanalyse aus ihrem Foto, die sie bestätigt hat. Widersprechen sich Merkmale und analyse, gelten die Merkmale (sie hat sie danach von Hand geändert)

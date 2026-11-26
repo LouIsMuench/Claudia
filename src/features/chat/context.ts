@@ -2,14 +2,17 @@
 // The wardrobe has < 100 items (SPEC 0), so it always goes in whole; short keys are explained in the system prompt.
 import type { Preferences } from '../../engine/preferences'
 import type { Weather } from '../../engine/types'
-import { localDay } from '../../lib/format'
+import { addDays, localDay } from '../../lib/format'
+import { outfitItemIds } from '../../engine/reserve'
 import { PROFILE_LABELS } from '../../lib/labels'
 import { changedKnobs } from '../memory/knobs'
 import type { Note } from '../memory/notes'
-import type { ColorProfile, Id, Item, Occasion, WearLog } from '../../types/domain'
+import type { ColorProfile, Id, Item, Occasion, Plan, Trip, WearLog } from '../../types/domain'
 
 const DAY = 86_400_000
 const HISTORY_DAYS = 14
+/** planned days the chat sees ahead */
+const PLAN_DAYS = 14
 /** learned item weight from which an item counts as liked / disliked */
 const PREF_THRESHOLD = 0.3
 
@@ -27,12 +30,19 @@ export interface ChatContextInput {
   tuning?: unknown
   /** pieces reserved for a trip (engine/reserve.ts) */
   reserved?: ReadonlySet<Id>
+  /** Phase 7.13: the next trip and planned days */
+  trips?: Trip[]
+  plans?: Plan[]
   /** a piece she photographed in a shop, with what the engine found for it */
   newPiece?: { item: Item; outfitCount: number; examples: Id[][]; similar: Id[]; duplicates: Id[] }
   now: number
 }
 
-export function buildChatContext({ items, occasions, wearLogs, prefs, weather, occasion, profile, notes = [], tuning, newPiece, reserved, now }: ChatContextInput): string {
+export function buildChatContext({ items, occasions, wearLogs, prefs, weather, occasion, profile, notes = [], tuning, newPiece, reserved, trips = [], plans = [], now }: ChatContextInput): string {
+  const today = localDay(now)
+  const next = trips.filter((t) => t.end >= today).toSorted((a, b) => a.start.localeCompare(b.start))[0]
+  const planEntry = (p: Plan) => ({ d: p.date, ...(p.occasion ? { a: p.occasion } : {}), ids: outfitItemIds(p.items) })
+  const soon = addDays(today, PLAN_DAYS - 1)
   const active = items.filter((i) => i.status === 'active')
   const ids = new Set(active.map((i) => i.id))
   const since = localDay(now - HISTORY_DAYS * DAY)
@@ -62,6 +72,19 @@ export function buildChatContext({ items, occasions, wearLogs, prefs, weather, o
           },
         }
       : {}),
+    reise: next
+      ? {
+          name: next.name,
+          ort: next.place.name,
+          von: next.start,
+          bis: next.end,
+          outfits: plans.filter((p) => p.tripId === next.id).toSorted((a, b) => a.date.localeCompare(b.date)).map(planEntry),
+        }
+      : null,
+    geplant: plans
+      .filter((p) => p.date >= today && p.date <= soon)
+      .toSorted((a, b) => a.date.localeCompare(b.date))
+      .map(planEntry),
     fuerReise: active.filter((i) => reserved?.has(i.id)).map((i) => i.id),
     regler: Object.fromEntries(changedKnobs(tuning).map(([k, m]) => [k, m > 1 ? 'mehr' : 'weniger'])),
   })

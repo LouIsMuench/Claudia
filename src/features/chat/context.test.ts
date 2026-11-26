@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { DAY, NOW, item } from '../../engine/testItems'
 import { localDay } from '../../lib/format'
-import { DEFAULT_OCCASIONS } from '../../types/domain'
+import { DEFAULT_OCCASIONS, type Plan, type Trip } from '../../types/domain'
 import { buildChatContext, type ChatContextInput } from './context'
 
 const base: ChatContextInput = {
@@ -45,6 +45,27 @@ describe('buildChatContext', () => {
   test('pieces reserved for a trip are marked', () => {
     expect(ctx().fuerReise).toEqual([])
     expect(ctx({ reserved: new Set(['b', 'x']) }).fuerReise).toEqual(['b'])
+  })
+
+  test('the next trip and the planned days of the coming 14 days go in', () => {
+    expect(ctx()).toMatchObject({ reise: null, geplant: [] })
+    const day = (n: number) => localDay(NOW + n * DAY)
+    const trips = [
+      { id: 'far', name: 'Rom', place: { name: 'Rom' }, start: day(30), end: day(33) },
+      { id: 'near', name: 'Lissabon mit Lena', place: { name: 'Lissabon' }, start: day(5), end: day(6) },
+    ] as Trip[]
+    const plans = [
+      { date: day(5), occasion: 'alltag', items: { top: 'a', bottom: 'b' }, tripId: 'near' },
+      { date: day(2), occasion: 'date', items: { top: 'a' } },
+      { date: day(20), items: { top: 'b' } },
+      { date: day(-1), items: { top: 'b' } },
+    ] as Plan[]
+    const c = ctx({ trips, plans })
+    expect(c.reise).toEqual({ name: 'Lissabon mit Lena', ort: 'Lissabon', von: day(5), bis: day(6), outfits: [{ d: day(5), a: 'alltag', ids: ['a', 'b'] }] })
+    expect(c.geplant).toEqual([
+      { d: day(2), a: 'date', ids: ['a'] },
+      { d: day(5), a: 'alltag', ids: ['a', 'b'] },
+    ])
   })
 
   test('no weather and no occasion are null', () => {
