@@ -92,6 +92,23 @@ export const wearRepo = (db: ClaudiaDB) => ({
       return id
     })
   },
+  /** Memory of the day (Phase 7.3); an empty note is removed. */
+  setNote: (logId: Id, note: string) => db.wearLogs.update(logId, { note: note.trim() || undefined }),
+  addPhoto: (logId: Id, photo: Blob): Promise<Id> =>
+    db.transaction('rw', db.wearLogs, db.images, async () => {
+      const id = await imagesRepo(db).put(photo)
+      await db.wearLogs.where('id').equals(logId).modify((l) => {
+        l.photoIds = [...(l.photoIds ?? []), id]
+      })
+      return id
+    }),
+  removePhoto: (logId: Id, photoId: Id) =>
+    db.transaction('rw', db.wearLogs, db.images, async () => {
+      await db.wearLogs.where('id').equals(logId).modify((l) => {
+        l.photoIds = l.photoIds?.filter((p) => p !== photoId)
+      })
+      await db.images.delete(photoId)
+    }),
 })
 
 export const outfitsRepo = (db: ClaudiaDB) => ({

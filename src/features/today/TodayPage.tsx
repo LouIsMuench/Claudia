@@ -13,6 +13,7 @@ import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
 import { Cutout } from '../../ui/Cutout'
 import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
+import { MaterialIcon } from '../../ui/MaterialIcon'
 import { Toast } from '../../ui/Toast'
 import type { Id } from '../../types/domain'
 import { emptyText } from './emptyText'
@@ -45,6 +46,8 @@ export function TodayPage() {
   const [occasion, setOccasion] = useState<Id>()
   const [refresh, setRefresh] = useState(0)
   const [toast, setToast] = useState<string>()
+  /** the wear log just written by "Heute anziehen": offer a photo or note (Phase 7.3) */
+  const [memoryLog, setMemoryLog] = useState<Id>()
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   const engineWeather = weather.day
@@ -71,7 +74,7 @@ export function TodayPage() {
     pop()
     const now = Date.now()
     void feedbackRepo(db).add({ itemIds: ids(s), verdict, occasion, weatherSnapshot: engineWeather, createdAt: now })
-    if (verdict === 'wearToday') void wearRepo(db).log(ids(s), localDay(now), now)
+    if (verdict === 'wearToday') void wearRepo(db).log(ids(s), localDay(now), now).then(setMemoryLog)
     say(TOAST[verdict])
   }
 
@@ -108,6 +111,22 @@ export function TodayPage() {
             </Chip>
           ))}
         </div>
+        {memoryLog && (
+          <section className="mx-4 mb-3 flex shrink-0 items-center gap-2 rounded-card bg-surface p-2 pl-3 shadow-soft">
+            <ClaudiaAvatar className="size-9 shrink-0" />
+            <p className="flex-1 text-sm">Foto oder Notiz dazu?</p>
+            <button
+              type="button"
+              onClick={() => void navigate(`/kalender/erinnerung/${memoryLog}`)}
+              className="min-h-11 rounded-full bg-accent px-4 text-sm font-medium text-on-accent active:scale-[0.98]"
+            >
+              Ja
+            </button>
+            <button type="button" onClick={() => setMemoryLog(undefined)} aria-label="Überspringen" className="grid size-11 place-items-center rounded-full active:bg-surface-2">
+              <MaterialIcon name="close" className="size-5" />
+            </button>
+          </section>
+        )}
         {hint && (
           <section className="mx-4 mb-3 flex shrink-0 items-center gap-3 rounded-card bg-surface p-2 shadow-soft">
             {hint.item ? <Cutout imageId={hint.item.thumbnailId} alt="Jacke" className="size-10 shrink-0 rounded-xl" /> : <ClaudiaAvatar className="size-9 shrink-0" />}

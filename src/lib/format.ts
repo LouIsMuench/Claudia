@@ -9,3 +9,6 @@ export const formatDate = (ts: number) => new Date(ts).toLocaleDateString('de-DE
 
 /** German decimal with exactly two digits, e.g. 0,03 */
 export const formatNumber = (n: number) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+/** A local day (YYYY-MM-DD) as "Dienstag, 24. November". */
+export const dayLabel = (date: string) => new Date(`${date}T12:00`).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })

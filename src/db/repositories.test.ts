@@ -71,6 +71,21 @@ test('wear log updates wearCount and lastWornAt', async () => {
   expect(await db.wearLogs.where('itemIds').equals(id).count()).toBe(2)
 })
 
+test('a worn day keeps a note and photos; removing a photo deletes its image', async () => {
+  const id = await addShirt()
+  const logId = (await wearRepo(db).log([id], '2026-11-24', 5000))!
+  const wear = wearRepo(db)
+  await wear.setNote(logId, '  Kino mit Lena  ')
+  const photo = await wear.addPhoto(logId, new Blob(['p1'], { type: 'image/webp' }))
+  await wear.addPhoto(logId, new Blob(['p2'], { type: 'image/webp' }))
+  expect(await db.wearLogs.get(logId)).toMatchObject({ note: 'Kino mit Lena', photoIds: [photo, expect.any(String)] })
+  await wear.removePhoto(logId, photo)
+  expect((await db.wearLogs.get(logId))!.photoIds).toHaveLength(1)
+  expect(await db.images.get(photo)).toBeUndefined()
+  await wear.setNote(logId, ' ')
+  expect((await db.wearLogs.get(logId))!.note).toBeUndefined()
+})
+
 test('settings round-trip', async () => {
   const settings = settingsRepo(db)
   expect(await settings.get('notWornDays')).toBeUndefined()

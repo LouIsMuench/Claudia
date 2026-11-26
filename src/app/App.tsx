@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router'
 import { useSetting } from '../features/settings/useSetting'
 import { Onboarding } from '../features/onboarding/Onboarding'
 import { BackupPage } from '../features/backup/BackupPage'
+import { DayMemoryPage } from '../features/calendar/DayMemoryPage'
 import { ChatPage } from '../features/chat/ChatPage'
 import { CombinePage } from '../features/combine/CombinePage'
 import { LookbookPage } from '../features/lookbook/LookbookPage'
@@ -56,6 +57,7 @@ export function App() {
           <Route path="mehr/claudia" element={<MemoryPage />} />
           <Route path="mehr/abgelehnt" element={<DislikedPage />} />
           <Route path="mehr/backup" element={<BackupPage />} />
+          <Route path="kalender/erinnerung/:id" element={<DayMemoryPage />} />
           <Route path="*" element={<TodayPage />} />
         </Routes>
       </main>
