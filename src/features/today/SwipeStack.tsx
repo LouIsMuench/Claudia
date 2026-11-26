@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import type { Suggestion } from '../../engine/recommend'
 import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
 import { OutfitCard } from '../../ui/OutfitCard'
+import { PlanDayButton } from '../../ui/PlanDayButton'
 import { useImageUrl } from '../../ui/useImageUrl'
 import type { Id } from '../../types/domain'
 import { suggestionKey } from './useStack'
@@ -118,6 +119,7 @@ export function SwipeStack({
   suggestions,
   onSwipe,
   onSave,
+  onPlan,
   onTryOn,
   tryOnImageOf,
 }: {
@@ -126,6 +128,7 @@ export function SwipeStack({
   tryOnImageOf: (s: Suggestion) => Id | undefined
   onSwipe: (s: Suggestion, v: Verdict) => void
   onSave: (s: Suggestion) => void
+  onPlan: (s: Suggestion, date: string) => void
   onTryOn: (s: Suggestion) => void
 }) {
   const flyRef = useRef<Fly | null>(null)
@@ -161,6 +164,9 @@ export function SwipeStack({
         >
           <MaterialIcon name="star" className="size-5" />
         </button>
+        <PlanDayButton onPick={(d) => onPlan(top, d)} className="grid size-11 place-items-center rounded-full bg-surface text-muted shadow-soft active:scale-95">
+          <MaterialIcon name="calendar_month" className="size-5" />
+        </PlanDayButton>
         <button
           type="button"
           aria-label="Anprobieren"

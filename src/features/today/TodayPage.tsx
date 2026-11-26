@@ -1,11 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { db } from '../../db/db'
-import { feedbackRepo, outfitKey, outfitsRepo, settingsRepo, wearRepo } from '../../db/repositories'
+import { feedbackRepo, outfitKey, outfitsRepo, plansRepo, settingsRepo, wearRepo } from '../../db/repositories'
 import type { Suggestion } from '../../engine/recommend'
 import { jacketHint } from '../../engine/recommend'
-import { localDay } from '../../lib/format'
+import { dayLabel, localDay } from '../../lib/format'
 import { avatarId, avatarRepo } from '../tryon/avatar'
 import { tryOnLink } from '../tryon/tryOn'
 import { Chip } from '../../ui/Chip'
@@ -78,6 +78,10 @@ export function TodayPage() {
     say(TOAST[verdict])
   }
 
+  const onPlan = (s: Suggestion, d: string) => {
+    void plansRepo(db).add(outfitItems(s), d, 'suggestion', Date.now(), occasion).then(() => say(`Geplant für ${dayLabel(d)}`))
+  }
+
   const onSave = (s: Suggestion) => {
     void outfitsRepo(db).save(outfitItems(s), 'claudia', Date.now(), occasion).then(() => say('Im Lookbook gespeichert'))
   }
@@ -96,8 +100,13 @@ export function TodayPage() {
   }
 
   const empty = stack?.empty && emptyText(stack.empty, occasionLabel, engineWeather?.feelsLike)
+  const calendar = (
+    <Link to="/kalender" aria-label="Kalender" className="grid size-11 place-items-center rounded-full active:bg-surface-2">
+      <MaterialIcon name="calendar_month" />
+    </Link>
+  )
   return (
-    <Page title="Heute">
+    <Page title="Heute" action={calendar}>
       {/* fills the screen between header and bottom nav, so swiping up never has to compete with page scrolling */}
       <div className="flex h-[calc(100dvh-8rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col overflow-y-auto">
         <WeatherCard weather={weather} />
@@ -148,7 +157,7 @@ export function TodayPage() {
             </button>
           </div>
         ) : (
-          stack && <SwipeStack suggestions={stack.suggestions} onSwipe={onSwipe} onSave={onSave} onTryOn={(s) => void navigate(tryOnLink(outfitItems(s), 'claudia'))}
+          stack && <SwipeStack suggestions={stack.suggestions} onSwipe={onSwipe} onSave={onSave} onPlan={onPlan} onTryOn={(s) => void navigate(tryOnLink(outfitItems(s), 'claudia'))}
               tryOnImageOf={(s) => tryOns?.get(outfitKey(outfitItems(s)))}
             />
         )}

@@ -2,12 +2,13 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { db } from '../../db/db'
-import { outfitsRepo, settingsRepo, wearRepo } from '../../db/repositories'
-import { localDay } from '../../lib/format'
+import { outfitsRepo, plansRepo, settingsRepo, wearRepo } from '../../db/repositories'
+import { dayLabel, localDay } from '../../lib/format'
 import type { Id } from '../../types/domain'
 import { Chip } from '../../ui/Chip'
 import { EmptyState } from '../../ui/EmptyState'
 import { OutfitCard } from '../../ui/OutfitCard'
+import { PlanDayButton } from '../../ui/PlanDayButton'
 import { resolveOutfit } from '../../ui/resolveOutfit'
 import { Page } from '../../ui/Page'
 import { Toast } from '../../ui/Toast'
@@ -86,6 +87,14 @@ export function LookbookPage() {
                 <button type="button" disabled={!ids.length} onClick={() => onWear(ids)} className="min-h-11 flex-1 rounded-full text-sm font-medium active:bg-surface-2 disabled:opacity-40">
                   Heute an
                 </button>
+                {!missing && (
+                  <PlanDayButton
+                    onPick={(d) => void plansRepo(db).add(o.items, d, 'lookbook', clock(), o.occasion).then(() => say(`Geplant für ${dayLabel(d)}`))}
+                    className="grid size-11 place-items-center rounded-full active:bg-surface-2"
+                  >
+                    <MaterialIcon name="calendar_month" />
+                  </PlanDayButton>
+                )}
                 {!o.tryOnImageId && !missing && (
                   <Link to={tryOnLink(o.items, o.source)} aria-label="Anprobieren" className="grid size-11 place-items-center rounded-full active:bg-surface-2">
                     <MaterialIcon name="apparel" />

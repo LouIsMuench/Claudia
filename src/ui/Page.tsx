@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { Icon } from './Icon'
 
 /** `back`: parent screen, used when there is no in-app history (e.g. opened directly); otherwise back keeps filters. */
-export function Page({ title, back, children }: { title: string; back?: string; children: ReactNode }) {
+export function Page({ title, back, action, children }: { title: string; back?: string; /** right end of the header */ action?: ReactNode; children: ReactNode }) {
   const navigate = useNavigate()
   return (
     <section className="mx-auto w-full max-w-xl">
@@ -18,7 +18,8 @@ export function Page({ title, back, children }: { title: string; back?: string; 
             <Icon name="back" />
           </button>
         )}
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="flex-1 text-2xl font-semibold tracking-tight">{title}</h1>
+        {action}
       </header>
       {children}
     </section>

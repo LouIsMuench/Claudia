@@ -1,4 +1,4 @@
-import { DEFAULT_OCCASIONS, type ChatMessage, type Feedback, type Id, type Item, type ItemTags, type Occasion, type Outfit, type OutfitItems } from '../types/domain'
+import { DEFAULT_OCCASIONS, type ChatMessage, type Feedback, type Id, type Item, type ItemTags, type Occasion, type Outfit, type OutfitItems, type Plan } from '../types/domain'
 import { newId } from '../lib/id'
 import type { ClaudiaDB } from './db'
 
@@ -109,6 +109,15 @@ export const wearRepo = (db: ClaudiaDB) => ({
       })
       await db.images.delete(photoId)
     }),
+})
+
+/** Outfits planned for a day (Phase 7.4); `date` is a local day. */
+export const plansRepo = (db: ClaudiaDB) => ({
+  add: (items: OutfitItems, date: string, source: Plan['source'], now: number, occasion?: Id): Promise<Id> =>
+    db.plans.add({ id: newId(), createdAt: now, date, items, source, ...(occasion ? { occasion } : {}) }),
+  move: (id: Id, date: string) => db.plans.update(id, { date }),
+  remove: (id: Id) => db.plans.delete(id),
+  between: (from: string, to: string) => db.plans.where('date').between(from, to, true, true).toArray(),
 })
 
 export const outfitsRepo = (db: ClaudiaDB) => ({

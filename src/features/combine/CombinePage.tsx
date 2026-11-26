@@ -2,15 +2,16 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { db } from '../../db/db'
-import { feedbackRepo, outfitsRepo, wearRepo } from '../../db/repositories'
+import { feedbackRepo, outfitsRepo, plansRepo, wearRepo } from '../../db/repositories'
 import { isBelt } from '../../engine/belt'
 import { learnPreferences } from '../../engine/preferences'
 import { rolesOf } from '../../engine/filters'
 import { shuffle, type Locks, type Mode } from '../../engine/recommend'
-import { localDay } from '../../lib/format'
+import { dayLabel, localDay } from '../../lib/format'
 import type { Id, Item } from '../../types/domain'
 import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
+import { PlanDayButton } from '../../ui/PlanDayButton'
 import { Toast } from '../../ui/Toast'
 import { useWeather } from '../today/useWeather'
 import { useSetting } from '../settings/useSetting'
@@ -174,6 +175,12 @@ export function CombinePage() {
             <button type="button" onClick={onSave} aria-label="Im Lookbook speichern" className="grid min-h-12 min-w-12 place-items-center rounded-full bg-surface shadow-soft active:scale-95">
               <MaterialIcon name="star" />
             </button>
+            <PlanDayButton
+              onPick={(d) => void plansRepo(db).add(pieces(), d, 'combine', clock()).then(() => say(`Geplant für ${dayLabel(d)}`))}
+              className="grid min-h-12 min-w-12 place-items-center rounded-full bg-surface shadow-soft active:scale-95"
+            >
+              <MaterialIcon name="calendar_month" />
+            </PlanDayButton>
             <button
               type="button"
               onClick={() => void navigate(tryOnLink(pieces(), 'manual'))}

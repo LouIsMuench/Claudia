@@ -4,6 +4,7 @@ import { Page } from '../../ui/Page'
 
 const ENTRIES = [
   { to: '/mehr/lookbook', label: 'Lookbook', hint: 'Deine gespeicherten Outfits' },
+  { to: '/kalender', label: 'Kalender', hint: 'Was du getragen hast und was geplant ist' },
   { to: '/mehr/avatar', label: 'Anprobe-Avatar', hint: 'Dein Foto für die Anprobe' },
   { to: '/mehr/abgelehnt', label: 'Abgelehnte Looks', hint: 'Weggewischte Outfits – hier kannst du es dir anders überlegen' },
   { to: '/mehr/claudia', label: 'Was Claudia sich merkt', hint: 'Deine Wünsche an ihre Vorschläge' },

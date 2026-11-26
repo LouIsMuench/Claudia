@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { openDb, type ClaudiaDB } from './db'
 import type { Item, ItemTags } from '../types/domain'
-import { chatRepo, imagesRepo, itemsRepo, jobsRepo, outfitsRepo, settingsRepo, wearRepo, type NewItem } from './repositories'
+import { chatRepo, imagesRepo, itemsRepo, jobsRepo, outfitsRepo, plansRepo, settingsRepo, wearRepo, type NewItem } from './repositories'
 
 let db: ClaudiaDB
 
@@ -84,6 +84,16 @@ test('a worn day keeps a note and photos; removing a photo deletes its image', a
   expect(await db.images.get(photo)).toBeUndefined()
   await wear.setNote(logId, ' ')
   expect((await db.wearLogs.get(logId))!.note).toBeUndefined()
+})
+
+test('plans for a day can be added, moved, listed by date range and removed', async () => {
+  const plans = plansRepo(db)
+  const id = await plans.add({ top: 'a' }, '2026-12-01', 'lookbook', 1, 'date')
+  await plans.add({ top: 'b' }, '2026-12-05', 'combine', 2)
+  await plans.move(id, '2026-12-03')
+  expect((await plans.between('2026-12-01', '2026-12-03')).map((p) => [p.date, p.items.top, p.occasion])).toEqual([['2026-12-03', 'a', 'date']])
+  await plans.remove(id)
+  expect(await plans.between('2026-12-01', '2026-12-31')).toHaveLength(1)
 })
 
 test('settings round-trip', async () => {
