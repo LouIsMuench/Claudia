@@ -3,7 +3,8 @@
 import type { Preferences } from '../../engine/preferences'
 import type { Weather } from '../../engine/types'
 import { localDay } from '../../lib/format'
-import type { Id, Item, Occasion, WearLog } from '../../types/domain'
+import { PROFILE_LABELS } from '../../lib/labels'
+import type { ColorProfile, Id, Item, Occasion, WearLog } from '../../types/domain'
 
 const DAY = 86_400_000
 const HISTORY_DAYS = 14
@@ -17,10 +18,12 @@ export interface ChatContextInput {
   prefs?: Preferences
   weather?: Weather
   occasion?: Id
+  /** only when she switched the colour type on for the chat */
+  profile?: ColorProfile
   now: number
 }
 
-export function buildChatContext({ items, occasions, wearLogs, prefs, weather, occasion, now }: ChatContextInput): string {
+export function buildChatContext({ items, occasions, wearLogs, prefs, weather, occasion, profile, now }: ChatContextInput): string {
   const active = items.filter((i) => i.status === 'active')
   const ids = new Set(active.map((i) => i.id))
   const since = localDay(now - HISTORY_DAYS * DAY)
@@ -53,5 +56,20 @@ export function buildChatContext({ items, occasions, wearLogs, prefs, weather, o
       .map((l) => ({ d: l.date, ids: l.itemIds.filter((id) => ids.has(id)) })),
     mag: weights.filter(([, w]) => w >= PREF_THRESHOLD).map(([id]) => id),
     magNicht: weights.filter(([, w]) => w <= -PREF_THRESHOLD).map(([id]) => id),
+    ...(profile ? { profil: profileBlock(profile) } : {}),
   })
+}
+
+/** Her colour type in words, plus the detailed analysis from the photo if there is one. */
+function profileBlock(p: ColorProfile) {
+  const label = <K extends keyof typeof PROFILE_LABELS>(k: K) => (PROFILE_LABELS[k].values as Record<string, string>)[p[k]]
+  return {
+    farbtyp: label('colorType'),
+    unterton: label('undertone'),
+    haut: label('skin'),
+    kontrast: label('contrast'),
+    haar: label('hair'),
+    augen: label('eyes'),
+    ...(p.analysis ? { analyse: p.analysis } : {}),
+  }
 }

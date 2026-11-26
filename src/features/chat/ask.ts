@@ -6,7 +6,7 @@ import type { Weather } from '../../engine/types'
 import { OfflineError } from '../../lib/errors'
 import { addCost } from '../../services/openrouter/costs'
 import { getApiKey, getModels } from '../../services/openrouter/settings'
-import type { Id } from '../../types/domain'
+import type { ColorProfile, Id } from '../../types/domain'
 import { askClaudia } from './claudia'
 import { buildChatContext } from './context'
 
@@ -20,18 +20,29 @@ export async function ask(question: string, occasion: Id | undefined, weather: W
   if (!key) throw new NoKeyError('Damit ich antworten kann, brauche ich deinen API-Key. Trag ihn unter Mehr → Einstellungen ein.')
   if (!navigator.onLine) throw new OfflineError(OFFLINE)
 
-  const [history, items, occasions, wearLogs, feedback, { chat: model }] = await Promise.all([
+  const [history, items, occasions, wearLogs, feedback, { chat: model }, profile, profileInChat] = await Promise.all([
     chatRepo(db).list(),
     db.items.toArray(),
     settingsRepo(db).occasions(),
     db.wearLogs.toArray(),
     db.feedback.toArray(),
     getModels(),
+    settingsRepo(db).get<ColorProfile>('profile'),
+    settingsRepo(db).get<boolean>('profileInChat'),
   ])
   const now = Date.now()
   const questionId = await chatRepo(db).add({ createdAt: now, role: 'user', text: question })
   try {
-    const context = buildChatContext({ items, occasions, wearLogs, prefs: learnPreferences(feedback), weather, occasion, now })
+    const context = buildChatContext({
+      items,
+      occasions,
+      wearLogs,
+      prefs: learnPreferences(feedback),
+      weather,
+      occasion,
+      profile: profileInChat !== false ? profile : undefined,
+      now,
+    })
     const answer = await askClaudia(key, model, { context, history, question, items })
     if (answer.cost) await addCost(db, answer.cost, Date.now())
     await chatRepo(db).add({ createdAt: Date.now(), role: 'claudia', text: answer.text, outfits: answer.outfits })

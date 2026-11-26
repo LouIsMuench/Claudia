@@ -21,6 +21,12 @@ describe('buildChatContext', () => {
     expect(JSON.stringify(c)).not.toContain('thumbnailId')
   })
 
+  test('the colour type goes in only when passed, in words, with the analysis', () => {
+    expect(ctx().profil).toBeUndefined()
+    const profile = { undertone: 'kuehl', skin: 'hell', contrast: 'hoch', hair: 'dunkelbraun', eyes: 'blau', colorType: 'winter', analysis: 'Kühl und klar.', source: 'photo', updatedAt: 1 } as const
+    expect(ctx({ profile }).profil).toEqual({ farbtyp: 'Winter', unterton: 'Kühl (rosig)', haut: 'Hell', kontrast: 'Stark', haar: 'Dunkelbraun', augen: 'Blau', analyse: 'Kühl und klar.' })
+  })
+
   test('no weather and no occasion are null', () => {
     const c = ctx()
     expect(c.wetter).toBeNull()
