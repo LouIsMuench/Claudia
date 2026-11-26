@@ -109,6 +109,8 @@ export interface Item {
   warmth: Level
   formality: Level
   weatherSensitive?: boolean
+  /** bottoms only: has belt loops / is worn with a belt (SPEC 6.2) */
+  beltLoops?: boolean
   brand?: string
   notes?: string
   price?: number
@@ -123,7 +125,7 @@ export interface Item {
 /** The descriptive fields of an item: what classification fills in and the tag editor changes. */
 export type ItemTags = Pick<
   Item,
-  'slot' | 'category' | 'colors' | 'pattern' | 'material' | 'styles' | 'occasions' | 'seasons' | 'warmth' | 'formality' | 'weatherSensitive' | 'brand'
+  'slot' | 'category' | 'colors' | 'pattern' | 'material' | 'styles' | 'occasions' | 'seasons' | 'warmth' | 'formality' | 'weatherSensitive' | 'beltLoops' | 'brand'
 >
 
 export interface StoredImage {

@@ -75,3 +75,35 @@ Ziel: installierbare, signierte APK mit Capacitor 8; Daten im App-Speicher (Chro
 - [ ] 5.8 Update-Test mit zwei signierten Builds (versionCode N, Commit dazwischen, N+1 über die alte installieren → Daten bleiben); Umzug PWA → APK per ZIP-Backup, Anleitung `docs/umzug-pwa-apk.md`
 - [ ] 5.9 Freistellen (ormbg, 1.6) im WebView prüfen: WebGPU verfügbar? sonst WASM; Modelldateien werden beim ersten Mal geladen und von transformers.js gecacht (ORT-WASM 27 MB liegt in der APK)
 - [x] → Handy-Checkliste Phase 5 (`docs/checkliste-phase-5.md`; Installation aus Datei, Update über alte Version, Zurück-Taste, nichts unter Status-/Navigationsleiste, Tastatur verdeckt keine Felder, „Chrome-Daten löschen“ ändert nichts, Deinstallation löscht Daten → vorher sichern)
+
+## Phase 6 – Gürtel, Farbtyp, Claudia anpassen
+
+Entschieden mit Louis (2026-11-26): Gürtel legt Claudia automatisch passend dazu. Aus dem Foto wird der **Farbtyp** gelesen (keine Figur). Er wirkt im Chat und in der Engine, beides einzeln in den Einstellungen abschaltbar. Per Chat darf Claudia einen **Merkzettel** führen und **wenige Regler** verstellen, immer erst nach Bestätigung und jederzeit zurücksetzbar. Die festen Prompts bleiben unverändert.
+
+Annahmen (beim jeweiligen Schritt prüfen, Ergebnis in SPEC 0):
+- „Mit Gürtel tragbar“ gibt es nur bei Unterteilen. Ein Taillengürtel am Kleid kommt später.
+- Gürtel sind normale Katalogteile (Kategorie `guertel`, Slot `accessory`). Ohne Gürtel im Schrank ändert sich nichts.
+- Die Farbpalette pro Farbtyp ist eine lokale Tabelle in `weights.ts`. Das Modell liefert nur die Merkmale (Unterton, Kontrast, Haar, Augen, Farbtyp).
+- Der Farbtyp zählt nur bei Teilen nahe am Gesicht (Oberteil, Kleid, Layer), nicht bei Hose und Schuhen.
+
+### Gürtel
+
+- [x] 6.1 Datenmodell: `Item.beltLoops?: boolean` (in `ItemTags`), Schalter „Mit Gürtel tragbar“ im Tag-Editor nur bei Unterteilen. Die Klassifizierung schlägt es vor (Pflicht-Boolean im Schema, bei anderen Slots ignoriert). Klären, ob eine neue Dexie-Version nötig ist (Feld nicht indiziert → eher nein; sonst neue Version mit Upgrade). Test: Backup-Round-Trip behält das Feld. Dev-Seed um Gürtel und Hosen mit Schlaufen ergänzen
+- [ ] 6.2 Engine, testgetrieben: Gürtel wie der Layer als Zusatz pro Outfit (`Pieces.belt?`), kein neuer Score-Faktor. Reine Funktion wählt den besten Gürtel: nur wenn das Unterteil `beltLoops` hat; Farbe passt zu den Schuhen oder ist neutral, Formalität höchstens 1 Stufe daneben, gelernte Vorlieben als Tie-Break. Zahlen als `BELT` in `weights.ts`. Tests: ohne Gürtel oder ohne Schlaufen sind Scores und Stapel unverändert; gesperrter Gürtel bleibt; Shop-Check für einen neuen Gürtel zählt Outfits mit Schlaufen-Hosen
+- [ ] 6.3 Gürtel in der Oberfläche: Outfit-Karte (schmal zwischen Oberteil und Hose), Kombinieren mit Reihe „Gürtel“ inkl. „ohne“ und Schloss (nur bei Hose mit Schlaufen), Heute/Lookbook/WearLog tragen ihn mit. Chat: Kontext-Schlüssel `g` (mit Gürtel tragbar) im Systemprompt erklären, `toOutfit` verwirft einen Gürtel ohne passende Hose. Anprobe: Gürtel als Referenz und im Prompt („durch die Gürtelschlaufen“); bei mehr als `MAX_GARMENTS` fällt zuerst der Gürtel, dann der Layer weg, mit Hinweis. Cache-Key enthält ihn schon (`outfitKey`). SPEC 4/6.2/9 nachziehen
+- [ ] 6.4 *(kostet Geld, nur nach Freigabe)* Eine echte Anprobe mit Gürtel über `tests/tryon-live.test.ts`; Prompt ggf. nachschärfen
+
+### Farbtyp
+
+- [ ] 6.5 Profil als Einstellung `profile` = `{ undertone: warm|kuehl|neutral, skin: hell|mittel|dunkel, contrast: niedrig|mittel|hoch, hair, eyes, colorType: fruehling|sommer|herbst|winter, source: photo|manual, updatedAt }` plus Schalter `profileInChat` und `profileInEngine` (beide an). Seite „Mein Farbtyp“ unter Mehr: anzeigen, von Hand ändern, löschen. Enums ASCII, Labels in `labels.ts`. Geht ins Backup (Round-Trip-Test)
+- [ ] 6.6 Analyse vom Avatar-Foto: OpenRouter-Doku prüfen; Vision-Call nur auf ausdrücklichen Tipp, vorher Hinweis „Dein Foto geht dafür einmal an OpenRouter“ und Foto-Tipp (Tageslicht, kein Filter). Modell aus den Einstellungen (Klassifizierungsmodell), JSON-Schema aus den Enums, Antwort als `unknown` validieren, Kosten erfassen. Ergebnis ist ein Vorschlag mit „Passt“/„Ändern“. Ohne Foto-Avatar: nur manuelle Eingabe
+- [ ] 6.7 Engine, testgetrieben: Faktor „steht dir“ (Hauptfarbe von Oberteil/Kleid/Layer gegen die Palette des Farbtyps; Tabelle in `weights.ts`) mit eigenem Gewicht. Ohne Profil oder bei `profileInEngine` aus ist sein Gewicht 0 und die übrigen bleiben exakt wie heute (Test: identische Scores). Begründung „steht deinem Farbtyp“. Startgewicht in SPEC 0 eintragen; `tests/sample-stacks.test.ts` prüfen
+- [ ] 6.8 Chat: Block `profil` im Kontext (nur bei `profileInChat`), im Systemprompt erklärt: Farbberatung darauf stützen, aber nie über ihr Aussehen urteilen
+
+### Claudia per Chat anpassen
+
+- [ ] 6.9 Engine-Vorbereitung ohne Verhaltensänderung: Gewichte als Parameter (`EngineContext.tuning?`). Reine Funktion `resolveWeights(defaults, overrides)`: nur freigegebene Regler (Faktorgewichte inkl. „steht dir“, Hoodie-Bonus, Vielfalt), Grenzen je Regler (z. B. 0,25×–3× des Defaults) in `weights.ts`, Faktorgewichte auf Summe 1 normiert. Tests: ohne Overrides alles identisch; unbekannte Regler und Ausreißer werden verworfen bzw. begrenzt. `SHOPCHECK.minScore` und „Mischen“ hängen an den Gewichten → Test, dass der Shop-Check plausibel bleibt. CLAUDE.md präzisieren: Defaults und Grenzen nur in `weights.ts`, Anpassungen der Nutzerin in `settings`
+- [ ] 6.10 Merkzettel: Einstellung `claudiaNotes` (höchstens ~10 Notizen à 200 Zeichen, Ziel `chat` oder `anprobe`). Chat-Notizen kommen als abgegrenzter Block hinter den festen Systemprompt, Anprobe-Notizen hinter die Regeln von `tryOnPrompt.md`; beide Blöcke sagen ausdrücklich, dass die Regeln Vorrang haben. Seite „Was Claudia sich merkt“: Notizen und aktuelle Regler in klarem Deutsch, bearbeiten, löschen, „Alles zurücksetzen“. Geht ins Backup
+- [ ] 6.11 Chat-Antwort um Pflichtfeld `changes` erweitern (leer, wenn nichts; nur Pflichtfelder, z. B. `{ kind: note|weight, text, target, knob, direction: mehr|weniger|standard }`). Validierung gegen die Whitelist; die App zeigt eine Bestätigungskarte („Claudia möchte sich merken: …“ / „Farben werden wichtiger“) mit „Übernehmen“/„Lieber nicht“, nie automatisch. Kontext enthält Merkzettel und aktuelle Regler. Systemprompt: Änderungen nur vorschlagen, wenn sie sagt, wie Claudia anders vorschlagen soll
+- [ ] 6.12 **Live-Test** wie 3.2b mit echtem Key: „Schlag mir öfter Hoodies vor“, „Farben sind mir nicht so wichtig“, „Merk dir: zur Uni nie Röcke“, „Mach alles wieder normal“; Antworten und vorgeschlagene Änderungen prüfen, Systemprompt ggf. nachschärfen
+- [ ] → Handy-Checkliste Phase 6 (`docs/checkliste-phase-6.md`)

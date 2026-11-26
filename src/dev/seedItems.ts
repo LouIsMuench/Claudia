@@ -17,7 +17,7 @@ type Seed = [
   seasons: Season[],
   warmth: Level,
   formality: Level,
-  extra?: { pattern?: Pattern; weatherSensitive?: boolean; lastWornDaysAgo?: number; addedDaysAgo?: number },
+  extra?: { pattern?: Pattern; weatherSensitive?: boolean; beltLoops?: boolean; lastWornDaysAgo?: number; addedDaysAgo?: number },
 ]
 
 const EVERYDAY = ['alltag', 'uni-arbeit', 'familie']
@@ -37,9 +37,9 @@ export const SEEDS: Seed[] = [
   ['Strickjacke grau', 'strickjacke', '#8c8c8c', 'grau', ['cozy', 'minimalistisch', 'casual'], [...EVERYDAY, 'zuhause'], ['fruehling', 'herbst'], 3, 2],
   ['Sweatjacke schwarz', 'sweatjacke', '#1e1e1e', 'schwarz', ['casual', 'sportlich', 'cozy'], ['alltag', 'zuhause', 'uni-arbeit'], ['fruehling', ...COLD], 3, 1],
   ['Satintop schwarz', 'top', '#111111', 'schwarz', ['elegant'], ['ausgehen', 'date', 'festlich'], [...WARM, 'herbst'], 1, 4],
-  ['Jeans blau', 'jeans', '#4a6a8f', 'jeansblau', ['casual'], [...EVERYDAY, 'date', 'ausgehen'], ALL, 3, 2, { lastWornDaysAgo: 2 }],
-  ['Jeans schwarz', 'jeans', '#222222', 'schwarz', ['casual', 'streetwear'], ['alltag', 'uni-arbeit', 'ausgehen', 'date'], ALL, 3, 2],
-  ['Stoffhose beige', 'hose', '#cbb89a', 'beige', ['klassisch', 'minimalistisch'], ['uni-arbeit', 'familie', 'date'], ALL, 3, 3],
+  ['Jeans blau', 'jeans', '#4a6a8f', 'jeansblau', ['casual'], [...EVERYDAY, 'date', 'ausgehen'], ALL, 3, 2, { lastWornDaysAgo: 2, beltLoops: true }],
+  ['Jeans schwarz', 'jeans', '#222222', 'schwarz', ['casual', 'streetwear'], ['alltag', 'uni-arbeit', 'ausgehen', 'date'], ALL, 3, 2, { beltLoops: true }],
+  ['Stoffhose beige', 'hose', '#cbb89a', 'beige', ['klassisch', 'minimalistisch'], ['uni-arbeit', 'familie', 'date'], ALL, 3, 3, { beltLoops: true }],
   ['Midirock schwarz', 'rock', '#151515', 'schwarz', ['elegant', 'klassisch'], ['date', 'ausgehen', 'festlich', 'uni-arbeit', 'familie'], ['fruehling', ...COLD], 2, 4, { addedDaysAgo: 90 }],
   ['Jeansshorts', 'shorts', '#6a8bb3', 'hellblau', ['casual'], ['alltag'], ['sommer'], 1, 1],
   ['Leggings schwarz', 'leggings', '#161616', 'schwarz', ['sportlich', 'cozy'], ['sport', 'zuhause'], ALL, 2, 1],
@@ -52,6 +52,8 @@ export const SEEDS: Seed[] = [
   ['Ballerinas beige', 'ballerinas', '#d9c4a3', 'beige', ['klassisch', 'elegant'], ['uni-arbeit', 'date', 'familie', 'festlich'], WARM, 1, 3],
   ['Pumps schwarz', 'pumps', '#141414', 'schwarz', ['elegant'], ['festlich', 'ausgehen', 'date'], ALL, 1, 5],
   ['Sandalen braun', 'sandalen', '#8a5a3b', 'braun', ['casual', 'boho'], ['alltag', 'date'], ['sommer'], 1, 2],
+  ['Gürtel schwarz', 'guertel', '#1a1a1a', 'schwarz', ['klassisch', 'casual'], [], ALL, 1, 3],
+  ['Gürtel braun', 'guertel', '#7a4e2d', 'braun', ['casual', 'boho'], [], ALL, 1, 2],
   ['Mantel camel', 'mantel', '#b88a5a', 'camel', ['klassisch'], [...EVERYDAY, 'date', 'ausgehen', 'festlich'], COLD, 5, 3],
   ['Regenjacke oliv', 'jacke', '#2d4b3a', 'oliv', ['casual', 'sportlich'], ['alltag', 'uni-arbeit', 'sport'], ['fruehling', 'herbst'], 2, 1],
 ]
@@ -75,6 +77,7 @@ export function seedItems(now: number, imageId: (key: string) => string = () => 
     warmth,
     formality,
     weatherSensitive: extra.weatherSensitive,
+    beltLoops: extra.beltLoops,
     brand: 'Beispiel',
     notes: key,
     favorite: false,

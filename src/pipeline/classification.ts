@@ -25,7 +25,7 @@ export function classificationSchema(occasions: readonly Occasion[]) {
   return {
     type: 'object',
     additionalProperties: false,
-    required: ['category', 'colors', 'pattern', 'material', 'styles', 'occasions', 'seasons', 'warmth', 'formality', 'weatherSensitive', 'brand'],
+    required: ['category', 'colors', 'pattern', 'material', 'styles', 'occasions', 'seasons', 'warmth', 'formality', 'weatherSensitive', 'beltLoops', 'brand'],
     properties: {
       category: { type: 'string', enum: CATEGORIES },
       colors: {
@@ -50,6 +50,7 @@ export function classificationSchema(occasions: readonly Occasion[]) {
       warmth: { type: 'integer', enum: LEVELS, description: '1 very light/airy … 5 very warm' },
       formality: { type: 'integer', enum: LEVELS, description: '1 very casual … 5 festive' },
       weatherSensitive: { type: 'boolean', description: 'true if rain would damage it (suede, canvas shoes, silk)' },
+      beltLoops: { type: 'boolean', description: 'Bottoms only: true if it has belt loops or is meant to be worn with a belt; false for everything else' },
       brand: { type: 'string', description: 'Only if clearly readable on the garment, else empty' },
     },
   }
@@ -101,6 +102,8 @@ export function validateDraft(json: unknown, occasionIds: readonly Id[]): Draft 
     warmth: level(json.warmth),
     formality: level(json.formality),
     weatherSensitive: json.weatherSensitive === true,
+    // asked for every garment (strict schema has no optional fields), kept only where the app uses it
+    beltLoops: CATEGORY_SLOT[category] === 'bottom' && json.beltLoops === true,
     brand: text(json.brand),
   }
 }

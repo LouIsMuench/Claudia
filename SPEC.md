@@ -216,6 +216,10 @@ Claudia ist eine persönliche Kleiderschrank- und Outfit-App als PWA für **eine
 - **Icon/Splash** als Vektoren aus `public/logo.svg` (adaptives Icon mit Monochrom-Variante, Splash in Hell/Dunkel), kein PNG-Generator. Shortcut: Android 7.x (API 24/25) zeigt noch das Capacitor-Standard-Icon.
 - **Umzug PWA → APK:** über die ZIP-Sicherung (`docs/umzug-pwa-apk.md`); den API-Key gibt die Nutzerin in der APK neu ein (er ist nie im Backup).
 
+### Phase 6 – Gürtel, Farbtyp, Claudia anpassen (2026-11-26)
+
+- **[Entscheidung 6.1]** `Item.beltLoops?: boolean` („Mit Gürtel tragbar“), nur bei Unterteilen im Tag-Editor. Feld ist nicht indiziert → **keine neue Dexie-Version**; alte Teile haben es nicht (= nein) und werden bei Bedarf von Hand umgestellt. Die Klassifizierung fragt es für jedes Teil ab (Strict-Schema ohne optionale Felder), `validateDraft` behält es nur bei Slot `bottom`. Gürtel sind normale Katalogteile (`guertel`, Slot `accessory`). Annahme „nur Unterteile“ bestätigt; Taillengürtel am Kleid später.
+
 ### Offen / wird in der jeweiligen Phase geklärt
 
 - OpenRouter: aktuelle Doku zu Structured Outputs, Bild-Inputs, Image API, Kostenangabe in der Antwort, Modell-Listen-Endpunkte → vor Schritt 1.8 bzw. 4.x nachschlagen.

@@ -32,8 +32,9 @@ async function fill(db: ClaudiaDB) {
       photoOriginalId: orig,
       photoCutoutId: cut,
       thumbnailId: thumb,
-      slot: 'top',
-      category: 'hoodie',
+      slot: 'bottom',
+      category: 'jeans',
+      beltLoops: true,
       colors: [{ hex: '#1f2a44', name: 'navy', share: 1 }],
       pattern: 'logo',
       styles: ['cozy'],
@@ -44,7 +45,7 @@ async function fill(db: ClaudiaDB) {
       favorite: true,
       status: 'active',
       userEdited: true,
-      aiRaw: { category: 'hoodie' },
+      aiRaw: { category: 'jeans' },
     },
     1000,
   )
@@ -67,6 +68,7 @@ test('export → import restores the same data and image bytes', async () => {
     expect(await target[table].toArray()).toEqual(await source[table].toArray())
 
   const item = (await target.items.toArray())[0]!
+  expect(item.beltLoops).toBe(true)
   for (const id of [item.photoOriginalId, item.photoCutoutId, item.thumbnailId]) {
     const [a, b] = await Promise.all([source.images.get(id), target.images.get(id)])
     expect(await bytes(b?.blob)).toEqual(await bytes(a?.blob))

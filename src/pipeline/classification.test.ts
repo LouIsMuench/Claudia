@@ -30,6 +30,7 @@ test('validateDraft keeps a good answer and derives the slot', () => {
       warmth: 4,
       formality: 1,
       weatherSensitive: false,
+      beltLoops: true,
       brand: '',
     },
     ids,
@@ -49,6 +50,7 @@ test('validateDraft keeps a good answer and derives the slot', () => {
     warmth: 4,
     formality: 1,
     weatherSensitive: false,
+    beltLoops: false, // a hoodie has no belt loops, whatever the model says
     brand: undefined,
   })
 })
@@ -78,6 +80,11 @@ test('validateDraft drops unknown values and clamps levels', () => {
     formality: 1,
     weatherSensitive: false,
   })
+})
+
+test('validateDraft keeps belt loops on bottoms', () => {
+  expect(validateDraft({ category: 'jeans', beltLoops: true }, ids).beltLoops).toBe(true)
+  expect(validateDraft({ category: 'leggings', beltLoops: false }, ids).beltLoops).toBe(false)
 })
 
 test('validateDraft rejects an unknown category', () => {

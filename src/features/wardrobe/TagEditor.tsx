@@ -137,6 +137,17 @@ export function TagEditor({ value, onChange }: { value: ItemTags; onChange: (pat
         </Chip>
       </Row>
 
+      {value.slot === 'bottom' && (
+        <Row label="Mit Gürtel tragbar">
+          <Chip selected={!!value.beltLoops} onClick={() => set({ beltLoops: true })}>
+            Ja
+          </Chip>
+          <Chip selected={!value.beltLoops} onClick={() => set({ beltLoops: false })}>
+            Nein
+          </Chip>
+        </Row>
+      )}
+
       <div className="grid grid-cols-2 gap-3">
         {(['material', 'brand'] as const).map((field) => (
           <label key={field} className="text-sm font-medium text-muted">
