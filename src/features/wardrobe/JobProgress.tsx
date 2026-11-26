@@ -4,11 +4,12 @@ import { db } from '../../db/db'
 import type { JobStatus } from '../../types/domain'
 import { ModelDownloadHint } from '../../ui/ModelDownloadHint'
 
-const LABELS: Record<Exclude<JobStatus, 'failed'>, string> = {
-  waiting: 'warten',
-  segmenting: 'werden freigestellt',
-  classifying: 'werden analysiert',
-  review: 'zur Prüfung',
+// [singular, plural]
+const LABELS: Record<Exclude<JobStatus, 'failed'>, [string, string]> = {
+  waiting: ['wartet', 'warten'],
+  segmenting: ['wird freigestellt', 'werden freigestellt'],
+  classifying: ['wird analysiert', 'werden analysiert'],
+  review: ['zur Prüfung', 'zur Prüfung'],
 }
 
 /** Compact queue status; the user can keep working while it runs. */
@@ -31,7 +32,7 @@ export function JobProgress({ onRetry }: { onRetry: (id: string) => void }) {
           .filter((s) => counts.get(s))
           .map((s) => (
             <li key={s}>
-              {counts.get(s)} {LABELS[s]}
+              {counts.get(s)} {LABELS[s][counts.get(s) === 1 ? 0 : 1]}
             </li>
           ))}
       </ul>
