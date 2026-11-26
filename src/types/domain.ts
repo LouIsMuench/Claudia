@@ -93,6 +93,30 @@ export interface ColorProfile extends ProfileFeatures {
   updatedAt: number
 }
 
+/** Style profile (Phase 8): what she likes and what she never wears. Only for the chat. */
+export const AVOIDS = [
+  'bauchfrei',
+  'kurze-roecke',
+  'tiefe-ausschnitte',
+  'eng',
+  'oversize',
+  'grosse-muster',
+  'knallige-farben',
+  'rollkragen',
+  'hohe-absaetze',
+  'kleider-roecke',
+] as const
+export type Avoid = (typeof AVOIDS)[number]
+
+/** Setting `styleProfile`. */
+export interface StyleProfile {
+  likes: Style[]
+  avoid: Avoid[]
+  /** her own words, e.g. "schlicht, gemütlich, gern ein Farbklecks" */
+  words?: string
+  updatedAt: number
+}
+
 /** Body profile (Phase 8): rough on purpose, nothing to measure except height. Only for the chat. */
 export const BODY_SHAPES = ['sanduhr', 'birne', 'apfel', 'rechteck', 'dreieck'] as const
 export const LEG_LENGTHS = ['kurz', 'mittel', 'lang'] as const

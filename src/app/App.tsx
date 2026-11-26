@@ -15,6 +15,7 @@ import { MorePage } from '../features/settings/MorePage'
 import { DislikedPage } from '../features/disliked/DislikedPage'
 import { MemoryPage } from '../features/memory/MemoryPage'
 import { ColorTypePage } from '../features/profile/ColorTypePage'
+import { StylePage } from '../features/style/StylePage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { ShopCheckPage } from '../features/shopcheck/ShopCheckPage'
 import { AvatarPage } from '../features/tryon/AvatarPage'
@@ -61,6 +62,7 @@ export function App() {
           <Route path="mehr/avatar" element={<AvatarPage />} />
           <Route path="mehr/farbtyp" element={<ColorTypePage />} />
           <Route path="mehr/figur" element={<BodyPage />} />
+          <Route path="mehr/stil" element={<StylePage />} />
           <Route path="mehr/claudia" element={<MemoryPage />} />
           <Route path="mehr/abgelehnt" element={<DislikedPage />} />
           <Route path="mehr/backup" element={<BackupPage />} />

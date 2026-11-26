@@ -1,4 +1,4 @@
-import type { BODY_FIELDS, Category, ItemStatus, Pattern, PROFILE_FIELDS, Season, Slot, Style } from '../types/domain'
+import type { Avoid, BODY_FIELDS, Category, ItemStatus, Pattern, PROFILE_FIELDS, Season, Slot, Style } from '../types/domain'
 
 // German display labels for the ASCII enum values. Records force a label for every value.
 
@@ -134,4 +134,17 @@ export const BODY_LABELS: { [K in keyof typeof BODY_FIELDS]: { title: string; va
       gross: { label: 'Eher groß', hint: '' },
     },
   },
+}
+
+export const AVOID_LABELS: Record<Avoid, string> = {
+  bauchfrei: 'Bauchfrei',
+  'kurze-roecke': 'Kurze Röcke',
+  'tiefe-ausschnitte': 'Tiefe Ausschnitte',
+  eng: 'Enge Schnitte',
+  oversize: 'Oversize',
+  'grosse-muster': 'Große Muster',
+  'knallige-farben': 'Knallige Farben',
+  rollkragen: 'Rollkragen',
+  'hohe-absaetze': 'Hohe Absätze',
+  'kleider-roecke': 'Kleider & Röcke',
 }

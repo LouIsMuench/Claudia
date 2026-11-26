@@ -9,6 +9,7 @@ const ENTRIES = [
   { to: '/mehr/abgelehnt', label: 'Abgelehnte Looks', hint: 'Weggewischte Outfits – hier kannst du es dir anders überlegen' },
   { to: '/mehr/claudia', label: 'Was Claudia sich merkt', hint: 'Deine Wünsche an ihre Vorschläge' },
   { to: '/mehr/farbtyp', label: 'Mein Farbtyp', hint: 'Welche Farben dir besonders stehen' },
+  { to: '/mehr/stil', label: 'Mein Stil', hint: 'Was du gern trägst und was nie' },
   { to: '/mehr/figur', label: 'Figur & Maße', hint: 'Damit Claudia dir passende Schnitte zeigt' },
   { to: '/mehr/shop-check', label: 'Shop-Check', hint: 'Passt ein neues Teil zu deinem Schrank?' },
   { to: '/mehr/einstellungen', label: 'Einstellungen', hint: 'API-Key, KI-Modelle, Speicher' },
