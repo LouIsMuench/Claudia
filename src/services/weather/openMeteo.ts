@@ -48,7 +48,7 @@ const num = (v: unknown): number => {
 }
 const nums = (v: unknown): number[] => (Array.isArray(v) ? v.map(num) : [])
 
-async function getJson(url: string): Promise<unknown> {
+export async function getJson(url: string): Promise<unknown> {
   let res: Response
   try {
     res = await fetch(url)

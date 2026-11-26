@@ -7,6 +7,7 @@ test('connect-src allows only the approved hosts', () => {
     'https://openrouter.ai',
     'https://api.open-meteo.com',
     'https://geocoding-api.open-meteo.com',
+    'https://archive-api.open-meteo.com',
     'https://huggingface.co',
     'https://*.hf.co',
   ])

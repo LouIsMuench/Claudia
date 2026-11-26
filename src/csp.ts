@@ -4,6 +4,8 @@ export const CONNECT_HOSTS = [
   'https://openrouter.ai',
   'https://api.open-meteo.com',
   'https://geocoding-api.open-meteo.com',
+  // last year's weather for trips beyond the 16-day forecast (Phase 7.7)
+  'https://archive-api.open-meteo.com',
   // segmentation model files (ormbg); huggingface.co redirects the large files to a regional *.hf.co CDN
   'https://huggingface.co',
   'https://*.hf.co',
