@@ -40,6 +40,7 @@ export async function exportBackup(db: ClaudiaDB, now: number): Promise<Uint8Arr
     ...items.flatMap((i) => [i.photoOriginalId, i.photoCutoutId, i.thumbnailId]),
     ...outfits.flatMap((o) => (o.tryOnImageId ? [o.tryOnImageId] : [])),
     ...(avatar?.kind === 'photo' ? [avatar.imageId] : []),
+    ...chat.flatMap((m) => (m.newPiece ? [m.newPiece.thumbnailId] : [])),
   ]
   const zip = new JSZip()
   const images: Record<Id, string> = {}

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { openDb, type ClaudiaDB } from './db'
-import type { ItemTags } from '../types/domain'
+import type { Item, ItemTags } from '../types/domain'
 import { chatRepo, imagesRepo, itemsRepo, jobsRepo, outfitsRepo, settingsRepo, wearRepo, type NewItem } from './repositories'
 
 let db: ClaudiaDB
@@ -147,4 +147,17 @@ test('chat history in order, single messages removable, clearable', async () => 
   expect(await chat.list()).toHaveLength(1)
   await chat.clear()
   expect(await chat.list()).toEqual([])
+})
+
+test('a chat shop photo goes with its message (remove and clear)', async () => {
+  const thumb = await imagesRepo(db).put(new Blob(['t']))
+  const other = await imagesRepo(db).put(new Blob(['o']))
+  const id = await chatRepo(db).add({ createdAt: 1, role: 'user', text: 'Passt das?', newPiece: { id: 'neu-1', thumbnailId: thumb } as Item })
+  await chatRepo(db).remove(id)
+  expect(await db.images.get(thumb)).toBeUndefined()
+  const thumb2 = await imagesRepo(db).put(new Blob(['t2']))
+  await chatRepo(db).add({ createdAt: 2, role: 'user', text: 'Und das?', newPiece: { id: 'neu-2', thumbnailId: thumb2 } as Item })
+  await chatRepo(db).clear()
+  expect(await db.images.get(thumb2)).toBeUndefined()
+  expect(await db.images.get(other)).toBeDefined()
 })

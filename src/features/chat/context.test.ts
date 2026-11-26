@@ -34,6 +34,14 @@ describe('buildChatContext', () => {
     expect(c.regler).toEqual({ color: 'weniger', hoodie: 'mehr' })
   })
 
+  test('a photographed piece goes in as neuesTeil with what the engine found', () => {
+    expect(ctx().neuesTeil).toBeUndefined()
+    const piece = item('neu-1', 'jeans', { beltLoops: true })
+    const c = ctx({ newPiece: { item: piece, outfitCount: 4, examples: [['a', 'neu-1']], similar: ['b'] } })
+    expect(c.neuesTeil).toMatchObject({ id: 'neu-1', k: 'jeans', g: true, guteOutfits: 4, beispiele: [['a', 'neu-1']], aehnlich: ['b'] })
+    expect(c.teile.map((t: { id: string }) => t.id)).not.toContain('neu-1')
+  })
+
   test('no weather and no occasion are null', () => {
     const c = ctx()
     expect(c.wetter).toBeNull()

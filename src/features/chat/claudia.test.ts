@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { item } from '../../engine/testItems'
-import { buildMessages, systemPrompt, validateAnswer } from './claudia'
+import { answerSchema, buildMessages, systemPrompt, validateAnswer, validateSearches } from './claudia'
 
 const items = [
   item('t', 'tshirt'),
@@ -18,6 +18,7 @@ describe('validateAnswer', () => {
       text: 'Hi',
       outfits: [{ top: 't', bottom: 'j', shoes: 's', outerwear: 'm' }],
       changes: [],
+      searches: [],
     })
   })
 
@@ -71,3 +72,26 @@ test('buildMessages: system prompt, recent history, context with the question la
   expect(String(withNotes[0]!.content).startsWith(systemPrompt)).toBe(true)
   expect(withNotes[0]!.content).toContain('- Lieber schlicht, ohne große Muster')
 })
+
+test('search suggestions: required in the schema, at most 3, empty ones dropped', () => {
+  expect(answerSchema.required).toContain('suchen')
+  const many = Array.from({ length: 5 }, (_, i) => ({ text: `T${i}`, query: `q ${i}` }))
+  expect(validateSearches(many)).toHaveLength(3)
+  expect(validateSearches([{ text: ' ', query: 'x' }, { text: 'Cardigan salbeigrün', query: ' Damen Cardigan salbeigrün ' }, 'x'])).toEqual([
+    { text: 'Cardigan salbeigrün', query: 'Damen Cardigan salbeigrün' },
+  ])
+  expect(validateAnswer({ text: 'x', outfits: [], changes: [], suchen: many }, []).searches).toHaveLength(3)
+})
+
+test('an outfit with the photographed piece validates when the piece is passed along', () => {
+  const piece = item('neu-1', 'jeans')
+  expect(validateAnswer({ text: 'x', outfits: [{ ids: ['t', 'neu-1', 's'] }] }, [...items, piece]).outfits).toEqual([{ top: 't', bottom: 'neu-1', shoes: 's' }])
+  expect(validateAnswer({ text: 'x', outfits: [{ ids: ['t', 'neu-1', 's'] }] }, items).outfits).toEqual([])
+})
+
+test('history mentions a photographed piece', () => {
+  const piece = item('neu-1', 'jeans')
+  const msgs = buildMessages('{}', [{ id: '1', createdAt: 1, role: 'user', text: 'Passt das?', newPiece: piece }], 'Und zu Sneakern?')
+  expect(msgs[1]!.content).toBe('Passt das? [Foto: neues Teil neu-1]')
+})
+

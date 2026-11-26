@@ -247,4 +247,13 @@ export interface ChatMessage {
   text: string
   outfits?: OutfitItems[]
   changes?: ProposedChange[]
+  /** her message: a piece she photographed in a shop (not in the wardrobe); its thumbnail lives in `images` */
+  newPiece?: Item
+  /** Claudia's message: alternatives to look for, opened as a Google search */
+  searches?: SearchSuggestion[]
+}
+
+export interface SearchSuggestion {
+  text: string
+  query: string
 }

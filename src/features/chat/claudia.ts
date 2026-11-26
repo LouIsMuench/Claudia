@@ -1,7 +1,7 @@
 // Asking Claudia: structured answer (text + outfits as item IDs), validated against the catalog (SPEC 7.1).
 import { rolesOf } from '../../engine/filters'
 import { chatJson, type ChatMessage as ApiMessage } from '../../services/openrouter/client'
-import type { ChatMessage, Id, Item, OutfitItems, ProposedChange } from '../../types/domain'
+import type { ChatMessage, Id, Item, OutfitItems, ProposedChange, SearchSuggestion } from '../../types/domain'
 import { changesSchema, validateChanges } from '../memory/changes'
 import { chatNotesBlock, type Note } from '../memory/notes'
 import systemPrompt from './systemPrompt.md?raw'
@@ -9,13 +9,13 @@ import systemPrompt from './systemPrompt.md?raw'
 export { systemPrompt }
 
 /** How many earlier messages go along as conversation memory. */
-const HISTORY_MESSAGES = 8
+export const HISTORY_MESSAGES = 8
 
 // Only plain types: no optional or nullable fields, so every strict-mode provider accepts it.
 export const answerSchema = {
   type: 'object',
   additionalProperties: false,
-  required: ['text', 'outfits', 'changes'],
+  required: ['text', 'outfits', 'changes', 'suchen'],
   properties: {
     text: { type: 'string', description: 'Claudias Antwort, 2–4 Sätze, Deutsch' },
     outfits: {
@@ -29,6 +29,19 @@ export const answerSchema = {
       },
     },
     changes: changesSchema,
+    suchen: {
+      type: 'array',
+      description: 'Höchstens 3 Gegenvorschläge zum Suchen im Netz, nur bei einem neuen Teil oder wenn sie nach etwas fragt, das fehlt; sonst leer',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['text', 'query'],
+        properties: {
+          text: { type: 'string', description: 'Kurz für den Knopf, z. B. „Cardigan in Salbeigrün“' },
+          query: { type: 'string', description: 'Google-Suchbegriff, Deutsch, z. B. „Damen Cardigan salbeigrün Wolle“' },
+        },
+      },
+    },
   },
 } as const
 
@@ -36,6 +49,16 @@ export interface Answer {
   text: string
   outfits: OutfitItems[]
   changes: ProposedChange[]
+  searches: SearchSuggestion[]
+}
+
+/** At most 3 short, non-empty search suggestions; anything else is dropped. */
+export function validateSearches(raw: unknown): SearchSuggestion[] {
+  return (Array.isArray(raw) ? raw : [])
+    .filter(isObj)
+    .map((s) => ({ text: typeof s.text === 'string' ? s.text.trim().slice(0, 60) : '', query: typeof s.query === 'string' ? s.query.trim().slice(0, 120) : '' }))
+    .filter((s) => s.text && s.query)
+    .slice(0, 3)
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
@@ -73,15 +96,16 @@ export function validateAnswer(json: unknown, items: Item[]): Answer {
     .filter((o): o is OutfitItems => !!o)
     .slice(0, 3)
   const changes = validateChanges(isObj(json) ? json.changes : undefined)
+  const searches = validateSearches(isObj(json) ? json.suchen : undefined)
   if (!text && !outfits.length) throw new Error('Claudia hat gerade keine Antwort hinbekommen. Frag noch einmal.')
-  return { text, outfits, changes }
+  return { text, outfits, changes, searches }
 }
 
 /** The conversation for the API: fixed system prompt (+ her notes), earlier turns, then the context and the new question. */
 export function buildMessages(context: string, history: ChatMessage[], question: string, notes: Note[] = []): ApiMessage[] {
   return [
     { role: 'system', content: systemPrompt + chatNotesBlock(notes) },
-    ...history.slice(-HISTORY_MESSAGES).map((m): ApiMessage => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })),
+    ...history.slice(-HISTORY_MESSAGES).map((m): ApiMessage => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.newPiece ? `${m.text} [Foto: neues Teil ${m.newPiece.id}]` : m.text })),
     { role: 'user', content: `Kontext:\n${context}\n\nFrage: ${question}` },
   ]
 }

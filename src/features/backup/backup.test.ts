@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest'
 import { openDb, type ClaudiaDB } from '../../db/db'
 import { imagesRepo, itemsRepo, jobsRepo, settingsRepo, wearRepo } from '../../db/repositories'
 import { BackupError } from '../../lib/errors'
-import type { ColorProfile } from '../../types/domain'
+import type { ColorProfile, Item } from '../../types/domain'
 import { exportBackup, importBackup } from './backup'
 
 let source: ClaudiaDB
@@ -61,6 +61,8 @@ async function fill(db: ClaudiaDB) {
   await settingsRepo(db).set('tuning', { hoodie: 1.5 })
   await settingsRepo(db).set('apiKeySet', true)
   await jobsRepo(db).add(new Blob(['pending photo']), 4000)
+  const shopThumb = await images.put(new Blob([new Uint8Array([8])], { type: 'image/webp' }))
+  await db.chat.add({ id: 'c1', createdAt: 5, role: 'user', text: 'Passt das?', newPiece: { id: 'neu-1', thumbnailId: shopThumb } as Item })
 }
 
 test('export → import restores the same data and image bytes', async () => {
@@ -90,7 +92,7 @@ test('export → import restores the same data and image bytes', async () => {
   expect(await settingsRepo(target).get('apiKeySet')).toBeUndefined()
   expect(await settingsRepo(target).get('onboarded')).toBe(true)
   expect(await target.jobs.count()).toBe(0)
-  expect(await target.images.count()).toBe(4) // item images + avatar; the job's photo is not exported
+  expect(await target.images.count()).toBe(5) // item images + avatar + shop photo in the chat; the job's photo is not exported
   const avatar = await settingsRepo(target).get<{ imageId: string }>('avatar')
   expect(await bytes((await target.images.get(avatar!.imageId))?.blob)).toEqual([9])
 })

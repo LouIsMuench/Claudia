@@ -40,3 +40,14 @@ Vorher: committen, `npm run apk` (oder `npm run dev -- --host` + `adb reverse tc
 
 - [ ] Untere Leiste: Schrank · Kombinieren · **Heute (Mitte)** · Claudia · Mehr; die App startet weiter auf Heute.
 - [ ] Ein Outfit von Heute anprobieren (👗), zurück zu Heute, „Neue Vorschläge“ → kommt dasselbe Outfit wieder, zeigt die Karte das Anprobe-Bild statt der Einzelteile. Mit neuem Avatar-Foto wieder die Einzelteile.
+
+## Abgelehnte Looks, Shop-Check im Chat, Leisten unten
+
+- [ ] Auf Heute ein Outfit nach links wischen → Mehr → **Abgelehnte Looks** zeigt es. „Doch okay“ nimmt es raus, „Gefällt mir doch“ ebenso (dann zählt es als Gefällt mir).
+- [ ] Schrank: „Filter“, „Alle / Oberteil …“ sitzen unten über der Navigation, Filter klappt nach oben auf, die Liste ist nicht verdeckt (letzte Reihe scrollt frei).
+- [ ] Chat: Anlass-Chips direkt über dem Eingabefeld; Tastatur verdeckt nichts.
+- [ ] Chat → Kamera-Knopf → „Foto aufnehmen“ / „Aus Galerie“ → Vorschau mit ✕ → „Senden“ ohne Text fragt „Passt das zu meinem Schrank?“. Fortschritt: Foto → freistellen → erkennen → Claudia überlegt.
+- [ ] Claudia erklärt, warum es passt oder nicht, zeigt Outfits „mit dem neuen Teil“ und ggf. Such-Knöpfe. Rückfrage („Und zu meinen Sneakern?“) bezieht sich weiter auf das Teil.
+- [ ] Such-Knopf öffnet die Google-Suche **im Browser außerhalb der App**; zurück zur App bleibt der Chat erhalten.
+- [ ] „Verlauf löschen“ entfernt auch die Fotos.
+

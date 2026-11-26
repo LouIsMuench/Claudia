@@ -25,10 +25,12 @@ export interface ChatContextInput {
   /** her confirmed notes and knobs (Phase 6.11), so Claudia knows what is already set */
   notes?: Note[]
   tuning?: unknown
+  /** a piece she photographed in a shop, with what the engine found for it */
+  newPiece?: { item: Item; outfitCount: number; examples: Id[][]; similar: Id[] }
   now: number
 }
 
-export function buildChatContext({ items, occasions, wearLogs, prefs, weather, occasion, profile, notes = [], tuning, now }: ChatContextInput): string {
+export function buildChatContext({ items, occasions, wearLogs, prefs, weather, occasion, profile, notes = [], tuning, newPiece, now }: ChatContextInput): string {
   const active = items.filter((i) => i.status === 'active')
   const ids = new Set(active.map((i) => i.id))
   const since = localDay(now - HISTORY_DAYS * DAY)
@@ -38,23 +40,7 @@ export function buildChatContext({ items, occasions, wearLogs, prefs, weather, o
     wetter: weather ? { gefuehlt: Math.round(weather.feelsLike), regen: weather.rain } : null,
     anlass: occasions.find((o) => o.id === occasion)?.label ?? null,
     anlaesse: Object.fromEntries(occasions.map((o) => [o.id, o.label])),
-    teile: active.map((i) => ({
-      id: i.id,
-      k: i.category,
-      f: i.colors.map((c) => c.name),
-      m: i.pattern,
-      ...(i.material ? { mat: i.material } : {}),
-      st: i.styles,
-      a: i.occasions,
-      s: i.seasons,
-      w: i.warmth,
-      fo: i.formality,
-      ...(i.weatherSensitive ? { nr: true } : {}),
-      ...(i.beltLoops ? { g: true } : {}),
-      ...(i.favorite ? { fav: true } : {}),
-      zg: i.lastWornAt === undefined ? null : Math.floor((now - i.lastWornAt) / DAY),
-      ...(i.notes ? { n: i.notes } : {}),
-    })),
+    teile: active.map((i) => itemEntry(i, now)),
     getragen: wearLogs
       .filter((l) => l.date >= since)
       .sort((a, b) => a.date.localeCompare(b.date))
@@ -63,6 +49,16 @@ export function buildChatContext({ items, occasions, wearLogs, prefs, weather, o
     magNicht: weights.filter(([, w]) => w <= -PREF_THRESHOLD).map(([id]) => id),
     ...(profile ? { profil: profileBlock(profile) } : {}),
     merkzettel: notes.map((n) => ({ z: n.target, t: n.text })),
+    ...(newPiece
+      ? {
+          neuesTeil: {
+            ...itemEntry(newPiece.item, now),
+            guteOutfits: newPiece.outfitCount,
+            beispiele: newPiece.examples,
+            aehnlich: newPiece.similar,
+          },
+        }
+      : {}),
     regler: Object.fromEntries(changedKnobs(tuning).map(([k, m]) => [k, m > 1 ? 'mehr' : 'weniger'])),
   })
 }
@@ -78,5 +74,26 @@ function profileBlock(p: ColorProfile) {
     haar: label('hair'),
     augen: label('eyes'),
     ...(p.analysis ? { analyse: p.analysis } : {}),
+  }
+}
+
+/** One wardrobe piece in short keys (explained in the system prompt). */
+function itemEntry(i: Item, now: number) {
+  return {
+    id: i.id,
+    k: i.category,
+    f: i.colors.map((c) => c.name),
+    m: i.pattern,
+    ...(i.material ? { mat: i.material } : {}),
+    st: i.styles,
+    a: i.occasions,
+    s: i.seasons,
+    w: i.warmth,
+    fo: i.formality,
+    ...(i.weatherSensitive ? { nr: true } : {}),
+    ...(i.beltLoops ? { g: true } : {}),
+    ...(i.favorite ? { fav: true } : {}),
+    zg: i.lastWornAt === undefined ? null : Math.floor((now - i.lastWornAt) / DAY),
+    ...(i.notes ? { n: i.notes } : {}),
   }
 }

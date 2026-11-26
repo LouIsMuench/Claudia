@@ -8,15 +8,27 @@ import { addCost } from '../../services/openrouter/costs'
 import { getApiKey, getModels } from '../../services/openrouter/settings'
 import type { ColorProfile, Id } from '../../types/domain'
 import { sanitizeNotes } from '../memory/notes'
-import { askClaudia } from './claudia'
+import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
+import { engineSettings } from '../profile/profile'
+import { askClaudia, HISTORY_MESSAGES } from './claudia'
+import { latestNewPiece, newPieceFacts, photographNewPiece } from './newPiece'
 import { buildChatContext } from './context'
 
 export class NoKeyError extends Error {}
 
 const OFFLINE = 'Du bist gerade offline. Frag mich noch einmal, sobald du wieder Netz hast.'
 
-/** Stores the question, asks Claudia and stores her answer. On failure the question is taken back out again. */
-export async function ask(question: string, occasion: Id | undefined, weather: Weather | undefined): Promise<void> {
+/**
+ * Stores the question, asks Claudia and stores her answer. On failure the question is taken back out again.
+ * With a photo the piece is cut out and recognised first (shop-check in the chat); follow-up questions keep talking about it.
+ */
+export async function ask(
+  question: string,
+  occasion: Id | undefined,
+  weather: Weather | undefined,
+  photo?: File,
+  onStep: (text: string) => void = () => {},
+): Promise<void> {
   const key = await getApiKey()
   if (!key) throw new NoKeyError('Damit ich antworten kann, brauche ich deinen API-Key. Trag ihn unter Mehr → Einstellungen ein.')
   if (!navigator.onLine) throw new OfflineError(OFFLINE)
@@ -35,8 +47,13 @@ export async function ask(question: string, occasion: Id | undefined, weather: W
   ])
   const now = Date.now()
   const notes = sanitizeNotes(rawNotes)
-  const questionId = await chatRepo(db).add({ createdAt: now, role: 'user', text: question })
+  const shot = photo ? await photographNewPiece(photo, onStep, now) : undefined
+  onStep('Claudia überlegt …')
+  const questionId = await chatRepo(db).add({ createdAt: now, role: 'user', text: question, ...(shot ? { newPiece: shot } : {}) })
   try {
+    const piece = shot ?? latestNewPiece(history.slice(-HISTORY_MESSAGES))
+    const engine = await engineSettings(db)
+    const newPiece = piece && newPieceFacts(items, piece, { now, longUnwornDays: NOT_WORN_DAYS_DEFAULT, ...engine })
     const context = buildChatContext({
       items,
       occasions,
@@ -47,11 +64,19 @@ export async function ask(question: string, occasion: Id | undefined, weather: W
       profile: profileInChat !== false ? profile : undefined,
       notes,
       tuning,
+      newPiece,
       now,
     })
-    const answer = await askClaudia(key, model, { context, history, question, items, notes })
+    const answer = await askClaudia(key, model, { context, history, question, items: piece ? [...items, piece] : items, notes })
     if (answer.cost) await addCost(db, answer.cost, Date.now())
-    await chatRepo(db).add({ createdAt: Date.now(), role: 'claudia', text: answer.text, outfits: answer.outfits, ...(answer.changes.length ? { changes: answer.changes } : {}) })
+    await chatRepo(db).add({
+      createdAt: Date.now(),
+      role: 'claudia',
+      text: answer.text,
+      outfits: answer.outfits,
+      ...(answer.changes.length ? { changes: answer.changes } : {}),
+      ...(answer.searches.length ? { searches: answer.searches } : {}),
+    })
   } catch (e) {
     await chatRepo(db).remove(questionId)
     throw e instanceof OfflineError ? new OfflineError(OFFLINE) : e

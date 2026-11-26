@@ -118,9 +118,20 @@ export const feedbackRepo = (db: ClaudiaDB) => ({
 
 export const chatRepo = (db: ClaudiaDB) => ({
   add: (m: Omit<ChatMessage, 'id'>) => db.chat.add({ ...m, id: newId() }),
-  remove: (id: Id) => db.chat.delete(id),
+  // a shop photo's thumbnail belongs to its message and goes with it
+  remove: (id: Id) =>
+    db.transaction('rw', db.chat, db.images, async () => {
+      const m = await db.chat.get(id)
+      if (m?.newPiece) await db.images.delete(m.newPiece.thumbnailId)
+      await db.chat.delete(id)
+    }),
   list: () => db.chat.orderBy('createdAt').toArray(),
-  clear: () => db.chat.clear(),
+  clear: () =>
+    db.transaction('rw', db.chat, db.images, async () => {
+      const pieces = (await db.chat.toArray()).flatMap((m) => (m.newPiece ? [m.newPiece.thumbnailId] : []))
+      await db.images.bulkDelete(pieces)
+      await db.chat.clear()
+    }),
 })
 
 export const settingsRepo = (db: ClaudiaDB) => ({

@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { db } from '../../db/db'
 import { chatRepo, outfitsRepo, settingsRepo, wearRepo } from '../../db/repositories'
 import { localDay } from '../../lib/format'
-import type { ChatMessage, Id, Item, OutfitItems, ProposedChange } from '../../types/domain'
+import type { ChatMessage, Id, Item, OutfitItems, ProposedChange, SearchSuggestion } from '../../types/domain'
 import { Chip } from '../../ui/Chip'
 import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
 import { EmptyState } from '../../ui/EmptyState'
@@ -16,6 +16,10 @@ import { useWeather } from '../today/useWeather'
 import { changeText, decideChange } from '../memory/changes'
 import { tryOnLink } from '../tryon/tryOn'
 import { ask, NoKeyError } from './ask'
+import { isNewPiece } from './newPiece'
+import { photoSource } from '../../platform'
+import { Cutout } from '../../ui/Cutout'
+import { ModelDownloadHint } from '../../ui/ModelDownloadHint'
 import { MaterialIcon } from '../../ui/MaterialIcon'
 
 const EXAMPLES = ['Was ziehe ich heute an?', 'Was passt zu meiner Lieblingshose?', 'Ich hab ein Date heute Abend – Ideen?']
@@ -31,6 +35,10 @@ export function ChatPage() {
   const [error, setError] = useState<{ text: string; settings: boolean }>()
   const [toast, setToast] = useState<string>()
   const [confirmClear, setConfirmClear] = useState(false)
+  // a shop photo waiting to be sent with the next question
+  const [photo, setPhoto] = useState<{ file: File; url: string }>()
+  const [photoMenu, setPhotoMenu] = useState(false)
+  const [step, setStep] = useState('Claudia überlegt …')
   const end = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -38,23 +46,38 @@ export function ChatPage() {
   }, [messages?.length, busy, error])
 
   if (!messages || !items) return null
-  const byId = new Map(items.map((i) => [i.id, i]))
+  // shop pieces photographed in the chat are shown like wardrobe items, but only here
+  const byId = new Map([...items, ...messages.flatMap((m) => (m.newPiece ? [m.newPiece] : []))].map((i) => [i.id, i]))
 
   const say = (text: string) => {
     setToast(text)
     setTimeout(() => setToast(undefined), 2200)
   }
 
+  const pickPhoto = async (camera: boolean) => {
+    setPhotoMenu(false)
+    const [file] = await photoSource.pick({ camera, multiple: false })
+    if (!file) return
+    if (photo) URL.revokeObjectURL(photo.url)
+    setPhoto({ file, url: URL.createObjectURL(file) })
+  }
+  const dropPhoto = () => {
+    if (photo) URL.revokeObjectURL(photo.url)
+    setPhoto(undefined)
+  }
+
   const send = async (question: string) => {
-    const q = question.trim()
+    const q = question.trim() || (photo ? 'Passt das zu meinem Schrank?' : '')
     if (!q || busy) return
     setBusy(true)
     setError(undefined)
     setInput('')
+    setStep(photo ? 'Ich schaue mir das Foto an …' : 'Claudia überlegt …')
     try {
-      await ask(q, occasion, weather.day)
+      await ask(q, occasion, weather.day, photo?.file, setStep)
+      dropPhoto()
     } catch (e) {
-      setInput(q)
+      setInput(question)
       setError({ text: e instanceof Error ? e.message : 'Da ist etwas schiefgegangen. Versuch es noch einmal.', settings: e instanceof NoKeyError })
     } finally {
       setBusy(false)
@@ -111,9 +134,10 @@ export function ChatPage() {
         {busy && (
           <div className="flex items-center gap-2 text-sm text-muted" aria-live="polite">
             <ClaudiaAvatar className="size-8 shrink-0 animate-pulse" />
-            Claudia überlegt …
+            {step}
           </div>
         )}
+        {busy && <ModelDownloadHint />}
         {error && (
           <div role="alert" className="rounded-card border border-border bg-surface p-3 text-sm">
             {error.text}
@@ -149,6 +173,28 @@ export function ChatPage() {
 
       {/* occasion chips and input together above the navigation, in thumb reach */}
       <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] mx-auto w-full max-w-xl bg-bg/95 pt-2 backdrop-blur">
+        {photo && (
+          <div className="flex items-center gap-3 px-4 pb-1">
+            <img src={photo.url} alt="Dein Foto" className="size-14 rounded-xl object-cover" />
+            <p className="flex-1 text-sm text-muted">Ich schaue, ob das zu deinem Schrank passt. Frag gern dazu.</p>
+            <button type="button" onClick={dropPhoto} aria-label="Foto entfernen" className="grid size-11 place-items-center rounded-full text-muted active:bg-surface-2">
+              <MaterialIcon name="close" />
+            </button>
+          </div>
+        )}
+        {photoMenu ? (
+          <div className="flex gap-2 px-4 pb-1">
+            <Chip selected={false} onClick={() => void pickPhoto(true)}>
+              Foto aufnehmen
+            </Chip>
+            <Chip selected={false} onClick={() => void pickPhoto(false)}>
+              Aus Galerie
+            </Chip>
+            <Chip selected={false} onClick={() => setPhotoMenu(false)}>
+              Abbrechen
+            </Chip>
+          </div>
+        ) : (
         <div className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
           <Chip selected={!occasion} onClick={() => setOccasion(undefined)}>
             Egal
@@ -159,18 +205,29 @@ export function ChatPage() {
             </Chip>
           ))}
         </div>
+        )}
         <form onSubmit={onSubmit} className="flex gap-2 px-4 py-2">
+          <button
+            type="button"
+            onClick={() => setPhotoMenu((m) => !m)}
+            disabled={busy}
+            aria-label="Foto von einem neuen Teil – passt es zu meinem Schrank?"
+            aria-expanded={photoMenu}
+            className="grid size-12 shrink-0 place-items-center rounded-full border border-border bg-surface active:bg-surface-2 disabled:opacity-40"
+          >
+            <MaterialIcon name="add_a_photo" />
+          </button>
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Frag Claudia …"
+            placeholder={photo ? 'Passt das zu meinem Schrank?' : 'Frag Claudia …'}
             aria-label="Frage an Claudia"
             enterKeyHint="send"
             className="min-h-12 flex-1 rounded-full border border-border bg-surface px-4"
           />
           <button
             type="submit"
-            disabled={busy || !input.trim()}
+            disabled={busy || (!input.trim() && !photo)}
             className="min-h-12 rounded-full bg-accent px-5 font-medium text-on-accent shadow-soft active:scale-[0.98] disabled:opacity-40"
           >
             Senden
@@ -194,7 +251,12 @@ function Message({
   onWear: (ids: Id[]) => void
 }) {
   if (message.role === 'user') {
-    return <p className="max-w-[85%] self-end rounded-card rounded-br-md bg-accent-soft px-4 py-2">{message.text}</p>
+    return (
+      <div className="flex max-w-[85%] flex-col items-end gap-1 self-end">
+        {message.newPiece && <Cutout imageId={message.newPiece.thumbnailId} alt="Neues Teil" className="size-32 rounded-card" />}
+        <p className="rounded-card rounded-br-md bg-accent-soft px-4 py-2">{message.text}</p>
+      </div>
+    )
   }
   return (
     <div className="flex flex-col gap-2">
@@ -207,6 +269,13 @@ function Message({
         <ul className="flex gap-3 overflow-x-auto pb-1 pl-10 [scrollbar-width:none]">
           {message.outfits.map((o, i) => {
             const { pieces, ids, missing } = resolveOutfit(o, byId)
+            if (ids.some(isNewPiece))
+              return (
+                <li key={i} className="flex w-40 shrink-0 flex-col gap-1">
+                  <OutfitCard pieces={pieces} missing={missing} className="aspect-[3/4]" />
+                  <p className="text-center text-xs text-muted">mit dem neuen Teil</p>
+                </li>
+              )
             return (
               <li key={i} className="flex w-40 shrink-0 flex-col gap-1">
                 <OutfitCard pieces={pieces} missing={missing} className="aspect-[3/4]" />
@@ -234,6 +303,7 @@ function Message({
           })}
         </ul>
       )}
+      {!!message.searches?.length && <Searches searches={message.searches} />}
     </div>
   )
 }
@@ -266,6 +336,26 @@ function ChangeCard({ messageId, index, change }: { messageId: Id; index: number
           )}
         </p>
       )}
+    </div>
+  )
+}
+
+/** Claudia's alternatives as Google searches; opens the browser (on the phone the system browser, outside the app). */
+function Searches({ searches }: { searches: SearchSuggestion[] }) {
+  return (
+    <div className="ml-10 flex flex-wrap gap-2">
+      {searches.map((s) => (
+        <a
+          key={s.query}
+          href={`https://www.google.com/search?q=${encodeURIComponent(s.query)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-sm font-medium active:bg-surface-2"
+        >
+          <MaterialIcon name="search" className="size-4" />
+          {s.text}
+        </a>
+      ))}
     </div>
   )
 }
