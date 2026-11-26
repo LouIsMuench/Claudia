@@ -4,6 +4,7 @@ import { useSetting } from '../features/settings/useSetting'
 import { Onboarding } from '../features/onboarding/Onboarding'
 import { BackupPage } from '../features/backup/BackupPage'
 import { CalendarPage } from '../features/calendar/CalendarPage'
+import { BodyPage } from '../features/body/BodyPage'
 import { DayMemoryPage } from '../features/calendar/DayMemoryPage'
 import { TripPage } from '../features/trips/TripPage'
 import { PackingPage } from '../features/trips/PackingPage'
@@ -59,6 +60,7 @@ export function App() {
           <Route path="anprobe" element={<TryOnPage />} />
           <Route path="mehr/avatar" element={<AvatarPage />} />
           <Route path="mehr/farbtyp" element={<ColorTypePage />} />
+          <Route path="mehr/figur" element={<BodyPage />} />
           <Route path="mehr/claudia" element={<MemoryPage />} />
           <Route path="mehr/abgelehnt" element={<DislikedPage />} />
           <Route path="mehr/backup" element={<BackupPage />} />

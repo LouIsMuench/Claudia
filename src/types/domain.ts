@@ -93,6 +93,20 @@ export interface ColorProfile extends ProfileFeatures {
   updatedAt: number
 }
 
+/** Body profile (Phase 8): rough on purpose, nothing to measure except height. Only for the chat. */
+export const BODY_SHAPES = ['sanduhr', 'birne', 'apfel', 'rechteck', 'dreieck'] as const
+export const LEG_LENGTHS = ['kurz', 'mittel', 'lang'] as const
+export const BUST_SIZES = ['klein', 'mittel', 'gross'] as const
+export const BODY_FIELDS = { shape: BODY_SHAPES, legs: LEG_LENGTHS, bust: BUST_SIZES } as const
+export type BodyFeatures = { -readonly [K in keyof typeof BODY_FIELDS]?: (typeof BODY_FIELDS)[K][number] }
+
+/** Setting `body`; every field optional. `bodyInChat` (missing = on) switches its use in the chat off. */
+export interface BodyProfile extends BodyFeatures {
+  heightCm?: number
+  birthYear?: number
+  updatedAt: number
+}
+
 /** Default occasions with stable IDs; the user can rename and add more in settings. */
 export const DEFAULT_OCCASIONS: readonly Occasion[] = [
   { id: 'alltag', label: 'Alltag' },

@@ -1,4 +1,4 @@
-import type { Category, ItemStatus, Pattern, PROFILE_FIELDS, Season, Slot, Style } from '../types/domain'
+import type { BODY_FIELDS, Category, ItemStatus, Pattern, PROFILE_FIELDS, Season, Slot, Style } from '../types/domain'
 
 // German display labels for the ASCII enum values. Records force a label for every value.
 
@@ -105,3 +105,33 @@ export const COLOR_TYPE_HINTS = {
   herbst: 'warm und gedämpft – z. B. Rost, Senf, Oliv',
   winter: 'kühl und kräftig – z. B. Königsblau, Smaragd, Beerentöne',
 } as const
+
+/** Body profile: neutral words only, never judging (SPEC 0, Phase 8). `hint` explains a value in one line. */
+export const BODY_LABELS: { [K in keyof typeof BODY_FIELDS]: { title: string; values: Record<(typeof BODY_FIELDS)[K][number], { label: string; hint: string }> } } = {
+  shape: {
+    title: 'Figur',
+    values: {
+      sanduhr: { label: 'Sanduhr', hint: 'Schultern und Hüfte etwa gleich breit, schmale Taille' },
+      birne: { label: 'Birne', hint: 'Hüfte breiter als die Schultern' },
+      apfel: { label: 'Apfel', hint: 'Betonte Mitte, schlanke Beine' },
+      rechteck: { label: 'Gerade', hint: 'Schultern, Taille und Hüfte in einer Linie' },
+      dreieck: { label: 'V-Form', hint: 'Schultern breiter als die Hüfte' },
+    },
+  },
+  legs: {
+    title: 'Beine im Verhältnis zum Oberkörper',
+    values: {
+      kurz: { label: 'Eher kurz', hint: 'Oberkörper wirkt länger als die Beine' },
+      mittel: { label: 'Ausgewogen', hint: 'Oberkörper und Beine wirken gleich lang' },
+      lang: { label: 'Eher lang', hint: 'Beine wirken länger als der Oberkörper' },
+    },
+  },
+  bust: {
+    title: 'Oberweite',
+    values: {
+      klein: { label: 'Eher klein', hint: '' },
+      mittel: { label: 'Mittel', hint: '' },
+      gross: { label: 'Eher groß', hint: '' },
+    },
+  },
+}

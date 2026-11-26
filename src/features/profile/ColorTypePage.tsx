@@ -4,6 +4,7 @@ import { settingsRepo } from '../../db/repositories'
 import { COLOR_TYPE_HINTS, PROFILE_LABELS } from '../../lib/labels'
 import { PROFILE_FIELDS, type ColorProfile, type ProfileFeatures } from '../../types/domain'
 import { Chip } from '../../ui/Chip'
+import { OnOff } from '../../ui/OnOff'
 import { Page } from '../../ui/Page'
 import { useSetting } from '../settings/useSetting'
 import type { ProfileSuggestion } from './analysis'
@@ -13,22 +14,6 @@ import { PhotoAnalysis } from './PhotoAnalysis'
 const clock = () => Date.now()
 const FIELDS = Object.keys(PROFILE_FIELDS) as (keyof ProfileFeatures)[]
 const complete = (p: Partial<ProfileFeatures>): p is ProfileFeatures => FIELDS.every((f) => p[f] !== undefined)
-
-function OnOff({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-sm">{label}</span>
-      <span className="flex shrink-0 gap-2">
-        <Chip selected={value} onClick={() => onChange(true)}>
-          An
-        </Chip>
-        <Chip selected={!value} onClick={() => onChange(false)}>
-          Aus
-        </Chip>
-      </span>
-    </div>
-  )
-}
 
 /** "Mein Farbtyp": show, change by hand, switch its effect off, delete. */
 export function ColorTypePage() {
