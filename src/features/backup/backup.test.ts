@@ -51,7 +51,24 @@ async function fill(db: ClaudiaDB) {
     },
     1000,
   )
-  await wearRepo(db).log([id], '2026-11-24', 2000)
+  const logId = await wearRepo(db).log([id], '2026-11-24', 2000)
+  await db.wearLogs.update(logId!, { note: 'Kino mit Lena', photoIds: [await images.put(new Blob([new Uint8Array([10, 11])], { type: 'image/jpeg' }))] })
+  await db.trips.add({
+    id: 't1',
+    createdAt: 1,
+    name: 'Lissabon',
+    place: { name: 'Lissabon', lat: 38.7, lon: -9.1 },
+    start: '2026-12-10',
+    end: '2026-12-12',
+    outfitsPerDay: 1,
+    occasions: ['alltag'],
+    packItems: [{ text: 'Ladekabel', done: false }],
+    packedItemIds: [id],
+    washedItemIds: [],
+    doneReminders: ['wash'],
+  })
+  await db.plans.add({ id: 'p1', createdAt: 1, date: '2026-12-10', items: { bottom: id }, occasion: 'alltag', tripId: 't1', source: 'trip' })
+  await settingsRepo(db).set('packTemplate', ['Ladekabel', 'Kulturbeutel'])
   await db.outfits.add({ id: 'o1', createdAt: 3000, items: { top: id }, source: 'manual', saved: true })
   await settingsRepo(db).set('avatar', { kind: 'photo', imageId: await images.put(new Blob([new Uint8Array([9])], { type: 'image/jpeg' })) })
   await settingsRepo(db).set('notWornDays', 45)
@@ -72,7 +89,7 @@ test('export → import restores the same data and image bytes', async () => {
   await settingsRepo(target).set('onboarded', true)
   await importBackup(target, zip)
 
-  for (const table of ['items', 'outfits', 'wearLogs', 'feedback', 'chat'] as const)
+  for (const table of ['items', 'outfits', 'wearLogs', 'feedback', 'chat', 'trips', 'plans'] as const)
     expect(await target[table].toArray()).toEqual(await source[table].toArray())
 
   const item = (await target.items.toArray())[0]!
@@ -92,7 +109,11 @@ test('export → import restores the same data and image bytes', async () => {
   expect(await settingsRepo(target).get('apiKeySet')).toBeUndefined()
   expect(await settingsRepo(target).get('onboarded')).toBe(true)
   expect(await target.jobs.count()).toBe(0)
-  expect(await target.images.count()).toBe(5) // item images + avatar + shop photo in the chat; the job's photo is not exported
+  expect(await target.images.count()).toBe(6) // item images + avatar + shop photo in the chat + memory photo; the job's photo is not exported
+  const memory = (await target.wearLogs.toArray())[0]!
+  expect(memory.note).toBe('Kino mit Lena')
+  expect(await bytes((await target.images.get(memory.photoIds![0]!))?.blob)).toEqual([10, 11])
+  expect(await settingsRepo(target).get('packTemplate')).toEqual(['Ladekabel', 'Kulturbeutel'])
   const avatar = await settingsRepo(target).get<{ imageId: string }>('avatar')
   expect(await bytes((await target.images.get(avatar!.imageId))?.blob)).toEqual([9])
 })
@@ -121,4 +142,13 @@ test('a broken or foreign file changes nothing', async () => {
   incomplete.file('data.json', JSON.stringify({ format: 'claudia-backup', version: 1, items: [], images: { x: 'image/webp' } }))
   await expect(importBackup(target, await incomplete.generateAsync({ type: 'uint8array' }))).rejects.toThrow(/unvollständig/)
   expect(await target.items.count()).toBe(1)
+})
+
+test('a version-1 backup without trips and plans still imports', async () => {
+  await fill(target)
+  const old = new JSZip()
+  old.file('data.json', JSON.stringify({ format: 'claudia-backup', version: 1, exportedAt: 1, items: [], outfits: [], wearLogs: [], feedback: [], settings: [], chat: [], images: {} }))
+  await importBackup(target, await old.generateAsync({ type: 'uint8array' }))
+  expect(await target.trips.count()).toBe(0)
+  expect(await target.plans.count()).toBe(0)
 })

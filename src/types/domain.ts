@@ -189,6 +189,41 @@ export interface WearLog {
   date: string
   itemIds: Id[]
   outfitId?: Id
+  /** memory of the day (Phase 7.3): free text, e.g. where and with whom */
+  note?: string
+  /** memory photos in `images` */
+  photoIds?: Id[]
+}
+
+/** A trip (Phase 7): dates are local days (YYYY-MM-DD) like WearLog.date, so the indices sort. */
+export interface Trip {
+  id: Id
+  createdAt: number
+  name: string
+  place: { name: string; lat: number; lon: number }
+  start: string
+  end: string
+  outfitsPerDay: number
+  occasions: Id[]
+  /** her own packing points */
+  packItems: { text: string; done: boolean }[]
+  /** wardrobe pieces ticked off on the packing list */
+  packedItemIds: Id[]
+  /** "ist sauber" on the wash reminder */
+  washedItemIds: Id[]
+  /** reminder cards she finished or swiped away */
+  doneReminders: ('wash' | 'pack')[]
+}
+
+/** An outfit planned for a day (Phase 7), alone or as part of a trip. */
+export interface Plan {
+  id: Id
+  createdAt: number
+  date: string
+  items: OutfitItems
+  occasion?: Id
+  tripId?: Id
+  source: 'trip' | 'lookbook' | 'combine' | 'suggestion'
 }
 
 export interface Feedback {

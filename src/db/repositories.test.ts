@@ -34,11 +34,11 @@ async function addShirt(): Promise<string> {
   return itemsRepo(db).add(item, 1000)
 }
 
-test('schema v1 has every table from the data model', () => {
+test('schema v2 has every table from the data model', () => {
   expect(db.tables.map((t) => t.name).sort()).toEqual(
-    ['chat', 'feedback', 'images', 'items', 'jobs', 'outfits', 'settings', 'wearLogs'],
+    ['chat', 'feedback', 'images', 'items', 'jobs', 'outfits', 'plans', 'settings', 'trips', 'wearLogs'],
   )
-  expect(db.verno).toBe(1)
+  expect(db.verno).toBe(2)
 })
 
 test('stores items and image blobs', async () => {

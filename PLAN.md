@@ -130,7 +130,7 @@ Annahmen (beim jeweiligen Schritt prüfen, Ergebnis in SPEC 0):
 
 ### Datenmodell und Erinnerungen an getragene Tage
 
-- [ ] 7.2 Dexie Version 2 mit den Tabellen `trips` (`id, start, end`: Name, Ort `{ name, lat, lon }`, Outfits pro Tag, Anlässe, eigene Packpunkte `{ text, done }[]`, abgehakte Teile, „gewaschen“-Häkchen, erledigte Erinnerungen) und `plans` (`id, date, tripId`: Outfit-Teile wie `OutfitItems`, Anlass, Quelle). `WearLog` bekommt `note?` und `photoIds?` (nicht indiziert). Dazu die Einstellung `packTemplate` (gemerkte eigene Packpunkte). Alles geht ins Backup (Round-Trip-Test, auch der Upgrade-Test von v1 auf v2).
+- [x] 7.2 Dexie Version 2 mit den Tabellen `trips` (`id, start, end`: Name, Ort `{ name, lat, lon }`, Outfits pro Tag, Anlässe, eigene Packpunkte `{ text, done }[]`, abgehakte Teile, „gewaschen“-Häkchen, erledigte Erinnerungen) und `plans` (`id, date, tripId`: Outfit-Teile wie `OutfitItems`, Anlass, Quelle). `WearLog` bekommt `note?` und `photoIds?` (nicht indiziert). Dazu die Einstellung `packTemplate` (gemerkte eigene Packpunkte). Alles geht ins Backup (Round-Trip-Test, auch der Upgrade-Test von v1 auf v2).
 - [ ] 7.3 Erinnerung an einen getragenen Tag: Am Tragen-Eintrag kann sie Fotos (Kamera oder Galerie, verkleinert wie Teile-Fotos, Tabelle `images`) und eine freie Notiz anhängen, etwa wo und mit wem. Einstieg über den Kalender und direkt nach „Heute anziehen“ („Foto oder Notiz dazu?“, überspringbar). Löschen mit zweitem Tipp.
 
 ### Kalender

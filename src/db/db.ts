@@ -1,5 +1,5 @@
 import { Dexie, type EntityTable } from 'dexie'
-import type { ChatMessage, Feedback, Item, Job, Outfit, SettingEntry, StoredImage, WearLog } from '../types/domain'
+import type { ChatMessage, Feedback, Item, Job, Outfit, Plan, SettingEntry, StoredImage, Trip, WearLog } from '../types/domain'
 
 export type ClaudiaDB = Dexie & {
   items: EntityTable<Item, 'id'>
@@ -10,6 +10,8 @@ export type ClaudiaDB = Dexie & {
   jobs: EntityTable<Job, 'id'>
   settings: EntityTable<SettingEntry, 'key'>
   chat: EntityTable<ChatMessage, 'id'>
+  trips: EntityTable<Trip, 'id'>
+  plans: EntityTable<Plan, 'id'>
 }
 
 export function openDb(name = 'claudia'): ClaudiaDB {
@@ -25,6 +27,8 @@ export function openDb(name = 'claudia'): ClaudiaDB {
     settings: 'key',
     chat: 'id, createdAt',
   })
+  // Phase 7: new tables only, nothing to migrate (new WearLog fields are not indexed)
+  db.version(2).stores({ trips: 'id, start, end', plans: 'id, date, tripId' })
   return db
 }
 

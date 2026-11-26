@@ -2,13 +2,14 @@ import JSZip from 'jszip'
 import type { ClaudiaDB } from '../../db/db'
 import { BackupError } from '../../lib/errors'
 import type { Avatar } from '../tryon/avatar'
-import type { ChatMessage, Feedback, Id, Item, Outfit, SettingEntry, WearLog } from '../../types/domain'
+import type { ChatMessage, Feedback, Id, Item, Outfit, Plan, SettingEntry, Trip, WearLog } from '../../types/domain'
 
 // Backup = data.json + images/<id>. Secrets (API key) live in a separate database and are never included.
 // Jobs are transient and not included; only images referenced by items/outfits/the avatar are, which also drops orphans.
 
 const FORMAT = 'claudia-backup'
-const VERSION = 1
+// 2: trips, plans and memory photos (Phase 7); an older app refuses such a file instead of dropping them
+const VERSION = 2
 /** UI flags that describe this device, not the wardrobe. */
 const DEVICE_SETTINGS = new Set(['apiKeySet', 'onboarded', 'weather', 'dayTarget'])
 
@@ -22,18 +23,23 @@ interface BackupData {
   feedback: Feedback[]
   settings: SettingEntry[]
   chat: ChatMessage[]
+  /** since version 2 */
+  trips?: Trip[]
+  plans?: Plan[]
   /** image id → MIME type */
   images: Record<Id, string>
 }
 
 export async function exportBackup(db: ClaudiaDB, now: number): Promise<Uint8Array> {
-  const [items, outfits, wearLogs, feedback, settings, chat] = await Promise.all([
+  const [items, outfits, wearLogs, feedback, settings, chat, trips, plans] = await Promise.all([
     db.items.toArray(),
     db.outfits.toArray(),
     db.wearLogs.toArray(),
     db.feedback.toArray(),
     db.settings.toArray(),
     db.chat.toArray(),
+    db.trips.toArray(),
+    db.plans.toArray(),
   ])
   const avatar = settings.find((s) => s.key === 'avatar')?.value as Avatar | undefined
   const imageIds = [
@@ -41,6 +47,7 @@ export async function exportBackup(db: ClaudiaDB, now: number): Promise<Uint8Arr
     ...outfits.flatMap((o) => (o.tryOnImageId ? [o.tryOnImageId] : [])),
     ...(avatar?.kind === 'photo' ? [avatar.imageId] : []),
     ...chat.flatMap((m) => (m.newPiece ? [m.newPiece.thumbnailId] : [])),
+    ...wearLogs.flatMap((l) => l.photoIds ?? []),
   ]
   const zip = new JSZip()
   const images: Record<Id, string> = {}
@@ -59,6 +66,8 @@ export async function exportBackup(db: ClaudiaDB, now: number): Promise<Uint8Arr
     feedback,
     settings: settings.filter((s) => !DEVICE_SETTINGS.has(s.key)),
     chat,
+    trips,
+    plans,
     images,
   }
   zip.file('data.json', JSON.stringify(data))
@@ -88,15 +97,18 @@ export async function importBackup(db: ClaudiaDB, file: Blob | Uint8Array): Prom
     }),
   )
 
-  await db.transaction('rw', [db.items, db.images, db.outfits, db.wearLogs, db.feedback, db.settings, db.chat, db.jobs], async () => {
+  const tables = [db.items, db.images, db.outfits, db.wearLogs, db.feedback, db.settings, db.chat, db.jobs, db.trips, db.plans]
+  await db.transaction('rw', tables, async () => {
     const keep = (await db.settings.toArray()).filter((s) => DEVICE_SETTINGS.has(s.key))
-    await Promise.all([db.items, db.images, db.outfits, db.wearLogs, db.feedback, db.settings, db.chat, db.jobs].map((t) => t.clear()))
+    await Promise.all(tables.map((t) => t.clear()))
     await db.images.bulkAdd(images)
     await db.items.bulkAdd(data.items)
     await db.outfits.bulkAdd(data.outfits ?? [])
     await db.wearLogs.bulkAdd(data.wearLogs ?? [])
     await db.feedback.bulkAdd(data.feedback ?? [])
     await db.chat.bulkAdd(data.chat ?? [])
+    await db.trips.bulkAdd(data.trips ?? [])
+    await db.plans.bulkAdd(data.plans ?? [])
     await db.settings.bulkPut([...(data.settings ?? []).filter((s) => !DEVICE_SETTINGS.has(s.key)), ...keep])
   })
   return { items: data.items.length }
