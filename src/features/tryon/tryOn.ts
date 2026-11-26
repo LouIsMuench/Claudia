@@ -4,6 +4,7 @@ import { newId } from '../../lib/id'
 import type { ImagePrice } from '../../services/openrouter/client'
 import type { Id, Item, Outfit, OutfitItems } from '../../types/domain'
 import type { Avatar } from './avatar'
+import { tryOnNotesBlock, type Note } from '../memory/notes'
 import template from './tryOnPrompt.md?raw'
 
 /** Order and wording of the garment references; at most 4 garments + avatar = 5 images (SPEC 8). */
@@ -46,11 +47,15 @@ const PERSON = {
     'There is no photo of the person. Show a neutral, faceless, light-grey fashion mannequin figure with a natural adult female body shape, standing straight, arms relaxed at the sides.',
 }
 
-export function tryOnPrompt(avatar: Avatar['kind'], garmentLabels: readonly string[]) {
+/** The fixed prompt with person and garments filled in; her try-on notes come after the rules. */
+export function tryOnPrompt(avatar: Avatar['kind'], garmentLabels: readonly string[], notes: Note[] = []) {
   const first = avatar === 'photo' ? 2 : 1
-  return template
-    .replace('{{PERSON}}', PERSON[avatar])
-    .replace('{{GARMENTS}}', garmentLabels.map((l, i) => `- Reference image ${first + i}: ${l}`).join('\n'))
+  return (
+    template
+      .replace('{{PERSON}}', PERSON[avatar])
+      .replace('{{GARMENTS}}', garmentLabels.map((l, i) => `- Reference image ${first + i}: ${l}`).join('\n'))
+      .trimEnd() + tryOnNotesBlock(notes)
+  )
 }
 
 // shortcut: token-priced models (Gemini, GPT-image) do not state tokens per image in the price list; Google lists

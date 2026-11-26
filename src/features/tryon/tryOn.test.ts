@@ -30,6 +30,17 @@ test('pieces: the belt goes along with a bottom and gives way first, then the la
   expect(tryOnPieces({ top: 't', bottom: 'b', shoes: 's', belt: 'g', layer: 'l', outerwear: 'j' }, more).map((p) => p.item.id)).toEqual(['t', 'b', 's', 'j'])
 })
 
+test('prompt: try-on notes come after the rules, chat notes do not', () => {
+  const notes = [
+    { id: 'a', text: 'Haare offen lassen', target: 'anprobe' as const, createdAt: 1 },
+    { id: 'b', text: 'Nie Röcke zur Uni', target: 'chat' as const, createdAt: 2 },
+  ]
+  const p = tryOnPrompt('photo', ['top'], notes)
+  expect(p.indexOf('Haare offen lassen')).toBeGreaterThan(p.indexOf('Rules:'))
+  expect(p).not.toContain('Röcke')
+  expect(tryOnPrompt('photo', ['top'])).not.toMatch(/wishes/)
+})
+
 test('prompt numbers the references after the avatar photo, or from 1 for the placeholder', () => {
   const withPhoto = tryOnPrompt('photo', ['top', 'shoes'])
   expect(withPhoto).toContain('Reference image 1 shows the person')

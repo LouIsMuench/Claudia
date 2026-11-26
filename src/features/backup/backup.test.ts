@@ -57,6 +57,8 @@ async function fill(db: ClaudiaDB) {
   await settingsRepo(db).set('notWornDays', 45)
   await settingsRepo(db).set('profile', PROFILE)
   await settingsRepo(db).set('profileInEngine', false)
+  await settingsRepo(db).set('claudiaNotes', [{ id: 'n', text: 'Zur Uni nie Röcke', target: 'chat', createdAt: 1 }])
+  await settingsRepo(db).set('tuning', { hoodie: 1.5 })
   await settingsRepo(db).set('apiKeySet', true)
   await jobsRepo(db).add(new Blob(['pending photo']), 4000)
 }
@@ -83,6 +85,8 @@ test('export → import restores the same data and image bytes', async () => {
   expect(await settingsRepo(target).get('notWornDays')).toBe(45)
   expect(await settingsRepo(target).get('profile')).toEqual(PROFILE)
   expect(await settingsRepo(target).get('profileInEngine')).toBe(false)
+  expect(await settingsRepo(target).get('claudiaNotes')).toEqual([{ id: 'n', text: 'Zur Uni nie Röcke', target: 'chat', createdAt: 1 }])
+  expect(await settingsRepo(target).get('tuning')).toEqual({ hoodie: 1.5 })
   expect(await settingsRepo(target).get('apiKeySet')).toBeUndefined()
   expect(await settingsRepo(target).get('onboarded')).toBe(true)
   expect(await target.jobs.count()).toBe(0)

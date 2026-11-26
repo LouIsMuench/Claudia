@@ -66,4 +66,7 @@ test('buildMessages: system prompt, recent history, context with the question la
   expect(msgs[2]!.role).toBe('assistant')
   expect(msgs.at(-1)!.content).toBe('Kontext:\n{"teile":[]}\n\nFrage: Was ziehe ich an?')
   expect(systemPrompt).toContain('Claudia')
+  const withNotes = buildMessages('{}', [], 'x', [{ id: 'a', text: 'Zur Uni nie Röcke', target: 'chat', createdAt: 1 }])
+  expect(String(withNotes[0]!.content).startsWith(systemPrompt)).toBe(true)
+  expect(withNotes[0]!.content).toContain('- Zur Uni nie Röcke')
 })

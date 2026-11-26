@@ -2,6 +2,7 @@
 import { rolesOf } from '../../engine/filters'
 import { chatJson, type ChatMessage as ApiMessage } from '../../services/openrouter/client'
 import type { ChatMessage, Id, Item, OutfitItems } from '../../types/domain'
+import { chatNotesBlock, type Note } from '../memory/notes'
 import systemPrompt from './systemPrompt.md?raw'
 
 export { systemPrompt }
@@ -72,10 +73,10 @@ export function validateAnswer(json: unknown, items: Item[]): Answer {
   return { text, outfits }
 }
 
-/** The conversation for the API: system prompt, earlier turns, then the context and the new question. */
-export function buildMessages(context: string, history: ChatMessage[], question: string): ApiMessage[] {
+/** The conversation for the API: fixed system prompt (+ her notes), earlier turns, then the context and the new question. */
+export function buildMessages(context: string, history: ChatMessage[], question: string, notes: Note[] = []): ApiMessage[] {
   return [
-    { role: 'system', content: systemPrompt },
+    { role: 'system', content: systemPrompt + chatNotesBlock(notes) },
     ...history.slice(-HISTORY_MESSAGES).map((m): ApiMessage => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text })),
     { role: 'user', content: `Kontext:\n${context}\n\nFrage: ${question}` },
   ]
@@ -84,11 +85,11 @@ export function buildMessages(context: string, history: ChatMessage[], question:
 export async function askClaudia(
   key: string,
   model: string,
-  opts: { context: string; history: ChatMessage[]; question: string; items: Item[] },
+  opts: { context: string; history: ChatMessage[]; question: string; items: Item[]; notes?: Note[] },
 ): Promise<Answer & { cost?: number }> {
   const { json, cost } = await chatJson(key, {
     model,
-    messages: buildMessages(opts.context, opts.history, opts.question),
+    messages: buildMessages(opts.context, opts.history, opts.question, opts.notes),
     schemaName: 'claudia_answer',
     schema: answerSchema,
     // reasoning models spend part of the budget on hidden thinking (~600 tokens seen live); 800 cut answers off

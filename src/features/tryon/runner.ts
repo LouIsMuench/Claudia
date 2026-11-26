@@ -7,6 +7,7 @@ import { generateImage } from '../../services/openrouter/client'
 import { addCost } from '../../services/openrouter/costs'
 import { getApiKey, getModels } from '../../services/openrouter/settings'
 import type { Id, Item, Outfit, OutfitItems } from '../../types/domain'
+import { sanitizeNotes } from '../memory/notes'
 import { avatarId, avatarRepo } from './avatar'
 import { attachTryOn, tryOnPieces, tryOnPrompt } from './tryOn'
 
@@ -71,7 +72,7 @@ export async function startRun(items: OutfitItems, byId: ReadonlyMap<Id, Item>, 
     const { image: model } = await getModels()
     const { blob, cost } = await generateImage(apiKey, {
       model,
-      prompt: tryOnPrompt(avatar.kind, pieces.map((p) => p.label)),
+      prompt: tryOnPrompt(avatar.kind, pieces.map((p) => p.label), sanitizeNotes((await db.settings.get('claudiaNotes'))?.value)),
       references,
       aspectRatio: '2:3',
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(TIMEOUT_MS)]),
