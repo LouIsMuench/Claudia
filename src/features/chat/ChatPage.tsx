@@ -80,18 +80,7 @@ export function ChatPage() {
 
   return (
     <Page title="Claudia">
-      <div className="mb-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-        <Chip selected={!occasion} onClick={() => setOccasion(undefined)}>
-          Egal
-        </Chip>
-        {occasions?.map((o) => (
-          <Chip key={o.id} selected={occasion === o.id} onClick={() => setOccasion(occasion === o.id ? undefined : o.id)}>
-            {o.label}
-          </Chip>
-        ))}
-      </div>
-
-      <div className="flex flex-col gap-3 px-4 pb-[calc(10rem+env(safe-area-inset-bottom))]">
+      <div className="flex flex-col gap-3 px-4 pb-[calc(13rem+env(safe-area-inset-bottom))]">
         {messages.length === 0 && (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
             <ClaudiaAvatar className="size-14" />
@@ -158,26 +147,36 @@ export function ChatPage() {
         <div ref={end} />
       </div>
 
-      <form
-        onSubmit={onSubmit}
-        className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] mx-auto flex w-full max-w-xl gap-2 bg-bg/95 px-4 py-2 backdrop-blur"
-      >
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Frag Claudia …"
-          aria-label="Frage an Claudia"
-          enterKeyHint="send"
-          className="min-h-12 flex-1 rounded-full border border-border bg-surface px-4"
-        />
-        <button
-          type="submit"
-          disabled={busy || !input.trim()}
-          className="min-h-12 rounded-full bg-accent px-5 font-medium text-on-accent shadow-soft active:scale-[0.98] disabled:opacity-40"
-        >
-          Senden
-        </button>
-      </form>
+      {/* occasion chips and input together above the navigation, in thumb reach */}
+      <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] mx-auto w-full max-w-xl bg-bg/95 pt-2 backdrop-blur">
+        <div className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          <Chip selected={!occasion} onClick={() => setOccasion(undefined)}>
+            Egal
+          </Chip>
+          {occasions?.map((o) => (
+            <Chip key={o.id} selected={occasion === o.id} onClick={() => setOccasion(occasion === o.id ? undefined : o.id)}>
+              {o.label}
+            </Chip>
+          ))}
+        </div>
+        <form onSubmit={onSubmit} className="flex gap-2 px-4 py-2">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Frag Claudia …"
+            aria-label="Frage an Claudia"
+            enterKeyHint="send"
+            className="min-h-12 flex-1 rounded-full border border-border bg-surface px-4"
+          />
+          <button
+            type="submit"
+            disabled={busy || !input.trim()}
+            className="min-h-12 rounded-full bg-accent px-5 font-medium text-on-accent shadow-soft active:scale-[0.98] disabled:opacity-40"
+          >
+            Senden
+          </button>
+        </form>
+      </div>
       <Toast text={toast} />
     </Page>
   )

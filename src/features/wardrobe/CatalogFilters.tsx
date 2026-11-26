@@ -28,39 +28,11 @@ export function CatalogFilters({ items, value, onChange }: { items: Item[]; valu
   const set = (patch: Partial<CatalogFilter>) => onChange({ ...value, ...patch })
   const count = activeFilterCount(value)
 
+  // fixed above the bottom navigation: the rows sit where the thumb is; the filter panel opens upwards
   return (
-    <div className="mt-4">
-      <div className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-        <Chip selected={!value.slot} onClick={() => set({ slot: undefined, category: undefined })}>
-          Alle
-        </Chip>
-        {slots.map((s) => (
-          <Chip key={s} selected={value.slot === s} onClick={() => set({ slot: value.slot === s ? undefined : s, category: undefined })}>
-            {SLOT_LABELS[s]}
-          </Chip>
-        ))}
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium ${count ? 'border-accent text-accent' : 'border-border text-muted'}`}
-        >
-          Filter{count ? ` (${count})` : ''}
-        </button>
-      </div>
-
-      {categories.length > 1 && (
-        <div className="mt-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-          {categories.map((c) => (
-            <Chip key={c} selected={value.category === c} onClick={() => set({ category: value.category === c ? undefined : c })}>
-              {CATEGORY_LABELS[c]}
-            </Chip>
-          ))}
-        </div>
-      )}
-
+    <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 mx-auto w-full max-w-xl bg-bg/95 pt-2 backdrop-blur">
       {open && (
-        <div className="mx-4 mt-3 space-y-4 rounded-card bg-surface p-4 shadow-soft">
+        <div className="mx-4 mb-2 max-h-[55dvh] space-y-4 overflow-y-auto rounded-card bg-surface p-4 shadow-soft">
           <Group label="Schnell">
             <Chip selected={!!value.notWorn} onClick={() => set({ notWorn: !value.notWorn || undefined })}>
               Lange nicht getragen
@@ -114,6 +86,35 @@ export function CatalogFilters({ items, value, onChange }: { items: Item[]; valu
           )}
         </div>
       )}
+      {categories.length > 1 && (
+        <div className="mb-1 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          {categories.map((c) => (
+            <Chip key={c} selected={value.category === c} onClick={() => set({ category: value.category === c ? undefined : c })}>
+              {CATEGORY_LABELS[c]}
+            </Chip>
+          ))}
+        </div>
+      )}
+
+      <div className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium ${count ? 'border-accent text-accent' : 'border-border text-muted'}`}
+        >
+          Filter{count ? ` (${count})` : ''}
+        </button>
+        <Chip selected={!value.slot} onClick={() => set({ slot: undefined, category: undefined })}>
+          Alle
+        </Chip>
+        {slots.map((s) => (
+          <Chip key={s} selected={value.slot === s} onClick={() => set({ slot: value.slot === s ? undefined : s, category: undefined })}>
+            {SLOT_LABELS[s]}
+          </Chip>
+        ))}
+      </div>
+
     </div>
   )
 }

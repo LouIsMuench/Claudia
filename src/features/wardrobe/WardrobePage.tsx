@@ -50,14 +50,14 @@ export function WardrobePage() {
         <>
           <CatalogFilters items={items} value={filter} onChange={setFilter} />
           {shown.length === 0 ? (
-            <div className="px-6 py-10 text-center text-muted">
+            <div className="px-6 pt-10 pb-28 text-center text-muted">
               <p>Dazu finde ich nichts in deinem Schrank.</p>
               <button type="button" onClick={() => setFilter({})} className="mt-2 min-h-11 text-accent underline">
                 Alle Teile zeigen
               </button>
             </div>
           ) : (
-            <ul className="grid grid-cols-2 gap-3 p-4 min-[480px]:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-3 p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] min-[480px]:grid-cols-3">
               {shown.map((item) => (
                 <li key={item.id}>
                   <Link to={`/schrank/${item.id}`} className="relative block active:scale-[0.98]">
