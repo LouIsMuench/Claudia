@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { db } from '../../db/db'
+import { nearDuplicates } from '../../engine/duplicates'
 import { outfitsWith, type Suggestion } from '../../engine/recommend'
 import { BlockedError, OfflineError } from '../../lib/errors'
 import { CATEGORY_LABELS } from '../../lib/labels'
@@ -28,6 +29,7 @@ interface Result {
   candidate: Item
   outfits: Suggestion[]
   similar: Item[]
+  duplicates: Item[]
 }
 
 type State =
@@ -64,7 +66,9 @@ async function analyse(file: File, onStep: (text: string) => void): Promise<Resu
   const notWornDays = (await db.settings.get('notWornDays'))?.value
   const ctx = { now, longUnwornDays: typeof notWornDays === 'number' ? notWornDays : NOT_WORN_DAYS_DEFAULT, ...(await engineSettings(db)) }
   const outfits = outfitsWith(items, candidate, ctx)
-  return { photo, url, draft, aiRaw: json, candidate, outfits, similar: similarItems(items, candidate) }
+  const duplicates = nearDuplicates(candidate, items)
+  const similar = similarItems(items, candidate).filter((i) => !duplicates.includes(i))
+  return { photo, url, draft, aiRaw: json, candidate, outfits, similar, duplicates }
 }
 
 export function ShopCheckPage() {
@@ -150,9 +154,16 @@ export function ShopCheckPage() {
           </div>
         </div>
 
+        {r.duplicates.length > 0 && (
+          <section className="rounded-card bg-surface p-3 shadow-soft">
+            <h2 className="mb-2 font-semibold">Du hast schon fast das Gleiche</h2>
+            <ItemThumbs items={r.duplicates} />
+          </section>
+        )}
+
         <div className="flex items-start gap-2">
           <ClaudiaAvatar className="size-8 shrink-0" />
-          <p className="rounded-card rounded-tl-md bg-surface px-4 py-2 shadow-soft">{verdict(r.candidate, r.outfits.length, r.similar.length)}</p>
+          <p className="rounded-card rounded-tl-md bg-surface px-4 py-2 shadow-soft">{verdict(r.candidate, r.outfits.length, r.similar.length, r.duplicates.length > 0)}</p>
         </div>
 
         {r.outfits.length > 0 && (
@@ -171,15 +182,7 @@ export function ShopCheckPage() {
         {r.similar.length > 0 && (
           <section>
             <h2 className="mb-2 font-semibold">Ähnliches im Schrank</h2>
-            <ul className="flex gap-3">
-              {r.similar.map((i) => (
-                <li key={i.id}>
-                  <Link to={`/schrank/${i.id}`} aria-label={CATEGORY_LABELS[i.category]}>
-                    <Cutout imageId={i.thumbnailId} alt={CATEGORY_LABELS[i.category]} className="size-20" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <ItemThumbs items={r.similar} />
           </section>
         )}
 
@@ -194,5 +197,19 @@ export function ShopCheckPage() {
         {pickButtons('Nächstes Teil')}
       </div>
     </Page>
+  )
+}
+
+function ItemThumbs({ items }: { items: Item[] }) {
+  return (
+    <ul className="flex gap-3">
+      {items.map((i) => (
+        <li key={i.id}>
+          <Link to={`/schrank/${i.id}`} aria-label={CATEGORY_LABELS[i.category]}>
+            <Cutout imageId={i.thumbnailId} alt={CATEGORY_LABELS[i.category]} className="size-20" />
+          </Link>
+        </li>
+      ))}
+    </ul>
   )
 }

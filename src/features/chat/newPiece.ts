@@ -1,6 +1,7 @@
 // Shop-check inside the chat: a photographed piece becomes a temporary item Claudia can talk about.
 import { db } from '../../db/db'
 import { imagesRepo } from '../../db/repositories'
+import { nearDuplicates } from '../../engine/duplicates'
 import { piecesOf } from '../../engine/factors'
 import { outfitsWith } from '../../engine/recommend'
 import type { EngineContext } from '../../engine/types'
@@ -43,8 +44,9 @@ export async function photographNewPiece(file: File, onStep: (text: string) => v
 
 const EXAMPLES = 3
 
-/** What the engine says about the piece: good outfits (as for the shop-check page), the best few, similar pieces she owns. */
+/** What the engine says about the piece: good outfits (as for the shop-check page), the best few, near duplicates and similar pieces she owns. */
 export function newPieceFacts(items: Item[], piece: Item, ctx: EngineContext) {
+  const duplicates = nearDuplicates(piece, items).map((i) => i.id)
   const outfits = outfitsWith(
     items.filter((i) => i.status === 'active'),
     piece,
@@ -54,7 +56,10 @@ export function newPieceFacts(items: Item[], piece: Item, ctx: EngineContext) {
     item: piece,
     outfitCount: outfits.length,
     examples: outfits.slice(0, EXAMPLES).map((s) => [...piecesOf(s.pieces), ...(s.pieces.belt ? [s.pieces.belt] : [])].map((i) => i.id)),
-    similar: similarItems(items, piece).map((i) => i.id),
+    similar: similarItems(items, piece)
+      .map((i) => i.id)
+      .filter((id) => !duplicates.includes(id)),
+    duplicates,
   }
 }
 

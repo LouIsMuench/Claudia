@@ -26,7 +26,7 @@ export interface ChatContextInput {
   notes?: Note[]
   tuning?: unknown
   /** a piece she photographed in a shop, with what the engine found for it */
-  newPiece?: { item: Item; outfitCount: number; examples: Id[][]; similar: Id[] }
+  newPiece?: { item: Item; outfitCount: number; examples: Id[][]; similar: Id[]; duplicates: Id[] }
   now: number
 }
 
@@ -56,6 +56,7 @@ export function buildChatContext({ items, occasions, wearLogs, prefs, weather, o
             guteOutfits: newPiece.outfitCount,
             beispiele: newPiece.examples,
             aehnlich: newPiece.similar,
+            fastGleich: newPiece.duplicates,
           },
         }
       : {}),

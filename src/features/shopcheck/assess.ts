@@ -24,7 +24,11 @@ export function similarItems(items: Item[], candidate: Item): Item[] {
     .slice(0, MAX_SIMILAR)
 }
 
-export function verdict(candidate: Item, outfitCount: number, similarCount: number): string {
+export function verdict(candidate: Item, outfitCount: number, similarCount: number, duplicate = false): string {
+  if (duplicate)
+    return outfitCount > 0
+      ? `Du hast schon fast das Gleiche im Schrank. Die ${outfitCount === 1 ? 'Kombi' : `${outfitCount} Kombis`} damit bekommst du also auch so schon – überleg dir gut, ob du es wirklich noch einmal brauchst.`
+      : 'Du hast schon fast das Gleiche im Schrank – das brauchst du eher nicht noch einmal.'
   const similar =
     similarCount === 1 ? ' Du hast aber schon ein ähnliches Teil – brauchst du noch eins?' : similarCount > 1 ? ` Du hast aber schon ${similarCount} ähnliche Teile – brauchst du noch eins?` : ''
   // a belt counts in the outfits with belt-loop trousers it fits (engine outfitsWith)

@@ -126,7 +126,7 @@ Annahmen (beim jeweiligen Schritt prüfen, Ergebnis in SPEC 0):
 
 ### Duplikat-Hinweis
 
-- [ ] 7.1 Engine, testgetrieben: reine Funktion `nearDuplicates(newPiece, items)`. Sie greift bei gleicher Kategorie, Hauptfarbe im Lab-Abstand unter einer Grenze und gleichem Muster. Grenzen als `DUPLICATE` in `weights.ts`. Shop-Check-Seite und Chat zeigen dann zuerst den Hinweis „Du hast schon fast das Gleiche“ mit Vorschaubild, das Fazit wird vorsichtiger. Chat-Kontext `neuesTeil` bekommt `fastGleich`. Tests: ein anderer Ton derselben Farbe gilt nicht als Duplikat, eine andere Kategorie ebenso wenig.
+- [x] 7.1 Engine, testgetrieben: reine Funktion `nearDuplicates(newPiece, items)`. Sie greift bei gleicher Kategorie, Hauptfarbe im Lab-Abstand unter einer Grenze und gleichem Muster. Grenzen als `DUPLICATE` in `weights.ts`. Shop-Check-Seite und Chat zeigen dann zuerst den Hinweis „Du hast schon fast das Gleiche“ mit Vorschaubild, das Fazit wird vorsichtiger. Chat-Kontext `neuesTeil` bekommt `fastGleich`. Tests: ein anderer Ton derselben Farbe gilt nicht als Duplikat, eine andere Kategorie ebenso wenig.
 
 ### Datenmodell und Erinnerungen an getragene Tage
 

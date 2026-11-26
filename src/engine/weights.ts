@@ -153,3 +153,6 @@ export const JACKET = { belowTemp: 16 }
 
 /** Shop-check: an outfit with the new piece counts as sensible from this score on (≈ the better half of the example wardrobe). */
 export const SHOPCHECK = { minScore: 0.65 }
+
+/** Shop-check duplicate hint (Phase 7.1): same category and pattern, main colours at most this Lab distance apart. */
+export const DUPLICATE = { maxDeltaE: 12 }
