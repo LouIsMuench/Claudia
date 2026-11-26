@@ -35,3 +35,8 @@ Vorher: committen, `npm run apk` (oder `npm run dev -- --host` + `adb reverse tc
 - [ ] Mehr → **Was Claudia sich merkt**: Notiz bearbeiten (Tastatur verdeckt das Feld nicht), löschen; Regler in Worten ohne Zahlen, je Regler „Zurücksetzen“, „Alles zurücksetzen“ mit zweitem Tipp.
 - [ ] „Mach alles wieder normal“ im Chat → Vorschlag zum Zurücksetzen, nach „Übernehmen“ ist die Seite leer.
 - [ ] Sichern → Wiederherstellen: Farbtyp, Schalter, Notizen und Regler sind wieder da.
+
+## Heute und Navigation
+
+- [ ] Untere Leiste: Schrank · Kombinieren · **Heute (Mitte)** · Claudia · Mehr; die App startet weiter auf Heute.
+- [ ] Ein Outfit von Heute anprobieren (👗), zurück zu Heute, „Neue Vorschläge“ → kommt dasselbe Outfit wieder, zeigt die Karte das Anprobe-Bild statt der Einzelteile. Mit neuem Avatar-Foto wieder die Einzelteile.

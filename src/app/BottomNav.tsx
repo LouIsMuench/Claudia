@@ -2,9 +2,9 @@ import { NavLink } from 'react-router'
 import { Icon, type IconName } from '../ui/Icon'
 
 const TABS: { to: string; label: string; icon: IconName }[] = [
-  { to: '/', label: 'Heute', icon: 'today' },
   { to: '/schrank', label: 'Schrank', icon: 'wardrobe' },
   { to: '/kombinieren', label: 'Kombinieren', icon: 'combine' },
+  { to: '/', label: 'Heute', icon: 'today' },
   { to: '/claudia', label: 'Claudia', icon: 'chat' },
   { to: '/mehr', label: 'Mehr', icon: 'more' },
 ]

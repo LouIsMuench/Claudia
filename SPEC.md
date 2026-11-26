@@ -411,6 +411,7 @@ Die Engine liefert pro Outfit einen kurzen Begründungstext aus Regeln, z. B. �
 - Claudias Vorschläge als Swipe-Stapel: rechts = gefällt mir, links = nein, hoch = „Ziehe ich heute an“ (WearLog + `lastWornAt`/`wearCount`)
 - Outfit als zusammengesetzte Karte: Oberteil oben, Hose darunter, Schuhe unten, aus Freistellern.
 - Button „Speichern“ fürs Lookbook
+- **[2026-11-26]** Gibt es für ein vorgeschlagenes Outfit schon ein Anprobe-Bild mit dem aktuellen Avatar (gleiche Teile, gleiche Regel wie der Anprobe-Cache), zeigt die Karte dieses Bild statt der Freisteller. Die Knöpfe ✕ / ↑ / ♥ machen dasselbe wie Wischen nach links / oben / rechts (für eine Hand und Barrierefreiheit), ☆ speichert ins Lookbook, 👗 öffnet die Anprobe.
 
 ### 6.4 Selbst kombinieren
 
@@ -458,7 +459,7 @@ Gespeicherte Outfits, filterbar nach Anlass, mit Anprobe-Bild, falls vorhanden.
 
 ## 10. UI/UX
 
-- Mobile-first, Bottom-Navigation: **Heute · Schrank · Kombinieren · Claudia · Mehr** (Lookbook, Shop-Check, Einstellungen, Backup)
+- Mobile-first, Bottom-Navigation: **Schrank · Kombinieren · Heute · Claudia · Mehr** (Heute in der Mitte, bleibt Startseite; Wunsch des Nutzers 2026-11-26) (Lookbook, Shop-Check, Einstellungen, Backup)
 - Hell und dunkel, große Touch-Flächen, flüssige Swipe-Animationen
 - Freisteller auf ruhigem, leicht getöntem Hintergrund mit weichem Schatten
 - Leere Zustände mit klarer nächster Aktion („Fotografiere dein erstes Teil“)

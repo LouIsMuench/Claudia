@@ -2,10 +2,11 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { db } from '../../db/db'
-import { feedbackRepo, outfitsRepo, settingsRepo, wearRepo } from '../../db/repositories'
+import { feedbackRepo, outfitKey, outfitsRepo, settingsRepo, wearRepo } from '../../db/repositories'
 import type { Suggestion } from '../../engine/recommend'
 import { jacketHint } from '../../engine/recommend'
 import { localDay } from '../../lib/format'
+import { avatarId, avatarRepo } from '../tryon/avatar'
 import { tryOnLink } from '../tryon/tryOn'
 import { Chip } from '../../ui/Chip'
 import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
@@ -51,6 +52,13 @@ export function TodayPage() {
   const ready = weather.place !== undefined && !weather.pending
   const { stack, pop } = useStack(occasion, engineWeather, ready, refresh)
   const hint = items && jacketHint(items, engineWeather)
+  // try-on images already made on her current avatar, by outfit key (same cache rule as the try-on page)
+  const avatar = useLiveQuery(() => avatarRepo(db).get())
+  const tryOns = useLiveQuery(async () => {
+    const aId = avatar ? avatarId(avatar) : undefined
+    const rows = aId ? await db.outfits.filter((o) => !!o.tryOnImageId && o.tryOnMeta?.avatarId === aId).toArray() : []
+    return new Map(rows.map((o) => [outfitKey(o.items), o.tryOnImageId!]))
+  }, [avatar])
   const occasionLabel = occasions?.find((o) => o.id === occasion)?.label
 
   const say = (text: string) => {
@@ -121,7 +129,9 @@ export function TodayPage() {
             </button>
           </div>
         ) : (
-          stack && <SwipeStack suggestions={stack.suggestions} onSwipe={onSwipe} onSave={onSave} onTryOn={(s) => void navigate(tryOnLink(outfitItems(s), 'claudia'))} />
+          stack && <SwipeStack suggestions={stack.suggestions} onSwipe={onSwipe} onSave={onSave} onTryOn={(s) => void navigate(tryOnLink(outfitItems(s), 'claudia'))}
+              tryOnImageOf={(s) => tryOns?.get(outfitKey(outfitItems(s)))}
+            />
         )}
       </div>
       <Toast text={toast} />

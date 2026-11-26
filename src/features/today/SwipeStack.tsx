@@ -1,8 +1,10 @@
 import { animate, motion, useMotionValue, useTransform, type PanInfo } from 'motion/react'
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import type { Suggestion } from '../../engine/recommend'
 import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
 import { OutfitCard } from '../../ui/OutfitCard'
+import { useImageUrl } from '../../ui/useImageUrl'
+import type { Id } from '../../types/domain'
 import { suggestionKey } from './useStack'
 
 export type Verdict = 'like' | 'dislike' | 'wearToday'
@@ -29,7 +31,29 @@ function Stamp({ text, className, opacity }: { text: string; className: string; 
   )
 }
 
-function TopCard({ suggestion, onDone, flyRef }: { suggestion: Suggestion; onDone: (v: Verdict) => void; flyRef: RefObject<Fly | null> }) {
+/** The outfit as a try-on image on her avatar if one was made already, else assembled from the cutouts. */
+function SuggestionCard({ suggestion, tryOnImageId, className = '', children }: { suggestion: Suggestion; tryOnImageId?: Id; className?: string; children?: ReactNode }) {
+  const url = useImageUrl(tryOnImageId)
+  if (!url) return <OutfitCard pieces={suggestion.pieces} className={className}>{children}</OutfitCard>
+  return (
+    <div className={`flex flex-col gap-1 overflow-hidden rounded-card bg-surface-2 p-2 ${className}`}>
+      <img src={url} alt="Du im Outfit" draggable={false} className="min-h-0 flex-1 rounded-2xl object-contain" />
+      {children}
+    </div>
+  )
+}
+
+function TopCard({
+  suggestion,
+  tryOnImageId,
+  onDone,
+  flyRef,
+}: {
+  suggestion: Suggestion
+  tryOnImageId?: Id
+  onDone: (v: Verdict) => void
+  flyRef: RefObject<Fly | null>
+}) {
   const x = useMotionValue(0)
   const y = useMotionValue(0)
   const rotate = useTransform(x, [-250, 250], [-14, 14])
@@ -69,12 +93,12 @@ function TopCard({ suggestion, onDone, flyRef }: { suggestion: Suggestion; onDon
       style={{ x, y, rotate, touchAction: 'none' }}
       className="absolute inset-0 cursor-grab will-change-transform active:cursor-grabbing"
     >
-      <OutfitCard pieces={suggestion.pieces} className="size-full shadow-soft">
+      <SuggestionCard suggestion={suggestion} tryOnImageId={tryOnImageId} className="size-full shadow-soft">
         <p className="mt-1 flex shrink-0 items-center gap-2 rounded-2xl bg-surface/90 px-3 py-2 text-sm">
           <ClaudiaAvatar className="size-7 shrink-0" />
           {suggestion.reason}
         </p>
-      </OutfitCard>
+      </SuggestionCard>
       <Stamp text="Gefällt mir" opacity={like} className="top-5 left-5 -rotate-12 border-emerald-600 text-emerald-700" />
       <Stamp text="Nein" opacity={nope} className="top-5 right-5 rotate-12 border-rose-600 text-rose-700" />
       <Stamp text="Ziehe ich an" opacity={wear} className="top-1/3 left-1/2 -translate-x-1/2 border-accent text-accent" />
@@ -88,14 +112,17 @@ const BUTTONS: { v: Verdict; label: string; icon: string; className: string }[] 
   { v: 'like', label: 'Gefällt mir', icon: '♥', className: 'text-emerald-600' },
 ]
 
-/** Claudia's suggestions: right = like, left = no, up = "wearing it today". Buttons do the same without swiping. */
+/** Claudia's suggestions: right = like, left = no, up = "wearing it today". ✕ / ↑ / ♥ do the same without swiping. */
 export function SwipeStack({
   suggestions,
   onSwipe,
   onSave,
   onTryOn,
+  tryOnImageOf,
 }: {
   suggestions: Suggestion[]
+  /** id of an existing try-on image of this outfit on her current avatar */
+  tryOnImageOf: (s: Suggestion) => Id | undefined
   onSwipe: (s: Suggestion, v: Verdict) => void
   onSave: (s: Suggestion) => void
   onTryOn: (s: Suggestion) => void
@@ -108,10 +135,10 @@ export function SwipeStack({
       <div className="relative mx-4 min-h-0 flex-1">
         {next && (
           <div className="absolute inset-0 scale-[0.95] opacity-70">
-            <OutfitCard pieces={next.pieces} className="size-full" />
+            <SuggestionCard suggestion={next} tryOnImageId={tryOnImageOf(next)} className="size-full" />
           </div>
         )}
-        <TopCard key={suggestionKey(top)} suggestion={top} flyRef={flyRef} onDone={(v) => onSwipe(top, v)} />
+        <TopCard key={suggestionKey(top)} suggestion={top} tryOnImageId={tryOnImageOf(top)} flyRef={flyRef} onDone={(v) => onSwipe(top, v)} />
       </div>
       <div className="flex shrink-0 items-center justify-center gap-4 py-3">
         {BUTTONS.map((b) => (
