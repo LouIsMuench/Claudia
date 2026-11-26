@@ -5,7 +5,7 @@ import { piecesOf } from '../../engine/factors'
 import { outfitsWith } from '../../engine/recommend'
 import type { EngineContext } from '../../engine/types'
 import { newId } from '../../lib/id'
-import { classifyCutout, prepareCutout } from '../../pipeline/appQueue'
+import { addToWardrobe, classifyPhoto } from '../../pipeline/appQueue'
 import { resizePhoto } from '../../pipeline/images'
 import type { ChatMessage, Id, Item } from '../../types/domain'
 import { similarItems } from '../shopcheck/assess'
@@ -15,19 +15,17 @@ export const NEW_PIECE_PREFIX = 'neu-'
 export const isNewPiece = (id: Id) => id.startsWith(NEW_PIECE_PREFIX)
 
 /**
- * Same pipeline as the shop-check page (cut out locally, then the classification call). Only the thumbnail is kept,
- * for the chat history; nothing goes into the wardrobe.
+ * Recognises the piece straight from the photo (no cutting out for a mere assessment). The resized photo is kept with
+ * the message, for the history and for "Gekauft"; nothing goes into the wardrobe until then.
  */
 export async function photographNewPiece(file: File, onStep: (text: string) => void, now: number): Promise<Item> {
   onStep('Ich schaue mir das Foto an …')
   const photo = await resizePhoto(file).catch(() => {
     throw new Error('Das Foto konnte ich nicht öffnen. Versuch es bitte mit einem anderen.')
   })
-  onStep('Ich stelle das Teil frei …')
-  const { cutout, thumbnail } = await prepareCutout(photo)
   onStep('Ich erkenne das Teil …')
-  const { draft } = await classifyCutout(cutout)
-  const thumbnailId = await imagesRepo(db).put(thumbnail)
+  const { draft } = await classifyPhoto(photo)
+  const thumbnailId = await imagesRepo(db).put(photo)
   return {
     ...draft,
     id: `${NEW_PIECE_PREFIX}${newId()}`,
@@ -62,3 +60,12 @@ export function newPieceFacts(items: Item[], piece: Item, ctx: EngineContext) {
 
 /** The piece the conversation is about: the newest one among the messages Claudia still remembers. */
 export const latestNewPiece = (recent: ChatMessage[]) => recent.toReversed().find((m) => m.newPiece)?.newPiece
+
+/** "Gekauft": the photo goes through the normal wardrobe pipeline (cut out, recognised, reviewed); the chat keeps its copy. */
+export async function buyNewPiece(messageId: Id): Promise<void> {
+  const message = await db.chat.get(messageId)
+  const photo = message?.newPiece && (await imagesRepo(db).get(message.newPiece.thumbnailId))
+  if (!message || !photo || message.pieceAdded) return
+  await addToWardrobe(photo)
+  await db.chat.update(messageId, { pieceAdded: true })
+}

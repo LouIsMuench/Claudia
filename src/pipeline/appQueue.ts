@@ -1,11 +1,11 @@
 import { db } from '../db/db'
-import { imagesRepo, settingsRepo } from '../db/repositories'
+import { jobsRepo, imagesRepo, settingsRepo } from '../db/repositories'
 import { BlockedError } from '../lib/errors'
 import { chatJson } from '../services/openrouter/client'
 import { addCost } from '../services/openrouter/costs'
 import { getApiKey, getModels } from '../services/openrouter/settings'
 import { classificationPrompt, classificationSchema, validateDraft } from './classification'
-import { cropCutout, cutoutForVision } from './images'
+import { cropCutout, cutoutForVision, jpegDataUrl } from './images'
 import { createQueue, type QueueSteps } from './queue'
 import { transformersSegmenter } from './segment/transformers'
 
@@ -38,7 +38,18 @@ export async function prepareCutout(photo: Blob) {
 }
 
 /** Vision call for one cutout, validated; the cost goes into the monthly counter. Throws BlockedError without a key. */
-export async function classifyCutout(cutout: Blob) {
+export const classifyCutout = (cutout: Blob) => classify(cutout, 'cutout')
+
+/** Same call on the unprocessed photo: for a quick assessment (shop-check, chat) nothing needs cutting out first. */
+export const classifyPhoto = (photo: Blob) => classify(photo, 'photo')
+
+/** Queues a photo for the wardrobe: cut out, recognised and reviewed like any new photo. */
+export async function addToWardrobe(photo: Blob) {
+  await jobsRepo(db).add(photo, Date.now())
+  void queue.kick()
+}
+
+async function classify(image: Blob, source: 'cutout' | 'photo') {
   const key = await getApiKey()
   if (!key) throw new BlockedError('Zum Erkennen brauche ich deinen API-Key. Trag ihn unter Mehr → Einstellungen ein.')
   const occasions = await settingsRepo(db).occasions()
@@ -48,12 +59,12 @@ export async function classifyCutout(cutout: Blob) {
     schemaName: 'clothing_item',
     schema: classificationSchema(occasions),
     messages: [
-      { role: 'system', content: classificationPrompt(occasions) },
+      { role: 'system', content: classificationPrompt(occasions, source) },
       {
         role: 'user',
         content: [
           { type: 'text', text: 'Beschreibe dieses Kleidungsstück.' },
-          { type: 'image_url', image_url: { url: await cutoutForVision(cutout) } },
+          { type: 'image_url', image_url: { url: source === 'cutout' ? await cutoutForVision(image) : await jpegDataUrl(image, 1024) } },
         ],
       },
     ],

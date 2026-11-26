@@ -249,6 +249,8 @@ export interface ChatMessage {
   changes?: ProposedChange[]
   /** her message: a piece she photographed in a shop (not in the wardrobe); its thumbnail lives in `images` */
   newPiece?: Item
+  /** she tapped "Gekauft": the photo went into the wardrobe queue */
+  pieceAdded?: boolean
   /** Claudia's message: alternatives to look for, opened as a Google search */
   searches?: SearchSuggestion[]
 }

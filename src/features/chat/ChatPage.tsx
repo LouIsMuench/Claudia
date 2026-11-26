@@ -16,10 +16,10 @@ import { useWeather } from '../today/useWeather'
 import { changeText, decideChange } from '../memory/changes'
 import { tryOnLink } from '../tryon/tryOn'
 import { ask, NoKeyError } from './ask'
-import { isNewPiece } from './newPiece'
+import { buyNewPiece, isNewPiece } from './newPiece'
 import { photoSource } from '../../platform'
-import { Cutout } from '../../ui/Cutout'
-import { ModelDownloadHint } from '../../ui/ModelDownloadHint'
+import { useImageUrl } from '../../ui/useImageUrl'
+import { CATEGORY_LABELS } from '../../lib/labels'
 import { MaterialIcon } from '../../ui/MaterialIcon'
 
 const EXAMPLES = ['Was ziehe ich heute an?', 'Was passt zu meiner Lieblingshose?', 'Ich hab ein Date heute Abend – Ideen?']
@@ -137,7 +137,6 @@ export function ChatPage() {
             {step}
           </div>
         )}
-        {busy && <ModelDownloadHint />}
         {error && (
           <div role="alert" className="rounded-card border border-border bg-surface p-3 text-sm">
             {error.text}
@@ -253,7 +252,7 @@ function Message({
   if (message.role === 'user') {
     return (
       <div className="flex max-w-[85%] flex-col items-end gap-1 self-end">
-        {message.newPiece && <Cutout imageId={message.newPiece.thumbnailId} alt="Neues Teil" className="size-32 rounded-card" />}
+        {message.newPiece && <NewPiecePhoto message={message} piece={message.newPiece} />}
         <p className="rounded-card rounded-br-md bg-accent-soft px-4 py-2">{message.text}</p>
       </div>
     )
@@ -359,3 +358,31 @@ function Searches({ searches }: { searches: SearchSuggestion[] }) {
     </div>
   )
 }
+
+/** The shop photo with a clear status: only for the assessment until she taps "Gekauft". */
+function NewPiecePhoto({ message, piece }: { message: ChatMessage; piece: Item }) {
+  const url = useImageUrl(piece.thumbnailId)
+  return (
+    <div className="flex w-56 flex-col gap-1 rounded-card bg-surface p-2 shadow-soft">
+      {url && <img src={url} alt={`Neues Teil: ${CATEGORY_LABELS[piece.category]}`} className="aspect-square w-full rounded-xl object-cover" />}
+      {message.pieceAdded ? (
+        <p className="flex items-center gap-1 px-1 text-xs text-muted">
+          <MaterialIcon name="check" className="size-4" />
+          Kommt in deinen Schrank – <Link to="/schrank" className="text-accent underline">prüfen</Link>
+        </p>
+      ) : (
+        <>
+          <p className="px-1 text-xs text-muted">Nur zur Einschätzung – nicht in deinem Schrank.</p>
+          <button
+            type="button"
+            onClick={() => void buyNewPiece(message.id)}
+            className="min-h-11 rounded-full bg-accent px-3 text-sm font-medium text-on-accent active:scale-[0.98]"
+          >
+            Gekauft – in den Schrank
+          </button>
+        </>
+      )}
+    </div>
+  )
+}
+

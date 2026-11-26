@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { CATEGORIES, DEFAULT_OCCASIONS, PATTERNS } from '../types/domain'
-import { classificationSchema, validateDraft } from './classification'
+import { classificationPrompt, classificationSchema, validateDraft } from './classification'
 
 const ids = DEFAULT_OCCASIONS.map((o) => o.id)
 
@@ -91,3 +91,11 @@ test('validateDraft rejects an unknown category', () => {
   expect(() => validateDraft({ category: 'cape' }, ids)).toThrow(/nicht sicher erkennen/)
   expect(() => validateDraft('nope', ids)).toThrow(/nicht sicher erkennen/)
 })
+
+test('the prompt for an unprocessed photo asks to ignore background, people and tags', () => {
+  const occ = [{ id: 'alltag', label: 'Alltag' }]
+  expect(classificationPrompt(occ)).toContain('cut out on white')
+  expect(classificationPrompt(occ, 'photo')).toMatch(/unprocessed.*ignore background, people, price tags/)
+  expect(classificationPrompt(occ, 'photo')).not.toContain('cut out on white')
+})
+

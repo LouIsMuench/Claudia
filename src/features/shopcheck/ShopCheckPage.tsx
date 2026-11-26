@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { db } from '../../db/db'
-import { imagesRepo, itemsRepo } from '../../db/repositories'
 import { outfitsWith, type Suggestion } from '../../engine/recommend'
 import { BlockedError, OfflineError } from '../../lib/errors'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { photoSource } from '../../platform'
-import { classifyCutout, prepareCutout } from '../../pipeline/appQueue'
-import { ModelDownloadHint } from '../../ui/ModelDownloadHint'
+import { addToWardrobe, classifyPhoto } from '../../pipeline/appQueue'
 import type { Draft } from '../../pipeline/classification'
 import { resizePhoto } from '../../pipeline/images'
 import type { Item } from '../../types/domain'
@@ -23,9 +21,7 @@ const TOP_OUTFITS = 5
 
 interface Result {
   photo: Blob
-  cutout: Blob
-  thumbnail: Blob
-  /** object URL of the thumbnail, used as the candidate's image id until it is bought */
+  /** object URL of the photo, used as the candidate's image id until it is bought */
   url: string
   draft: Draft
   aiRaw: unknown
@@ -40,18 +36,16 @@ type State =
   | { step: 'done'; result: Result }
   | { step: 'error'; text: string; settings?: boolean }
 
-/** Runs the catalog pipeline on one photo, but keeps everything in memory: nothing is stored until "Gekauft". */
+/** Recognises the piece straight from the photo (no cutting out for an assessment) and keeps it in memory: nothing is stored until "Gekauft". */
 async function analyse(file: File, onStep: (text: string) => void): Promise<Result> {
   if (!navigator.onLine) throw new OfflineError()
   onStep('Foto wird vorbereitet …')
   const photo = await resizePhoto(file).catch(() => {
     throw new Error('Das Foto konnte ich nicht öffnen. Versuch es bitte mit einem anderen.')
   })
-  onStep('Ich stelle das Teil frei …')
-  const { cutout, thumbnail } = await prepareCutout(photo)
   onStep('Ich schaue mir das Teil an …')
-  const { draft, json } = await classifyCutout(cutout)
-  const url = URL.createObjectURL(thumbnail)
+  const { draft, json } = await classifyPhoto(photo)
+  const url = URL.createObjectURL(photo)
   const now = Date.now()
   const candidate: Item = {
     ...draft,
@@ -70,18 +64,7 @@ async function analyse(file: File, onStep: (text: string) => void): Promise<Resu
   const notWornDays = (await db.settings.get('notWornDays'))?.value
   const ctx = { now, longUnwornDays: typeof notWornDays === 'number' ? notWornDays : NOT_WORN_DAYS_DEFAULT, ...(await engineSettings(db)) }
   const outfits = outfitsWith(items, candidate, ctx)
-  return { photo, cutout, thumbnail, url, draft, aiRaw: json, candidate, outfits, similar: similarItems(items, candidate) }
-}
-
-/** "Gekauft": now the images and the item go into the wardrobe. */
-async function buy(r: Result): Promise<string> {
-  return db.transaction('rw', db.images, db.items, async () => {
-    const [photoOriginalId, photoCutoutId, thumbnailId] = await Promise.all([r.photo, r.cutout, r.thumbnail].map((b) => imagesRepo(db).put(b)))
-    return itemsRepo(db).add(
-      { ...r.draft, photoOriginalId: photoOriginalId!, photoCutoutId: photoCutoutId!, thumbnailId: thumbnailId!, favorite: false, status: 'active', aiRaw: r.aiRaw, userEdited: false },
-      Date.now(),
-    )
-  })
+  return { photo, url, draft, aiRaw: json, candidate, outfits, similar: similarItems(items, candidate) }
 }
 
 export function ShopCheckPage() {
@@ -125,7 +108,6 @@ export function ShopCheckPage() {
         <div className="flex flex-col items-center gap-4 px-6 py-16 text-center" aria-live="polite">
           <ClaudiaAvatar className="size-16 animate-pulse" />
           <p className="text-muted">{state.text}</p>
-          <ModelDownloadHint />
         </div>
       </Page>
     )
@@ -161,7 +143,7 @@ export function ShopCheckPage() {
     <Page title="Shop-Check" back="/mehr">
       <div className="flex flex-col gap-5 px-4 pb-8">
         <div className="flex items-center gap-4">
-          <Cutout imageId={r.url} alt={CATEGORY_LABELS[r.draft.category]} className="size-28 shrink-0" />
+          <img src={r.url} alt={CATEGORY_LABELS[r.draft.category]} className="size-28 shrink-0 rounded-card object-cover" />
           <div>
             <p className="text-lg font-semibold">{CATEGORY_LABELS[r.draft.category]}</p>
             <p className="text-sm text-muted">{r.draft.colors.map((c) => c.name).join(', ')}</p>
@@ -203,7 +185,8 @@ export function ShopCheckPage() {
 
         <button
           type="button"
-          onClick={() => void buy(r).then((id) => navigate(`/schrank/${id}`, { replace: true }))}
+          // cut out, recognised and reviewed like every new photo; the review shows up in the wardrobe
+          onClick={() => void addToWardrobe(r.photo).then(() => navigate('/schrank', { replace: true }))}
           className={`${btn} bg-accent text-on-accent shadow-soft`}
         >
           Gekauft – in den Schrank übernehmen

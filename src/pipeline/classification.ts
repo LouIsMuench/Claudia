@@ -56,9 +56,12 @@ export function classificationSchema(occasions: readonly Occasion[]) {
   }
 }
 
-export function classificationPrompt(occasions: readonly Occasion[]): string {
+/** `photo`: an unprocessed photo (shop, hanger, worn) for an assessment; the catalogue uses the cutout. */
+export function classificationPrompt(occasions: readonly Occasion[], source: 'cutout' | 'photo' = 'cutout'): string {
   return [
-    'You catalogue clothes for a personal wardrobe app. The photo shows one garment cut out on white.',
+    source === 'cutout'
+      ? 'You catalogue clothes for a personal wardrobe app. The photo shows one garment cut out on white.'
+      : 'You catalogue clothes for a personal wardrobe app. The photo is unprocessed (e.g. in a shop, on a hanger or worn by someone): describe only the one garment in focus and ignore background, people, price tags and other clothes.',
     'Describe it precisely. Colours: main colour first, real hex values of the fabric (not of shadows), German names.',
     'Give realistic values for warmth and formality, and every occasion and season it really suits.',
     'Hoodies, sweatshirts and pullovers you pull over the head are tops of their own (category hoodie/sweatshirt/pullover).',
