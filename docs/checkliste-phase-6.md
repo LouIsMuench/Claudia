@@ -18,8 +18,9 @@ Vorher: committen, `npm run apk` (oder `npm run dev -- --host` + `adb reverse tc
 ## Farbtyp
 
 - [ ] Mehr → **Mein Farbtyp**: ohne Profil alle Zeilen leer; erst wenn jede Zeile gewählt ist, steht oben „…typ“.
-- [ ] Ohne eigenes Avatar-Foto: Hinweis mit Link zum Anprobe-Avatar, keine Analyse möglich.
-- [ ] Mit Avatar-Foto: „Farbtyp erkennen …“ → Hinweis (Foto geht einmal an OpenRouter, Tageslicht, Kosten in Cent) → erst „Jetzt erkennen“ schickt es. „Abbrechen“ schickt nichts.
+- [ ] „Farbtyp erkennen …“ → Tipps fürs Nahfoto, „Foto aufnehmen“ öffnet die Kamera, „Aus Galerie“ die Auswahl; „Mein Avatar-Foto nehmen“ nur, wenn es eins gibt.
+- [ ] Nach der Wahl: Vorschau des Fotos, Hinweis (geht einmal an OpenRouter, wird nicht gespeichert, Kosten in Cent) → erst „Jetzt erkennen“ schickt es. „Anderes Foto“ und „Abbrechen“ schicken nichts.
+- [ ] Nahfoto erkennt Haar- und Augenfarbe besser als das Ganzkörperfoto (einmal vergleichen).
 - [ ] Ergebnis: Vorschlag mit Farbtyp, Merkmalen und ausführlicher Analyse; „Passt“ speichert, „Lieber nicht“ verwirft. Text sagt nichts über Aussehen oder Figur.
 - [ ] Danach „Deine Farbanalyse lesen“ klappt auf; ein Merkmal von Hand ändern → Hinweis „Wo du oben etwas geändert hast, gilt deine Auswahl“.
 - [ ] Einstellungen → Modelle: neue Aufgabe **„Farbanalyse“** (Standard: starkes Modell), umstellbar.

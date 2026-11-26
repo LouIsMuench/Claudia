@@ -2,14 +2,16 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { formatNumber } from '../../lib/format'
 import { PROFILE_LABELS } from '../../lib/labels'
+import { photoSource } from '../../platform'
 import { listModels } from '../../services/openrouter/client'
 import { getModels } from '../../services/openrouter/settings'
 import type { ProfileFeatures } from '../../types/domain'
 import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
+import { useImageUrl } from '../../ui/useImageUrl'
 import { useSetting } from '../settings/useSetting'
 import { analyzeCents } from '../settings/models'
 import type { Avatar } from '../tryon/avatar'
-import { analyzePhoto, type ProfileSuggestion } from './analysis'
+import { analyzePhoto, avatarPhoto, type ProfileSuggestion } from './analysis'
 
 /** Rough cents for one analysis with the chosen model; null if the price list is not reachable. */
 function useCents() {
@@ -28,35 +30,52 @@ function useCents() {
   return cents
 }
 
-const btn = 'flex min-h-12 flex-1 items-center justify-center rounded-full px-5 font-medium active:scale-[0.98] disabled:opacity-50'
+const TIPS = ['Nah dran: Gesicht, Haare und Augen gut sichtbar', 'Tageslicht, am besten am Fenster', 'Kein Filter, möglichst wenig Make-up']
+
+const btn = 'flex min-h-12 flex-1 items-center justify-center rounded-full px-4 font-medium active:scale-[0.98] disabled:opacity-50'
+
+/** Which photo goes to the analysis: a close-up she takes or picks just for this (never stored), or her avatar photo. */
+type Choice = { kind: 'upload'; blob: Blob; url: string } | { kind: 'avatar'; imageId: string }
 
 /**
- * Colour analysis from the avatar photo: the photo leaves the phone only after the hint and her explicit tap.
+ * Colour analysis from a photo: the photo leaves the phone only after the hint, her choice of photo and an explicit tap.
  * The result is a suggestion she accepts or drops.
  */
 export function PhotoAnalysis({ onAccept }: { onAccept: (s: ProfileSuggestion) => void }) {
   const avatar = useSetting<Avatar>('avatar')
   const apiKeySet = useSetting<boolean>('apiKeySet')
   const cents = useCents()
-  const [asked, setAsked] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [choice, setChoiceState] = useState<Choice>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const [suggestion, setSuggestion] = useState<ProfileSuggestion>()
+  const avatarUrl = useImageUrl(choice?.kind === 'avatar' ? choice.imageId : undefined)
 
   if (avatar === undefined || apiKeySet === undefined) return null
-  if (avatar?.kind !== 'photo')
-    return (
-      <p className="mx-4 mb-4 text-sm text-muted">
-        Mit einem eigenen Foto unter <Link to="/mehr/avatar" className="text-accent underline">Anprobe-Avatar</Link> kann ich deinen Farbtyp auch erkennen. Oder du trägst ihn hier unten selbst ein.
-      </p>
-    )
 
+  // shortcut: the preview URL of a picked photo leaks if she leaves the page before choosing again; a few hundred KB until reload
+  const setChoice = (next?: Choice) => {
+    if (choice?.kind === 'upload') URL.revokeObjectURL(choice.url)
+    setChoiceState(next)
+  }
+
+  const pick = async (camera: boolean) => {
+    const [file] = await photoSource.pick({ camera, multiple: false })
+    if (file) {
+      setError(undefined)
+      setChoice({ kind: 'upload', blob: file, url: URL.createObjectURL(file) })
+    }
+  }
   const run = async () => {
+    if (!choice) return
     setBusy(true)
     setError(undefined)
     try {
-      setSuggestion(await analyzePhoto(avatar.imageId))
-      setAsked(false)
+      const photo = choice.kind === 'upload' ? choice.blob : await avatarPhoto(choice.imageId)
+      setSuggestion(await analyzePhoto(photo))
+      setOpen(false)
+      setChoice()
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Das hat nicht geklappt. Versuch es später noch einmal.')
     } finally {
@@ -90,33 +109,64 @@ export function PhotoAnalysis({ onAccept }: { onAccept: (s: ProfileSuggestion) =
     )
   }
 
+  const preview = choice?.kind === 'upload' ? choice.url : avatarUrl
   return (
     <section className="mx-4 mb-4 rounded-card bg-surface p-4 shadow-soft">
-      <h2 className="mb-1 font-medium">Aus deinem Foto erkennen</h2>
+      <h2 className="mb-1 font-medium">Aus einem Foto erkennen</h2>
       {!apiKeySet ? (
         <p className="text-sm text-muted">
           Dafür brauche ich deinen API-Key unter <Link to="/mehr/einstellungen" className="text-accent underline">Einstellungen</Link>.
         </p>
-      ) : !asked ? (
+      ) : !open ? (
         <>
-          <p className="text-sm text-muted">Ich schaue mir Haut, Haare und Augen auf deinem Avatar-Foto an und schlage dir einen Farbtyp vor.</p>
-          <button type="button" onClick={() => setAsked(true)} className={`${btn} mt-3 w-full border border-border bg-surface`}>
+          <p className="text-sm text-muted">Ich schaue mir Haut, Haare und Augen auf einem Foto von dir an und schlage dir einen Farbtyp vor.</p>
+          <button type="button" onClick={() => setOpen(true)} className={`${btn} mt-3 w-full border border-border bg-surface`}>
             Farbtyp erkennen …
+          </button>
+        </>
+      ) : !choice ? (
+        <>
+          <p className="mb-2 text-sm">Am besten geht ein eigenes Nahfoto:</p>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
+            {TIPS.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+          <div className="mt-3 flex gap-3">
+            <button type="button" onClick={() => void pick(true)} className={`${btn} bg-accent text-on-accent shadow-soft`}>
+              Foto aufnehmen
+            </button>
+            <button type="button" onClick={() => void pick(false)} className={`${btn} border border-border bg-surface`}>
+              Aus Galerie
+            </button>
+          </div>
+          {avatar?.kind === 'photo' && (
+            <button
+              type="button"
+              onClick={() => setChoice({ kind: 'avatar', imageId: avatar.imageId })}
+              className="mt-2 min-h-12 w-full rounded-full text-sm font-medium text-accent active:bg-surface-2"
+            >
+              Mein Avatar-Foto nehmen
+            </button>
+          )}
+          <button type="button" onClick={() => setOpen(false)} className="min-h-12 w-full rounded-full text-sm text-muted active:bg-surface-2">
+            Abbrechen
           </button>
         </>
       ) : (
         <>
+          {preview && <img src={preview} alt="Dein Foto für die Farbanalyse" className="mx-auto mb-3 max-h-56 rounded-2xl object-contain" />}
           <ul className="list-disc space-y-1 pl-5 text-sm">
-            <li>Dein Foto geht dafür einmal an OpenRouter.</li>
-            <li>Am besten ein Foto bei Tageslicht, ohne Filter und mit wenig Make-up.</li>
+            <li>Dieses Foto geht dafür einmal an OpenRouter.</li>
+            <li>{choice.kind === 'upload' ? 'Ich speichere es nicht, es ist nur für diese Analyse.' : 'Es ist dein Avatar-Foto für die Anprobe.'}</li>
             <li>Kostet {cents ? `etwa ${formatNumber(Math.max(cents, 0.1))} Cent` : 'ein paar Cent'}.</li>
           </ul>
           <div className="mt-3 flex gap-3">
             <button type="button" disabled={busy} onClick={() => void run()} className={`${btn} bg-accent text-on-accent shadow-soft`}>
               {busy ? 'Ich schaue …' : 'Jetzt erkennen'}
             </button>
-            <button type="button" disabled={busy} onClick={() => setAsked(false)} className={`${btn} border border-border bg-surface`}>
-              Abbrechen
+            <button type="button" disabled={busy} onClick={() => setChoice()} className={`${btn} border border-border bg-surface`}>
+              Anderes Foto
             </button>
           </div>
         </>

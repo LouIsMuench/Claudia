@@ -25,7 +25,7 @@ export const profileSchema = {
 }
 
 export const PROFILE_PROMPT = [
-  'You help with personal colour analysis for a wardrobe app. The photo shows the user.',
+  'You help with personal colour analysis for a wardrobe app. The photo shows the user, as a close-up of the face or full body.',
   'Judge only colouring, from skin, hair and eyes: skin undertone, skin lightness, contrast between hair and skin, hair colour, eye colour,',
   'and the seasonal colour type that follows (spring: warm and light, summer: cool and soft, autumn: warm and muted, winter: cool and high contrast).',
   'Ignore clothing, make-up and lighting tints as far as possible. Say nothing about looks, body or attractiveness.',
@@ -50,12 +50,17 @@ export function validateProfile(json: unknown): ProfileSuggestion {
   return { features: out as ProfileFeatures, analysis }
 }
 
-/** Sends the avatar photo once to OpenRouter (colour analysis model). Only on her explicit tap. */
-export async function analyzePhoto(imageId: string): Promise<ProfileSuggestion> {
+/** Loads the stored avatar photo for the analysis. */
+export async function avatarPhoto(imageId: string): Promise<Blob> {
+  const photo = await imagesRepo(db).get(imageId)
+  if (!photo) throw new Error('Dein Avatar-Foto fehlt. Leg es unter Mehr → Anprobe-Avatar neu an oder nimm ein Nahfoto.')
+  return photo
+}
+
+/** Sends one photo (close-up or avatar) once to OpenRouter (colour analysis model). Only on her explicit tap; nothing is stored. */
+export async function analyzePhoto(photo: Blob): Promise<ProfileSuggestion> {
   const key = await getApiKey()
   if (!key) throw new Error('Dafür brauche ich deinen API-Key. Trag ihn unter Mehr → Einstellungen ein.')
-  const photo = await imagesRepo(db).get(imageId)
-  if (!photo) throw new Error('Dein Avatar-Foto fehlt. Leg es unter Mehr → Anprobe-Avatar neu an.')
   const { analyze: model } = await getModels()
   const { json, cost } = await chatJson(key, {
     model,
@@ -67,7 +72,7 @@ export async function analyzePhoto(imageId: string): Promise<ProfileSuggestion> 
       { role: 'system', content: PROFILE_PROMPT },
       {
         role: 'user',
-        // full stored size (1600 px): in a full-body photo the face is small, and eyes and undertone need detail
+        // 1600 px: in a full-body photo the face is small, and eyes and undertone need detail
         content: [
           { type: 'text', text: 'Bestimme die Farbmerkmale dieser Person.' },
           { type: 'image_url', image_url: { url: await jpegDataUrl(photo, 1600) } },
