@@ -15,9 +15,9 @@ const hueDistance = (a: number, b: number) => {
   return d > 180 ? 360 - d : d
 }
 
-/** Factor 1: main colours of clothes and shoes. Neutrals go with everything; accents must be analogous or complementary. */
+/** Factor 1: main colours of clothes (incl. the layer) and shoes. Neutrals go with everything; accents must be analogous or complementary. */
 export function colorHarmony(p: Pieces): FactorResult {
-  const accents = [p.top, p.bottom, p.onepiece, p.shoes]
+  const accents = [p.top, p.bottom, p.onepiece, p.layer, p.shoes]
     .map((i) => i?.colors[0]?.hex)
     .filter((h): h is string => !!h && !isNeutral(h))
     .map((h) => hexToHsl(h).h)

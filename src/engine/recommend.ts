@@ -39,13 +39,26 @@ export function scoreOutfit(p: Pieces, ctx: EngineContext): Suggestion {
   return { pieces: p, score, reason: text[0]!.toUpperCase() + text.slice(1) }
 }
 
-/** All outfits that pass the hard filters, best first. */
-export function scoreAll(items: Item[], ctx: EngineContext): { scored: Suggestion[]; empty?: EmptyReason } {
-  const { outfits, empty } = buildCandidates(items, ctx)
+/** Every outfit that passes the hard filters, all layer variants included, best first. */
+function scoreVariants(items: Item[], ctx: EngineContext, anyWeatherLayer = false): { scored: Suggestion[]; empty?: EmptyReason } {
+  const { outfits, empty } = buildCandidates(items, ctx, anyWeatherLayer)
   return { scored: outfits.map((p) => scoreOutfit(p, ctx)).sort((a, b) => b.score - a.score), empty }
 }
 
-/** Shop-check: the good outfits a new piece would bring, best first. Outerwear, layers and accessories give none (SPEC 6.2). */
+/** The same outfit with and without a cardigan is one outfit: keep its best variant (the list is sorted best first). */
+const baseKey = (p: Pieces) => [p.top, p.bottom, p.onepiece, p.shoes].map((i) => i?.id ?? '').join('|')
+function bestVariants(scored: Suggestion[]): Suggestion[] {
+  const kept = new Set<string>()
+  return scored.filter((s) => !kept.has(baseKey(s.pieces)) && !!kept.add(baseKey(s.pieces)))
+}
+
+/** All outfits that pass the hard filters, best first, each with its best layer (or none). */
+export function scoreAll(items: Item[], ctx: EngineContext): { scored: Suggestion[]; empty?: EmptyReason } {
+  const { scored, empty } = scoreVariants(items, ctx)
+  return { scored: bestVariants(scored), empty }
+}
+
+/** Shop-check: the good outfits a new piece would bring, best first. Outerwear and accessories give none; layers only with weather (SPEC 6.2). */
 export function outfitsWith(items: Item[], candidate: Item, ctx: EngineContext): Suggestion[] {
   return scoreAll([...items, candidate], ctx).scored.filter(
     (s) => s.score >= SHOPCHECK.minScore && piecesOf(s.pieces).some((i) => i.id === candidate.id),
@@ -72,20 +85,24 @@ export function recommend(items: Item[], ctx: EngineContext, count: number): { s
   return { suggestions }
 }
 
-export type Locks = Partial<Record<'top' | 'bottom' | 'onepiece' | 'shoes', Id>>
+/** Pieces kept by "Mischen"; `layer: null` keeps the outfit without a layer. */
+export type Locks = Partial<Record<'top' | 'bottom' | 'onepiece' | 'shoes', Id>> & { layer?: Id | null }
 
 export type Mode = 'separates' | 'onepiece'
 
 const matches = (p: Pieces, locks: Locks, mode?: Mode) =>
-  (!mode || (mode === 'onepiece') === !!p.onepiece) && (Object.keys(locks) as (keyof Locks)[]).every((slot) => p[slot]?.id === locks[slot])
+  (!mode || (mode === 'onepiece') === !!p.onepiece) &&
+  (Object.keys(locks) as (keyof Locks)[]).every((slot) => locks[slot] === undefined || (p[slot]?.id ?? null) === locks[slot])
 
 /**
  * "Mischen": a new outfit that keeps the locked pieces, picked at random among the best fitting ones.
  * If the locks clash with occasion or weather, those rules are relaxed rather than returning nothing. `mode` keeps it to separates or a dress.
  */
 export function shuffle(items: Item[], ctx: EngineContext, locks: Locks, random: () => number, mode?: Mode): Pieces | undefined {
-  let pool = scoreAll(items, ctx).scored.filter((s) => matches(s.pieces, locks, mode))
-  if (!pool.length) pool = scoreAll(items, { ...ctx, occasion: undefined, weather: undefined }).scored.filter((s) => matches(s.pieces, locks, mode))
+  // locks first, then one variant per outfit: a locked layer must not lose against the same outfit without it
+  const fitting = (c: EngineContext) => bestVariants(scoreVariants(items, c, typeof locks.layer === 'string').scored.filter((s) => matches(s.pieces, locks, mode)))
+  let pool = fitting(ctx)
+  if (!pool.length) pool = fitting({ ...ctx, occasion: undefined, weather: undefined })
   const top = pool.slice(0, SHUFFLE.topN)
   if (!top.length) return undefined
   const weights = top.map((s) => Math.max(s.score, 0.01) ** SHUFFLE.power)

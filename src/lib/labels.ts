@@ -22,6 +22,7 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   sweatshirt: 'Sweatshirt',
   strickjacke: 'Strickjacke',
   blazer: 'Blazer',
+  sweatjacke: 'Sweatjacke',
   weste: 'Weste',
   jeans: 'Jeans',
   hose: 'Hose',

@@ -8,7 +8,7 @@ export type Id = string
 export const SLOTS = ['top', 'bottom', 'onepiece', 'shoes', 'outerwear', 'layer', 'accessory'] as const
 export type Slot = (typeof SLOTS)[number]
 
-/** Category → slot. Hoodie, sweatshirt and pullover are tops, not layers (SPEC 6.2). */
+/** Category → slot. Hoodie, sweatshirt and pullover are tops; open pieces worn over a top are layers, a zip hoodie also counts as a top (SPEC 6.2). */
 export const CATEGORY_SLOT = {
   tshirt: 'top',
   top: 'top',
@@ -20,6 +20,7 @@ export const CATEGORY_SLOT = {
   strickjacke: 'layer',
   blazer: 'layer',
   weste: 'layer',
+  sweatjacke: 'layer',
   jeans: 'bottom',
   hose: 'bottom',
   leggings: 'bottom',

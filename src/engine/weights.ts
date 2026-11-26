@@ -77,7 +77,7 @@ export const HISTORY = {
   /** share of the recent-wear malus a hoodie gets */
   hoodieRecentShare: 0.3,
 }
-export const HOODIE_CATEGORIES: readonly string[] = ['hoodie']
+export const HOODIE_CATEGORIES: readonly string[] = ['hoodie', 'sweatjacke']
 /** Occasions with a hoodie bonus; 'uni-arbeit' only with a casual bottom. No occasion counts as everyday. */
 export const HOODIE_OCCASIONS: readonly string[] = ['alltag', 'zuhause']
 export const CASUAL_STYLES: readonly string[] = ['casual', 'sportlich', 'streetwear', 'cozy']
@@ -107,6 +107,18 @@ export const VARIETY = { penalty: 0.15, hoodieShare: 0.5 }
 
 /** "Mischen": weighted random pick among the best N outfits, weight = score^power. */
 export const SHUFFLE = { topN: 8, power: 3 }
+
+/** Layering (SPEC 6.2): a piece of slot 'layer' (cardigan, blazer, vest, zip hoodie) worn open over a top or dress. */
+export const LAYER = {
+  /** only with known weather and below this felt temperature */
+  belowTemp: 20,
+  /** layer categories that can also be worn alone (zipped up) as the top */
+  alsoTop: ['sweatjacke'] as readonly string[],
+  /** tops nothing goes over (already warm and bulky) */
+  notOver: ['pullover', 'hoodie', 'sweatshirt', 'sweatjacke'] as readonly string[],
+  /** warmth of top + layer = max of both + this, at most 5 */
+  warmthBonus: 1,
+}
 
 /** Jacket hint below this felt temperature or when it rains. */
 export const JACKET = { belowTemp: 16 }

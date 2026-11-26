@@ -2,9 +2,10 @@ import { STYLE_LABELS } from '../lib/labels'
 import type { Id, Item } from '../types/domain'
 import { idealWarmth } from './filters'
 import type { FactorResult, Pieces, Weather } from './types'
-import { FORMALITY, OCCASION_FORMALITY, SHOES, WARMTH } from './weights'
+import { FORMALITY, LAYER, OCCASION_FORMALITY, SHOES, WARMTH } from './weights'
 
-export const clothesOf = (p: Pieces): Item[] => [p.top, p.bottom, p.onepiece].filter((i): i is Item => !!i)
+/** All clothes incl. the layer: they count for formality, patterns, colours, style, history and taste. */
+export const clothesOf = (p: Pieces): Item[] => [p.top, p.bottom, p.onepiece, p.layer].filter((i): i is Item => !!i)
 export const piecesOf = (p: Pieces): Item[] => [...clothesOf(p), ...(p.shoes ? [p.shoes] : [])]
 const avg = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length
 /** 1 for no gap, 0 for the largest possible gap on the 1–5 scale. */
@@ -34,10 +35,16 @@ export function shoesFit(p: Pieces, occasion?: Id, weather?: Weather): FactorRes
   return { score: (1 - SHOES.warmthShare) * formalityFit + SHOES.warmthShare * warmthFit }
 }
 
-/** Factor 4: average warmth of all pieces against the ideal for the felt temperature. */
+/** Warmth per body zone: top (or dress) and layer together count as one warmer upper body. */
+function zoneWarmths(p: Pieces): number[] {
+  const upper = p.top ?? p.onepiece
+  return piecesOf(p).filter((i) => i !== p.layer).map((i) => (i === upper && p.layer ? Math.min(5, Math.max(i.warmth, p.layer.warmth) + LAYER.warmthBonus) : i.warmth))
+}
+
+/** Factor 4: average warmth of all pieces (top + layer as one) against the ideal for the felt temperature. */
 export function warmthFit(p: Pieces, weather?: Weather): FactorResult {
   if (!weather) return { score: WARMTH.noWeather }
-  const score = closeness(avg(piecesOf(p).map((i) => i.warmth)), idealWarmth(weather.feelsLike))
+  const score = closeness(avg(zoneWarmths(p)), idealWarmth(weather.feelsLike))
   return score >= WARMTH.reasonMinScore ? { score, reason: `passt zu ${Math.round(weather.feelsLike)} °C` } : { score }
 }
 
