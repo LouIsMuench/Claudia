@@ -19,6 +19,7 @@ import type { Id, Plan } from '../../types/domain'
 import { OutfitCard } from '../../ui/OutfitCard'
 import { resolveOutfit } from '../../ui/resolveOutfit'
 import { emptyText } from './emptyText'
+import { TripReminderCards } from '../trips/TripReminderCards'
 import { SwipeStack, type Verdict } from './SwipeStack'
 import { useStack } from './useStack'
 import { useWeather } from './useWeather'
@@ -142,6 +143,7 @@ export function TodayPage() {
             </Chip>
           ))}
         </div>
+        <TripReminderCards />
         {memoryLog && (
           <section className="mx-4 mb-3 flex shrink-0 items-center gap-2 rounded-card bg-surface p-2 pl-3 shadow-soft">
             <ClaudiaAvatar className="size-9 shrink-0" />

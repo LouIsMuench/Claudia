@@ -148,7 +148,7 @@ Annahmen (beim jeweiligen Schritt prüfen, Ergebnis in SPEC 0):
 
 ### Erinnerungen
 
-- [ ] 7.11 Karten auf „Heute“: `TRIP.washReminderDaysBefore` = 7 Tage vorher steht „In einer Woche geht's nach X – diese Teile noch waschen“ mit Häkchen „ist sauber“ je Teil. Einen Tag vorher steht „Morgen geht's los – Packliste“. Ist eine Karte erledigt oder weggewischt, bleibt sie weg (gespeichert an der Reise).
+- [x] 7.11 Karten auf „Heute“: `TRIP.washReminderDaysBefore` = 7 Tage vorher steht „In einer Woche geht's nach X – diese Teile noch waschen“ mit Häkchen „ist sauber“ je Teil. Einen Tag vorher steht „Morgen geht's los – Packliste“. Ist eine Karte erledigt oder weggewischt, bleibt sie weg (gespeichert an der Reise).
 - [ ] 7.12 Android-Benachrichtigungen: zuerst die Doku zu `@capacitor/local-notifications` lesen (Capacitor 8, Android 13+ `POST_NOTIFICATIONS`, ungenaue Planung ohne die Erlaubnis für exakte Alarme). Dazu eine Schnittstelle `platform/notifications.ts`, die im Web nichts tut. Bei jeder Änderung einer Reise und beim App-Start werden die Termine neu geplant. Nach der Erlaubnis fragt die App erst beim ersten Speichern einer Reise, mit einer Erklärung vorher. Lehnt sie ab, bleibt es bei den Karten. Tippt sie auf die Benachrichtigung, öffnet sich die Reise. Die Plugin-Liste und die Berechtigungen kommen in SPEC 0.
 - [ ] 7.13 Chat: Der Kontext bekommt die nächste Reise (Ziel, Zeitraum, geplante Outfits) und die geplanten Tage der kommenden 14 Tage. Der Systemprompt erklärt, dass Claudia gesperrte Teile nicht für den Alltag vorschlägt.
 - [ ] → Handy-Checkliste Phase 7 (`docs/checkliste-phase-7.md`)
