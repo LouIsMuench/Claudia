@@ -6,6 +6,7 @@ import { BackupPage } from '../features/backup/BackupPage'
 import { CalendarPage } from '../features/calendar/CalendarPage'
 import { DayMemoryPage } from '../features/calendar/DayMemoryPage'
 import { TripPage } from '../features/trips/TripPage'
+import { PackingPage } from '../features/trips/PackingPage'
 import { ChatPage } from '../features/chat/ChatPage'
 import { CombinePage } from '../features/combine/CombinePage'
 import { LookbookPage } from '../features/lookbook/LookbookPage'
@@ -62,6 +63,7 @@ export function App() {
           <Route path="kalender" element={<CalendarPage />} />
           <Route path="kalender/reise/neu" element={<TripPage />} />
           <Route path="kalender/reise/:id" element={<TripPage />} />
+          <Route path="kalender/reise/:id/packliste" element={<PackingPage />} />
           <Route path="kalender/erinnerung/:id" element={<DayMemoryPage />} />
           <Route path="*" element={<TodayPage />} />
         </Routes>

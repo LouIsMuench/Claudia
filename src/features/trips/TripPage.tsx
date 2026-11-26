@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { db } from '../../db/db'
 import { settingsRepo, tripsRepo } from '../../db/repositories'
 import { shuffle, type Locks } from '../../engine/recommend'
@@ -126,6 +126,11 @@ export function TripPage() {
   return (
     <Page title={id ? 'Reise bearbeiten' : 'Neue Reise'} back="/kalender">
       <div className="flex flex-col gap-5 px-4 pb-8">
+        {id && (
+          <Link to={`/kalender/reise/${id}/packliste`} className={`${btn} bg-accent text-on-accent shadow-soft`}>
+            Packliste
+          </Link>
+        )}
         <section className="flex flex-col gap-3">
           <h2 className="font-semibold">Wohin?</h2>
           {trip.place.name ? (
