@@ -1,0 +1,36 @@
+# Handy-Checkliste Phase 6 – Gürtel, Farbtyp, Claudia anpassen
+
+Vorher: committen, `npm run apk` (oder `npm run dev -- --host` + `adb reverse tcp:5173 tcp:5173`). Ein paar Teile im Schrank, mindestens eine Jeans, ein Gürtel und Schuhe.
+
+## Gürtel
+
+- [ ] Schrank → Jeans öffnen → Zeile **„Mit Gürtel tragbar“** ist da (Ja/Nein). Bei Oberteilen, Schuhen und Kleidern ist sie nicht da.
+- [ ] Neue Hose fotografieren → im Prüf-Screen ist „Mit Gürtel tragbar“ schon passend vorausgewählt (Jeans/Stoffhose meist Ja, Leggings Nein).
+- [ ] Gürtel fotografieren → wird als „Gürtel“ erkannt.
+- [ ] **Heute:** Outfit mit Schlaufen-Hose zeigt einen schmalen Gürtel zwischen Oberteil und Hose. Zu braunen Schuhen kommt eher der braune Gürtel, zu weißen Sneakern ein schwarzer (oder keiner).
+- [ ] Leggings oder Kleid → nie ein Gürtel.
+- [ ] **Kombinieren:** Reihe „Gürtel“ erscheint nur bei Hose mit Schlaufen; „Ohne“ wählbar; 🔒 hält den Gürtel beim Mischen fest. Mit „Darüber“ und „Gürtel“ zugleich passt alles ohne Scrollen auf den Bildschirm.
+- [ ] Hochwischen „Ziehe ich an“ und Lookbook-Speichern → Lookbook-Karte zeigt den Gürtel; Item-Detail des Gürtels zählt einmal getragen.
+- [ ] **Chat:** „Was ziehe ich zu meiner Jeans an?“ → Outfit-Karte darf einen Gürtel zeigen, nie zu einer Hose ohne Schlaufen.
+- [ ] **Anprobe-Seite** mit Gürtel: Gürtel steht in der Karte; mit Jacke gewählt erscheint „Gürtel … lasse ich weg – mehr als 4 Teile …“. (Echte Anprobe mit Gürtel nur nach Freigabe, kostet Geld.)
+- [ ] **Shop-Check** mit einem Gürtel → Fazit nennt eine Zahl guter Outfits (nicht „rechne ich noch nicht durch“).
+
+## Farbtyp
+
+- [ ] Mehr → **Mein Farbtyp**: ohne Profil alle Zeilen leer; erst wenn jede Zeile gewählt ist, steht oben „…typ“.
+- [ ] Ohne eigenes Avatar-Foto: Hinweis mit Link zum Anprobe-Avatar, keine Analyse möglich.
+- [ ] Mit Avatar-Foto: „Farbtyp erkennen …“ → Hinweis (Foto geht einmal an OpenRouter, Tageslicht, Kosten in Cent) → erst „Jetzt erkennen“ schickt es. „Abbrechen“ schickt nichts.
+- [ ] Ergebnis: Vorschlag mit Farbtyp, Merkmalen und ausführlicher Analyse; „Passt“ speichert, „Lieber nicht“ verwirft. Text sagt nichts über Aussehen oder Figur.
+- [ ] Danach „Deine Farbanalyse lesen“ klappt auf; ein Merkmal von Hand ändern → Hinweis „Wo du oben etwas geändert hast, gilt deine Auswahl“.
+- [ ] Einstellungen → Modelle: neue Aufgabe **„Farbanalyse“** (Standard: starkes Modell), umstellbar.
+- [ ] Schalter „Im Chat“ / „Bei meinen Outfit-Vorschlägen“: aus → Chat und Heute verhalten sich wie vorher. An → im Chat z. B. „Welche Farben stehen mir?“ → Antwort stützt sich auf den Farbtyp; auf Heute taucht ab und zu „steht deinem Farbtyp“ auf (nach „Neue Vorschläge“).
+- [ ] „Farbtyp löschen“ braucht zwei Tipps.
+
+## Claudia anpassen
+
+- [ ] Chat: „Schlag mir öfter Hoodies vor“ → Karte „Claudia möchte umstellen – Hoodies: kommen öfter“ mit „Übernehmen“/„Lieber nicht“. Vor dem Tipp ändert sich nichts.
+- [ ] „Merk dir: zur Uni nie Röcke“ → Karte „Claudia möchte sich im Chat merken: …“ → Übernehmen → „Übernommen ✓ · ansehen“.
+- [ ] Normale Frage („Was ziehe ich heute an?“) → keine Karte.
+- [ ] Mehr → **Was Claudia sich merkt**: Notiz bearbeiten (Tastatur verdeckt das Feld nicht), löschen; Regler in Worten ohne Zahlen, je Regler „Zurücksetzen“, „Alles zurücksetzen“ mit zweitem Tipp.
+- [ ] „Mach alles wieder normal“ im Chat → Vorschlag zum Zurücksetzen, nach „Übernehmen“ ist die Seite leer.
+- [ ] Sichern → Wiederherstellen: Farbtyp, Schalter, Notizen und Regler sind wieder da.
