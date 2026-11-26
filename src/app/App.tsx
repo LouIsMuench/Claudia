@@ -7,6 +7,7 @@ import { ChatPage } from '../features/chat/ChatPage'
 import { CombinePage } from '../features/combine/CombinePage'
 import { LookbookPage } from '../features/lookbook/LookbookPage'
 import { MorePage } from '../features/settings/MorePage'
+import { DislikedPage } from '../features/disliked/DislikedPage'
 import { MemoryPage } from '../features/memory/MemoryPage'
 import { ColorTypePage } from '../features/profile/ColorTypePage'
 import { SettingsPage } from '../features/settings/SettingsPage'
@@ -53,6 +54,7 @@ export function App() {
           <Route path="mehr/avatar" element={<AvatarPage />} />
           <Route path="mehr/farbtyp" element={<ColorTypePage />} />
           <Route path="mehr/claudia" element={<MemoryPage />} />
+          <Route path="mehr/abgelehnt" element={<DislikedPage />} />
           <Route path="mehr/backup" element={<BackupPage />} />
           <Route path="*" element={<TodayPage />} />
         </Routes>
