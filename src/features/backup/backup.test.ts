@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest'
 import { openDb, type ClaudiaDB } from '../../db/db'
 import { imagesRepo, itemsRepo, jobsRepo, settingsRepo, wearRepo } from '../../db/repositories'
 import { BackupError } from '../../lib/errors'
+import type { ColorProfile } from '../../types/domain'
 import { exportBackup, importBackup } from './backup'
 
 let source: ClaudiaDB
@@ -18,6 +19,7 @@ afterEach(async () => {
   await target.delete()
 })
 
+const PROFILE: ColorProfile = { undertone: 'kuehl', skin: 'hell', contrast: 'hoch', hair: 'dunkelbraun', eyes: 'blau', colorType: 'winter', source: 'manual', updatedAt: 1 }
 const bytes = (b: Blob | undefined) => b!.arrayBuffer().then((a) => [...new Uint8Array(a)])
 
 async function fill(db: ClaudiaDB) {
@@ -53,6 +55,8 @@ async function fill(db: ClaudiaDB) {
   await db.outfits.add({ id: 'o1', createdAt: 3000, items: { top: id }, source: 'manual', saved: true })
   await settingsRepo(db).set('avatar', { kind: 'photo', imageId: await images.put(new Blob([new Uint8Array([9])], { type: 'image/jpeg' })) })
   await settingsRepo(db).set('notWornDays', 45)
+  await settingsRepo(db).set('profile', PROFILE)
+  await settingsRepo(db).set('profileInEngine', false)
   await settingsRepo(db).set('apiKeySet', true)
   await jobsRepo(db).add(new Blob(['pending photo']), 4000)
 }
@@ -77,6 +81,8 @@ test('export → import restores the same data and image bytes', async () => {
 
   // wardrobe settings travel, device flags and jobs do not
   expect(await settingsRepo(target).get('notWornDays')).toBe(45)
+  expect(await settingsRepo(target).get('profile')).toEqual(PROFILE)
+  expect(await settingsRepo(target).get('profileInEngine')).toBe(false)
   expect(await settingsRepo(target).get('apiKeySet')).toBeUndefined()
   expect(await settingsRepo(target).get('onboarded')).toBe(true)
   expect(await target.jobs.count()).toBe(0)

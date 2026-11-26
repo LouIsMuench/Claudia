@@ -65,6 +65,32 @@ export const STYLES = [
 ] as const
 export type Style = (typeof STYLES)[number]
 
+/** Colour type profile (Phase 6): features read from the avatar photo or set by hand. */
+export const UNDERTONES = ['warm', 'kuehl', 'neutral'] as const
+export const SKIN_TONES = ['hell', 'mittel', 'dunkel'] as const
+export const CONTRASTS = ['niedrig', 'mittel', 'hoch'] as const
+export const HAIR_COLORS = ['blond', 'rotblond', 'rot', 'hellbraun', 'dunkelbraun', 'schwarz', 'grau'] as const
+export const EYE_COLORS = ['blau', 'gruen', 'grau', 'hellbraun', 'dunkelbraun'] as const
+export const COLOR_TYPES = ['fruehling', 'sommer', 'herbst', 'winter'] as const
+export type ColorType = (typeof COLOR_TYPES)[number]
+
+/** The features of the profile, in display order; the analysis schema is built from these. */
+export const PROFILE_FIELDS = {
+  undertone: UNDERTONES,
+  skin: SKIN_TONES,
+  contrast: CONTRASTS,
+  hair: HAIR_COLORS,
+  eyes: EYE_COLORS,
+  colorType: COLOR_TYPES,
+} as const
+export type ProfileFeatures = { -readonly [K in keyof typeof PROFILE_FIELDS]: (typeof PROFILE_FIELDS)[K][number] }
+
+/** Setting `profile`. `profileInChat` / `profileInEngine` (missing = on) switch its effect off. */
+export interface ColorProfile extends ProfileFeatures {
+  source: 'photo' | 'manual'
+  updatedAt: number
+}
+
 /** Default occasions with stable IDs; the user can rename and add more in settings. */
 export const DEFAULT_OCCASIONS: readonly Occasion[] = [
   { id: 'alltag', label: 'Alltag' },

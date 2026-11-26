@@ -7,6 +7,7 @@ import { ChatPage } from '../features/chat/ChatPage'
 import { CombinePage } from '../features/combine/CombinePage'
 import { LookbookPage } from '../features/lookbook/LookbookPage'
 import { MorePage } from '../features/settings/MorePage'
+import { ColorTypePage } from '../features/profile/ColorTypePage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { ShopCheckPage } from '../features/shopcheck/ShopCheckPage'
 import { AvatarPage } from '../features/tryon/AvatarPage'
@@ -49,6 +50,7 @@ export function App() {
           <Route path="mehr/einstellungen" element={<SettingsPage />} />
           <Route path="anprobe" element={<TryOnPage />} />
           <Route path="mehr/avatar" element={<AvatarPage />} />
+          <Route path="mehr/farbtyp" element={<ColorTypePage />} />
           <Route path="mehr/backup" element={<BackupPage />} />
           <Route path="*" element={<TodayPage />} />
         </Routes>

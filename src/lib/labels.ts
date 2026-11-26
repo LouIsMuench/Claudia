@@ -1,4 +1,4 @@
-import type { Category, ItemStatus, Pattern, Season, Slot, Style } from '../types/domain'
+import type { Category, ItemStatus, Pattern, PROFILE_FIELDS, Season, Slot, Style } from '../types/domain'
 
 // German display labels for the ASCII enum values. Records force a label for every value.
 
@@ -85,3 +85,23 @@ export const STATUS_LABELS: Record<ItemStatus, string> = {
 
 export const WARMTH_LABELS = ['sehr luftig', 'leicht', 'mittel', 'warm', 'sehr warm'] as const
 export const FORMALITY_LABELS = ['sehr locker', 'locker', 'normal', 'schick', 'festlich'] as const
+
+/** Colour type profile: field name and a label per value. */
+export const PROFILE_LABELS: { [K in keyof typeof PROFILE_FIELDS]: { title: string; values: Record<(typeof PROFILE_FIELDS)[K][number], string> } } = {
+  undertone: { title: 'Unterton der Haut', values: { warm: 'Warm (golden)', kuehl: 'Kühl (rosig)', neutral: 'Neutral' } },
+  skin: { title: 'Hautton', values: { hell: 'Hell', mittel: 'Mittel', dunkel: 'Dunkel' } },
+  contrast: { title: 'Kontrast Haar – Haut', values: { niedrig: 'Sanft', mittel: 'Mittel', hoch: 'Stark' } },
+  hair: {
+    title: 'Haarfarbe',
+    values: { blond: 'Blond', rotblond: 'Rotblond', rot: 'Rot', hellbraun: 'Hellbraun', dunkelbraun: 'Dunkelbraun', schwarz: 'Schwarz', grau: 'Grau' },
+  },
+  eyes: { title: 'Augenfarbe', values: { blau: 'Blau', gruen: 'Grün', grau: 'Grau', hellbraun: 'Hellbraun', dunkelbraun: 'Dunkelbraun' } },
+  colorType: { title: 'Farbtyp', values: { fruehling: 'Frühling', sommer: 'Sommer', herbst: 'Herbst', winter: 'Winter' } },
+}
+
+export const COLOR_TYPE_HINTS = {
+  fruehling: 'warm, hell und klar – z. B. Koralle, Pfirsich, warmes Grün',
+  sommer: 'kühl und sanft – z. B. Rosé, Taubenblau, Flieder',
+  herbst: 'warm und gedämpft – z. B. Rost, Senf, Oliv',
+  winter: 'kühl und kräftig – z. B. Königsblau, Smaragd, Beerentöne',
+} as const
