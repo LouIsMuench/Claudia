@@ -67,9 +67,10 @@ export async function analyzePhoto(imageId: string): Promise<ProfileSuggestion> 
       { role: 'system', content: PROFILE_PROMPT },
       {
         role: 'user',
+        // full stored size (1600 px): in a full-body photo the face is small, and eyes and undertone need detail
         content: [
           { type: 'text', text: 'Bestimme die Farbmerkmale dieser Person.' },
-          { type: 'image_url', image_url: { url: await jpegDataUrl(photo, 1024) } },
+          { type: 'image_url', image_url: { url: await jpegDataUrl(photo, 1600) } },
         ],
       },
     ],

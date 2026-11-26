@@ -139,7 +139,7 @@ export const PALETTES: Readonly<Record<ColorType, readonly string[]>> = {
   // warm, deep, muted
   herbst: ['#b5532a', '#c8643c', '#a63a2a', '#6d2a2a', '#d4a017', '#b87333', '#6b6b2a', '#8f7f4f', '#2e5d3a', '#1f5f5b', '#4e342e', '#c19a6b', '#f3e5c8'],
   // cool, deep, clear, high contrast
-  winter: ['#1f4fd1', '#1b2a4a', '#009b77', '#c2185b', '#e91e8c', '#c8102e', '#6a1b9a', '#d6ecff', '#f8d7e3', '#ffffff', '#000000', '#36454f'],
+  winter: ['#1f4fd1', '#1b2a4a', '#009b77', '#c2185b', '#e91e8c', '#c8102e', '#6a1b9a', '#d6ecff', '#f8d7e3', '#ffffff', '#000000', '#36454f', '#8e9399'],
 }
 
 /**
