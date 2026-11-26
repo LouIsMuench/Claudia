@@ -7,6 +7,7 @@ import { CATEGORY_LABELS, SEASON_LABELS, SLOT_LABELS, STYLE_LABELS } from '../..
 import { Chip } from '../../ui/Chip'
 import { SEASONS, SLOTS, STYLES, type Item } from '../../types/domain'
 import { activeFilterCount, type CatalogFilter } from './filter'
+import { MaterialIcon } from '../../ui/MaterialIcon'
 
 const toggle = <T,>(list: T[] | undefined, v: T) => (list?.includes(v) ? list.filter((x) => x !== v) : [...(list ?? []), v])
 
@@ -65,7 +66,7 @@ export function CatalogFilters({ items, value, onChange }: { items: Item[]; valu
               Lange nicht getragen
             </Chip>
             <Chip selected={!!value.favorites} onClick={() => set({ favorites: !value.favorites || undefined })}>
-              ♥ Lieblingsteile
+              <MaterialIcon name="favorite_filled" className="size-4" /> Lieblingsteile
             </Chip>
             <Chip selected={!!value.archived} onClick={() => set({ archived: !value.archived || undefined })}>
               Archiv

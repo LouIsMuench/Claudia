@@ -32,9 +32,9 @@ const outfitItems = (s: Suggestion) => ({
 })
 
 const TOAST: Record<Verdict, string> = {
-  like: 'Gemerkt: gefällt dir ♥',
+  like: 'Gemerkt: gefällt dir.',
   dislike: 'Okay, merk ich mir.',
-  wearToday: 'Viel Spaß heute! Ist eingetragen ✓',
+  wearToday: 'Viel Spaß heute! Ist eingetragen.',
 }
 
 export function TodayPage() {
@@ -76,7 +76,7 @@ export function TodayPage() {
   }
 
   const onSave = (s: Suggestion) => {
-    void outfitsRepo(db).save(outfitItems(s), 'claudia', Date.now(), occasion).then(() => say('Im Lookbook gespeichert ☆'))
+    void outfitsRepo(db).save(outfitItems(s), 'claudia', Date.now(), occasion).then(() => say('Im Lookbook gespeichert'))
   }
 
   if (items && items.length === 0) {

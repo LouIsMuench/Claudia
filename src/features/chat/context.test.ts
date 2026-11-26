@@ -29,8 +29,8 @@ describe('buildChatContext', () => {
 
   test('notes and changed knobs go in, so Claudia does not propose them twice', () => {
     expect(ctx()).toMatchObject({ merkzettel: [], regler: {} })
-    const c = ctx({ notes: [{ id: 'a', text: 'Zur Uni nie Röcke', target: 'chat', createdAt: 1 }], tuning: { hoodie: 1.5, color: 0.5, junk: 9 } })
-    expect(c.merkzettel).toEqual([{ z: 'chat', t: 'Zur Uni nie Röcke' }])
+    const c = ctx({ notes: [{ id: 'a', text: 'Lieber schlicht, ohne große Muster', target: 'chat', createdAt: 1 }], tuning: { hoodie: 1.5, color: 0.5, junk: 9 } })
+    expect(c.merkzettel).toEqual([{ z: 'chat', t: 'Lieber schlicht, ohne große Muster' }])
     expect(c.regler).toEqual({ color: 'weniger', hoodie: 'mehr' })
   })
 

@@ -5,6 +5,7 @@ import { Page } from '../../ui/Page'
 import { useSetting } from '../settings/useSetting'
 import { applyStep, changedKnobs, knobText } from './knobs'
 import { MAX_NOTE_LENGTH, sanitizeNotes, type Note } from './notes'
+import { MaterialIcon } from '../../ui/MaterialIcon'
 
 const TARGET_LABELS: Record<Note['target'], string> = { chat: 'Im Chat', anprobe: 'Bei der Anprobe' }
 
@@ -32,7 +33,7 @@ export function MemoryPage() {
 
       <section className="mx-4 mb-4 rounded-card bg-surface p-4 shadow-soft">
         <h2 className="mb-3 font-medium">Notizen</h2>
-        {!notes.length && <p className="text-sm text-muted">Noch nichts. Sag Claudia z. B. „Merk dir: zur Uni nie Röcke“.</p>}
+        {!notes.length && <p className="text-sm text-muted">Noch nichts. Sag Claudia z. B. „Merk dir: ich mag es lieber schlicht, ohne große Muster“.</p>}
         <ul className="space-y-3">
           {notes.map((n) => (
             <li key={n.id}>
@@ -55,7 +56,7 @@ export function MemoryPage() {
                   aria-label="Notiz löschen"
                   className="grid size-11 shrink-0 place-items-center rounded-full text-lg active:bg-surface-2"
                 >
-                  ✕
+                  <MaterialIcon name="close" />
                 </button>
               </div>
             </li>

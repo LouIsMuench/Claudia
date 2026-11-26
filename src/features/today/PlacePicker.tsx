@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { locationSource } from '../../platform'
 import { searchPlaces, type Place } from '../../services/weather/openMeteo'
+import { MaterialIcon } from '../../ui/MaterialIcon'
 
 /** City search (Open-Meteo geocoding) plus "use my location". Hands the chosen place to `onPick`. */
 export function PlacePicker({ onPick, placeholder = 'Stadt suchen, z. B. Leipzig' }: { onPick: (place: Place) => Promise<unknown> | void; placeholder?: string }) {
@@ -60,9 +61,9 @@ export function PlacePicker({ onPick, placeholder = 'Stadt suchen, z. B. Leipzig
       <button
         type="button"
         onClick={() => void locate()}
-        className="min-h-11 self-start rounded-full border border-border px-5 font-medium active:bg-surface-2"
+        className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-full border border-border px-5 font-medium active:bg-surface-2"
       >
-        📍 Meinen Standort verwenden
+        <MaterialIcon name="location_on" className="size-5" /> Meinen Standort verwenden
       </button>
       {message && <p className="text-sm text-muted">{message}</p>}
     </div>

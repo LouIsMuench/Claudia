@@ -3,12 +3,13 @@ import type { Place } from '../../services/weather/openMeteo'
 import { PlacePicker } from '../today/PlacePicker'
 import { setHome, setUni } from '../today/useWeather'
 import { useSetting } from './useSetting'
+import { MaterialIcon, type SymbolName } from '../../ui/MaterialIcon'
 
 type Fixed = 'home' | 'uni'
 
-const ROWS: { kind: Fixed; label: string; key: string; save: (p: Place) => Promise<unknown> }[] = [
-  { kind: 'home', label: '🏠 Zuhause', key: 'location', save: setHome },
-  { kind: 'uni', label: '🎓 Uni', key: 'uniPlace', save: setUni },
+const ROWS: { kind: Fixed; icon: SymbolName; label: string; key: string; save: (p: Place) => Promise<unknown> }[] = [
+  { kind: 'home', icon: 'home', label: 'Zuhause', key: 'location', save: setHome },
+  { kind: 'uni', icon: 'school', label: 'Uni', key: 'uniPlace', save: setUni },
 ]
 
 /** The two fixed places for the weather; a one-time place is chosen on "Heute" and not kept. */
@@ -24,7 +25,10 @@ export function PlaceSettings() {
         <li key={r.kind}>
           <div className="flex min-h-11 items-center justify-between gap-2">
             <span>
-              <span className="font-medium">{r.label}</span>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <MaterialIcon name={r.icon} className="size-5" />
+                {r.label}
+              </span>
               <span className="block text-sm text-muted">{value[r.kind]?.name ?? 'Noch nicht festgelegt'}</span>
             </span>
             <button

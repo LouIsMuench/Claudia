@@ -1,8 +1,9 @@
 import { CATEGORY_LABELS } from '../../lib/labels'
 import type { Id, Item } from '../../types/domain'
 import { Cutout } from '../../ui/Cutout'
+import { MaterialIcon } from '../../ui/MaterialIcon'
 
-/** Compact row ("Darüber", "Gürtel"): none or one of the pieces; 🔒 keeps the choice when mixing. */
+/** Compact row ("Darüber", "Gürtel"): none or one of the pieces; the lock keeps the choice when mixing. */
 export function LayerRow({
   label = 'Darüber',
   items,
@@ -53,7 +54,7 @@ export function LayerRow({
         aria-label={`${label} ${locked ? 'loslassen' : 'festhalten'}`}
         className={`grid size-11 shrink-0 place-items-center rounded-full text-lg shadow-soft ${locked ? 'bg-accent text-on-accent' : 'bg-surface'}`}
       >
-        {locked ? '🔒' : '🔓'}
+        <MaterialIcon name={locked ? 'lock' : 'lock_open_right'} className="size-5" />
       </button>
     </div>
   )

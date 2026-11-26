@@ -8,6 +8,7 @@ import { DEFAULT_MODELS, type ModelRole, type ModelSettings as Models } from '..
 import { Chip } from '../../ui/Chip'
 import { chatCents, classifyCents, myModelIds, ROLES, searchModels } from './models'
 import { useSetting } from './useSetting'
+import { MaterialIcon } from '../../ui/MaterialIcon'
 
 function priceHint(m: ModelInfo | undefined) {
   if (!m) return undefined
@@ -63,14 +64,15 @@ export function ModelSettings() {
                 </div>
                 {!inUse.length && (
                   <button type="button" aria-label={`${m?.name ?? id} entfernen`} onClick={() => remove(id)} className="grid size-11 shrink-0 place-items-center rounded-full text-muted active:bg-surface-2">
-                    ✕
+                    <MaterialIcon name="close" />
                   </button>
                 )}
               </div>
               <div className="mt-2 flex flex-wrap gap-2">
                 {ROLES.filter((r) => !m || r.fits(m) || current[r.role] === id).map((r) => (
                   <Chip key={r.role} selected={current[r.role] === id} onClick={() => void assign(r.role, id)}>
-                    {current[r.role] === id ? `✓ ${r.label}` : r.label}
+                    {current[r.role] === id && <MaterialIcon name="check" className="size-4" />}
+                    {r.label}
                   </Chip>
                 ))}
               </div>

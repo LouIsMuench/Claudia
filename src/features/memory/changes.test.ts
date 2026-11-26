@@ -10,7 +10,7 @@ let db: ClaudiaDB
 beforeEach(() => void (db = openDb(`changes-${crypto.randomUUID()}`)))
 afterEach(() => db.delete())
 
-const note = { kind: 'note', text: ' Zur Uni nie Röcke ', target: 'chat', knob: 'keine', direction: 'standard' }
+const note = { kind: 'note', text: ' Lieber schlicht, ohne große Muster ', target: 'chat', knob: 'keine', direction: 'standard' }
 const hoodie = { kind: 'weight', text: '', target: 'keine', knob: 'hoodie', direction: 'mehr' }
 
 test('the answer schema requires changes (strict, plain fields only)', () => {
@@ -20,7 +20,7 @@ test('the answer schema requires changes (strict, plain fields only)', () => {
 
 test('only whitelisted, complete changes survive; at most 3, no duplicates', () => {
   expect(validateChanges([note, hoodie])).toEqual([
-    { kind: 'note', text: 'Zur Uni nie Röcke', target: 'chat', state: 'open' },
+    { kind: 'note', text: 'Lieber schlicht, ohne große Muster', target: 'chat', state: 'open' },
     { kind: 'weight', knob: 'hoodie', direction: 'mehr', state: 'open' },
   ])
   expect(validateChanges([{ ...hoodie, knob: 'LAYER' }, { ...note, text: '' }, { ...note, target: 'keine' }, { kind: 'delete' }, 'x'])).toEqual([])
@@ -30,7 +30,7 @@ test('only whitelisted, complete changes survive; at most 3, no duplicates', () 
 })
 
 test('card texts are plain German without numbers', () => {
-  expect(changeText({ kind: 'note', text: 'Zur Uni nie Röcke', target: 'chat', state: 'open' })).toBe('Claudia möchte sich im Chat merken: „Zur Uni nie Röcke“')
+  expect(changeText({ kind: 'note', text: 'Lieber schlicht, ohne große Muster', target: 'chat', state: 'open' })).toBe('Claudia möchte sich im Chat merken: „Lieber schlicht, ohne große Muster“')
   expect(changeText({ kind: 'weight', knob: 'hoodie', direction: 'mehr', state: 'open' })).toBe('Claudia möchte umstellen – Hoodies: kommen öfter')
   expect(changeText({ kind: 'weight', knob: 'color', direction: 'weniger', state: 'open' })).toBe('Claudia möchte umstellen – Farben, die zusammenpassen: weniger wichtig')
   expect(changeText({ kind: 'weight', knob: 'color', direction: 'standard', state: 'open' })).not.toMatch(/\d/)
@@ -45,7 +45,7 @@ test('nothing changes until she accepts; each card is decided once', async () =>
   await decideChange(db, 'm', 0, true, 5)
   await decideChange(db, 'm', 1, false, 6)
   await decideChange(db, 'm', 1, true, 7) // already declined
-  expect(await repo.get('claudiaNotes')).toMatchObject([{ text: 'Zur Uni nie Röcke', target: 'chat', createdAt: 5 }])
+  expect(await repo.get('claudiaNotes')).toMatchObject([{ text: 'Lieber schlicht, ohne große Muster', target: 'chat', createdAt: 5 }])
   expect(await repo.get('tuning')).toBeUndefined()
   expect((await db.chat.get('m'))!.changes!.map((c) => c.state)).toEqual(['accepted', 'declined', 'open'])
 

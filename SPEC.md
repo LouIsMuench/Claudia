@@ -461,6 +461,7 @@ Gespeicherte Outfits, filterbar nach Anlass, mit Anprobe-Bild, falls vorhanden.
 
 - Mobile-first, Bottom-Navigation: **Schrank · Kombinieren · Heute · Claudia · Mehr** (Heute in der Mitte, bleibt Startseite; Wunsch des Nutzers 2026-11-26) (Lookbook, Shop-Check, Einstellungen, Backup)
 - Hell und dunkel, große Touch-Flächen, flüssige Swipe-Animationen
+- **[2026-11-26, Wunsch des Nutzers]** Keine Emojis als Icons: Google **Material Symbols (Rounded)** als eingebettete SVG-Pfade in `src/ui/MaterialIcon.tsx` (Apache 2.0, nur die gebrauchten ~27 Symbole, offline, wenige KB statt Icon-Font). Wetter, Orte, Swipe-Knöpfe, Schlösser, Mischen, Stern, Anprobe (`apparel`), Herz, Schließen, Häkchen. Toasts sind reiner Text. Pfeile im Fließtext („Mehr → Einstellungen“) bleiben Typografie. Die Navigations-Icons waren schon SVGs und bleiben.
 - Freisteller auf ruhigem, leicht getöntem Hintergrund mit weichem Schatten
 - Leere Zustände mit klarer nächster Aktion („Fotografiere dein erstes Teil“)
 - Claudia hat einen kleinen, wiedererkennbaren Avatar und taucht als Absenderin von Vorschlägen und Hinweisen auf

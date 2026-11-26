@@ -12,6 +12,7 @@ import { AddPhotos } from './AddPhotos'
 import { CatalogFilters } from './CatalogFilters'
 import { filterItems, type CatalogFilter } from './filter'
 import { JobProgress } from './JobProgress'
+import { MaterialIcon } from '../../ui/MaterialIcon'
 
 export const NOT_WORN_DAYS_DEFAULT = 60
 
@@ -63,7 +64,7 @@ export function WardrobePage() {
                     <Cutout imageId={item.thumbnailId} alt={CATEGORY_LABELS[item.category]} className="aspect-square" />
                     {item.favorite && (
                       <span className="absolute top-2 right-2.5 text-accent" aria-label="Lieblingsteil">
-                        ♥
+                        <MaterialIcon name="favorite_filled" className="size-5" />
                       </span>
                     )}
                   </Link>

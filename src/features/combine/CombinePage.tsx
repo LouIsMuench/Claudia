@@ -19,6 +19,7 @@ import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
 import { tryOnLink } from '../tryon/tryOn'
 import { Carousel } from './Carousel'
 import { LayerRow } from './LayerRow'
+import { MaterialIcon } from '../../ui/MaterialIcon'
 
 // module-level so the React purity lint does not mistake event handlers for render code
 const clock = () => Date.now()
@@ -110,12 +111,12 @@ export function CombinePage() {
     })
   }
 
-  const onSave = () => void outfitsRepo(db).save(pieces(), 'manual', clock()).then(() => say('Im Lookbook gespeichert ☆'))
+  const onSave = () => void outfitsRepo(db).save(pieces(), 'manual', clock()).then(() => say('Im Lookbook gespeichert'))
   const onWear = () => {
     const now = clock()
     const ids = Object.values(pieces()).filter((x): x is string => !!x)
     void feedbackRepo(db).add({ itemIds: ids, verdict: 'wearToday', createdAt: now })
-    void wearRepo(db).log(ids, localDay(now), now).then(() => say('Viel Spaß heute! Ist eingetragen ✓'))
+    void wearRepo(db).log(ids, localDay(now), now).then(() => say('Viel Spaß heute! Ist eingetragen.'))
   }
 
   if (!items) return null
@@ -167,11 +168,11 @@ export function CombinePage() {
             )}
           </div>
           <div className="mx-4 mt-4 flex gap-2">
-            <button type="button" onClick={() => void onMix()} className="min-h-12 flex-1 rounded-full bg-accent font-medium text-on-accent shadow-soft active:scale-[0.98]">
-              🎲 Mischen
+            <button type="button" onClick={() => void onMix()} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-accent font-medium text-on-accent shadow-soft active:scale-[0.98]">
+              <MaterialIcon name="shuffle" className="size-5" /> Mischen
             </button>
             <button type="button" onClick={onSave} aria-label="Im Lookbook speichern" className="grid min-h-12 min-w-12 place-items-center rounded-full bg-surface shadow-soft active:scale-95">
-              ☆
+              <MaterialIcon name="star" />
             </button>
             <button
               type="button"
@@ -179,13 +180,13 @@ export function CombinePage() {
               aria-label="Anprobieren"
               className="grid min-h-12 min-w-12 place-items-center rounded-full bg-surface shadow-soft active:scale-95"
             >
-              👗
+              <MaterialIcon name="apparel" />
             </button>
             <button type="button" onClick={onWear} className="min-h-12 rounded-full bg-surface px-4 text-sm font-medium shadow-soft active:scale-95">
               Heute getragen
             </button>
           </div>
-          <p className="mx-4 mt-2 text-center text-xs text-muted">Wisch die Reihen zur Seite. 🔒 hält eine Reihe beim Mischen fest.</p>
+          <p className="mx-4 mt-2 text-center text-xs text-muted">Wisch die Reihen zur Seite. Das Schloss hält eine Reihe beim Mischen fest.</p>
         </>
       )}
       <Toast text={message} />

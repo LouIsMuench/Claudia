@@ -6,6 +6,7 @@ import { OutfitCard } from '../../ui/OutfitCard'
 import { useImageUrl } from '../../ui/useImageUrl'
 import type { Id } from '../../types/domain'
 import { suggestionKey } from './useStack'
+import { MaterialIcon, type SymbolName } from '../../ui/MaterialIcon'
 
 export type Verdict = 'like' | 'dislike' | 'wearToday'
 type Fly = (v: Verdict) => void
@@ -106,13 +107,13 @@ function TopCard({
   )
 }
 
-const BUTTONS: { v: Verdict; label: string; icon: string; className: string }[] = [
-  { v: 'dislike', label: 'Nein', icon: '✕', className: 'text-rose-600' },
-  { v: 'wearToday', label: 'Ziehe ich heute an', icon: '↑', className: 'text-accent' },
-  { v: 'like', label: 'Gefällt mir', icon: '♥', className: 'text-emerald-600' },
+const BUTTONS: { v: Verdict; label: string; icon: SymbolName; className: string }[] = [
+  { v: 'dislike', label: 'Nein', icon: 'close', className: 'text-rose-600' },
+  { v: 'wearToday', label: 'Ziehe ich heute an', icon: 'arrow_upward', className: 'text-accent' },
+  { v: 'like', label: 'Gefällt mir', icon: 'favorite_filled', className: 'text-emerald-600' },
 ]
 
-/** Claudia's suggestions: right = like, left = no, up = "wearing it today". ✕ / ↑ / ♥ do the same without swiping. */
+/** Claudia's suggestions: right = like, left = no, up = "wearing it today". the three round buttons do the same without swiping. */
 export function SwipeStack({
   suggestions,
   onSwipe,
@@ -149,7 +150,7 @@ export function SwipeStack({
             onClick={() => flyRef.current?.(b.v)}
             className={`grid size-14 place-items-center rounded-full bg-surface text-2xl shadow-soft active:scale-95 ${b.className}`}
           >
-            {b.icon}
+            <MaterialIcon name={b.icon} className="size-7" />
           </button>
         ))}
         <button
@@ -158,7 +159,7 @@ export function SwipeStack({
           onClick={() => onSave(top)}
           className="grid size-11 place-items-center rounded-full bg-surface text-lg text-muted shadow-soft active:scale-95"
         >
-          ☆
+          <MaterialIcon name="star" className="size-5" />
         </button>
         <button
           type="button"
@@ -166,7 +167,7 @@ export function SwipeStack({
           onClick={() => onTryOn(top)}
           className="grid size-11 place-items-center rounded-full bg-surface text-lg shadow-soft active:scale-95"
         >
-          👗
+          <MaterialIcon name="apparel" className="size-5" />
         </button>
       </div>
     </div>

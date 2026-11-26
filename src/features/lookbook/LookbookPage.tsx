@@ -13,6 +13,7 @@ import { Page } from '../../ui/Page'
 import { Toast } from '../../ui/Toast'
 import { useImageUrl } from '../../ui/useImageUrl'
 import { tryOnLink } from '../tryon/tryOn'
+import { MaterialIcon } from '../../ui/MaterialIcon'
 
 const clock = () => Date.now()
 
@@ -39,7 +40,7 @@ export function LookbookPage() {
   }
   const onWear = (ids: Id[]) => {
     const now = clock()
-    void wearRepo(db).log(ids, localDay(now), now).then(() => say('Viel Spaß heute! Ist eingetragen ✓'))
+    void wearRepo(db).log(ids, localDay(now), now).then(() => say('Viel Spaß heute! Ist eingetragen.'))
   }
 
   if (!outfits.length) {
@@ -47,7 +48,7 @@ export function LookbookPage() {
       <Page title="Lookbook" back="/mehr">
         <EmptyState
           title="Noch keine Lieblings-Outfits"
-          text="Wenn dir ein Vorschlag gefällt, speichere ihn mit ☆ – er landet dann hier."
+          text="Wenn dir ein Vorschlag gefällt, speichere ihn mit dem Stern – er landet dann hier."
           action={{ label: 'Zu den Vorschlägen', to: '/' }}
         />
       </Page>
@@ -87,7 +88,7 @@ export function LookbookPage() {
                 </button>
                 {!o.tryOnImageId && !missing && (
                   <Link to={tryOnLink(o.items, o.source)} aria-label="Anprobieren" className="grid size-11 place-items-center rounded-full active:bg-surface-2">
-                    👗
+                    <MaterialIcon name="apparel" />
                   </Link>
                 )}
                 <button
@@ -96,7 +97,7 @@ export function LookbookPage() {
                   onClick={() => void outfitsRepo(db).unsave(o.id)}
                   className="grid size-11 place-items-center rounded-full text-muted active:bg-surface-2"
                 >
-                  ✕
+                  <MaterialIcon name="close" />
                 </button>
               </div>
             </li>

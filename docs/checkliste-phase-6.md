@@ -30,7 +30,7 @@ Vorher: committen, `npm run apk` (oder `npm run dev -- --host` + `adb reverse tc
 ## Claudia anpassen
 
 - [ ] Chat: „Schlag mir öfter Hoodies vor“ → Karte „Claudia möchte umstellen – Hoodies: kommen öfter“ mit „Übernehmen“/„Lieber nicht“. Vor dem Tipp ändert sich nichts.
-- [ ] „Merk dir: zur Uni nie Röcke“ → Karte „Claudia möchte sich im Chat merken: …“ → Übernehmen → „Übernommen ✓ · ansehen“.
+- [ ] „Merk dir: ich mag es lieber schlicht, ohne große Muster“ → Karte „Claudia möchte sich im Chat merken: …“ → Übernehmen → „Übernommen · ansehen“.
 - [ ] Normale Frage („Was ziehe ich heute an?“) → keine Karte.
 - [ ] Mehr → **Was Claudia sich merkt**: Notiz bearbeiten (Tastatur verdeckt das Feld nicht), löschen; Regler in Worten ohne Zahlen, je Regler „Zurücksetzen“, „Alles zurücksetzen“ mit zweitem Tipp.
 - [ ] „Mach alles wieder normal“ im Chat → Vorschlag zum Zurücksetzen, nach „Übernehmen“ ist die Seite leer.

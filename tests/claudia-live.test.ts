@@ -50,11 +50,11 @@ test.skipIf(!KEY).each(QUESTIONS)('Claudia: $q', async ({ q, occasion, weather }
 const ADJUST: { q: string; expect: (kinds: string[]) => boolean; tuning?: Record<string, number>; notes?: Note[] }[] = [
   { q: 'Schlag mir öfter Hoodies vor', expect: (c) => c.includes('weight:hoodie:mehr') },
   { q: 'Farben sind mir nicht so wichtig', expect: (c) => c.includes('weight:color:weniger') },
-  { q: 'Merk dir: zur Uni nie Röcke', expect: (c) => c.some((k) => k.startsWith('note:chat')) },
+  { q: 'Merk dir: ich mag es lieber schlicht, ohne große Muster', expect: (c) => c.some((k) => k.startsWith('note:chat')) },
   {
     q: 'Mach alles wieder normal',
     tuning: { hoodie: 1.5 },
-    notes: [{ id: 'n', text: 'Zur Uni nie Röcke', target: 'chat', createdAt: 1 }],
+    notes: [{ id: 'n', text: 'Lieber schlicht, ohne große Muster', target: 'chat', createdAt: 1 }],
     expect: (c) => c.includes('reset') || c.includes('weight:hoodie:standard'),
   },
   { q: 'Was ziehe ich heute an?', expect: (c) => c.length === 0 },

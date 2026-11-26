@@ -16,6 +16,7 @@ import { useWeather } from '../today/useWeather'
 import { changeText, decideChange } from '../memory/changes'
 import { tryOnLink } from '../tryon/tryOn'
 import { ask, NoKeyError } from './ask'
+import { MaterialIcon } from '../../ui/MaterialIcon'
 
 const EXAMPLES = ['Was ziehe ich heute an?', 'Was passt zu meiner Lieblingshose?', 'Ich hab ein Date heute Abend – Ideen?']
 
@@ -110,10 +111,10 @@ export function ChatPage() {
             key={m.id}
             message={m}
             byId={byId}
-            onSave={(o) => void outfitsRepo(db).save(o, 'chat', Date.now(), occasion).then(() => say('Im Lookbook gespeichert ☆'))}
+            onSave={(o) => void outfitsRepo(db).save(o, 'chat', Date.now(), occasion).then(() => say('Im Lookbook gespeichert'))}
             onWear={(ids) => {
               const now = Date.now()
-              void wearRepo(db).log(ids, localDay(now), now).then(() => say('Viel Spaß heute! Ist eingetragen ✓'))
+              void wearRepo(db).log(ids, localDay(now), now).then(() => say('Viel Spaß heute! Ist eingetragen.'))
             }}
           />
         ))}
@@ -221,11 +222,11 @@ function Message({
                     onClick={() => onSave(o)}
                     className="grid size-11 place-items-center rounded-full active:bg-surface-2 disabled:opacity-40"
                   >
-                    ☆
+                    <MaterialIcon name="star" />
                   </button>
                   {ids.length > 0 && (
                     <Link to={tryOnLink(o, 'chat')} aria-label="Anprobieren" className="grid size-11 place-items-center rounded-full active:bg-surface-2">
-                      👗
+                      <MaterialIcon name="apparel" />
                     </Link>
                   )}
                 </div>
@@ -259,7 +260,7 @@ function ChangeCard({ messageId, index, change }: { messageId: Id; index: number
         <p className="mt-1 text-xs text-muted">
           {change.state === 'accepted' ? (
             <>
-              Übernommen ✓ · <Link to="/mehr/claudia" className="text-accent underline">ansehen</Link>
+              Übernommen · <Link to="/mehr/claudia" className="text-accent underline">ansehen</Link>
             </>
           ) : (
             'Nicht übernommen'

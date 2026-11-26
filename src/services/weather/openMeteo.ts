@@ -1,4 +1,5 @@
 import { OfflineError } from '../../lib/errors'
+import type { SymbolName } from '../../ui/MaterialIcon'
 
 // Open-Meteo, no key. Docs read and endpoints probed 2026-11-24: CORS '*', `precipitation_probability`
 // works under `current`, hourly `uv_index` (probed 2026-11-25), `timeformat=unixtime` gives epoch seconds, geocoding omits `results` when nothing matches.
@@ -127,16 +128,16 @@ export async function searchPlaces(name: string): Promise<Place[]> {
 export const isRainCode = (code: number) => (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95
 
 /** WMO weather code → short German label and an emoji as icon. */
-export function weatherLabel(code: number): { text: string; icon: string } {
-  if (code === 0) return { text: 'Klar', icon: '☀️' }
-  if (code <= 2) return { text: 'Leicht bewölkt', icon: '🌤️' }
-  if (code === 3) return { text: 'Bedeckt', icon: '☁️' }
-  if (code === 45 || code === 48) return { text: 'Nebel', icon: '🌫️' }
-  if (code >= 51 && code <= 57) return { text: 'Nieselregen', icon: '🌦️' }
-  if (code >= 61 && code <= 67) return { text: 'Regen', icon: '🌧️' }
-  if (code >= 71 && code <= 77) return { text: 'Schnee', icon: '🌨️' }
-  if (code >= 80 && code <= 82) return { text: 'Regenschauer', icon: '🌦️' }
-  if (code === 85 || code === 86) return { text: 'Schneeschauer', icon: '🌨️' }
-  if (code >= 95) return { text: 'Gewitter', icon: '⛈️' }
-  return { text: 'Wechselhaft', icon: '🌥️' }
+export function weatherLabel(code: number): { text: string; icon: SymbolName } {
+  if (code === 0) return { text: 'Klar', icon: 'clear_day' }
+  if (code <= 2) return { text: 'Leicht bewölkt', icon: 'partly_cloudy_day' }
+  if (code === 3) return { text: 'Bedeckt', icon: 'cloud' }
+  if (code === 45 || code === 48) return { text: 'Nebel', icon: 'foggy' }
+  if (code >= 51 && code <= 57) return { text: 'Nieselregen', icon: 'rainy_light' }
+  if (code >= 61 && code <= 67) return { text: 'Regen', icon: 'rainy' }
+  if (code >= 71 && code <= 77) return { text: 'Schnee', icon: 'weather_snowy' }
+  if (code >= 80 && code <= 82) return { text: 'Regenschauer', icon: 'rainy' }
+  if (code === 85 || code === 86) return { text: 'Schneeschauer', icon: 'weather_snowy' }
+  if (code >= 95) return { text: 'Gewitter', icon: 'thunderstorm' }
+  return { text: 'Wechselhaft', icon: 'partly_cloudy_day' }
 }

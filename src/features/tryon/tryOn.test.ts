@@ -33,11 +33,11 @@ test('pieces: the belt goes along with a bottom and gives way first, then the la
 test('prompt: try-on notes come after the rules, chat notes do not', () => {
   const notes = [
     { id: 'a', text: 'Haare offen lassen', target: 'anprobe' as const, createdAt: 1 },
-    { id: 'b', text: 'Nie Röcke zur Uni', target: 'chat' as const, createdAt: 2 },
+    { id: 'b', text: 'Lieber schlicht, ohne große Muster', target: 'chat' as const, createdAt: 2 },
   ]
   const p = tryOnPrompt('photo', ['top'], notes)
   expect(p.indexOf('Haare offen lassen')).toBeGreaterThan(p.indexOf('Rules:'))
-  expect(p).not.toContain('Röcke')
+  expect(p).not.toContain('schlicht')
   expect(tryOnPrompt('photo', ['top'])).not.toMatch(/wishes/)
 })
 

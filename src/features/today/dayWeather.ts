@@ -1,5 +1,6 @@
 import type { Weather } from '../../engine/types'
 import { isRainCode, type Forecast, type Place } from '../../services/weather/openMeteo'
+import type { SymbolName } from '../../ui/MaterialIcon'
 
 /** Hourly rain chance from which the card says "Regen möglich" (the engine's rain flag starts at 50 %). */
 export const RAIN_HINT_PROBABILITY = 30
@@ -36,24 +37,24 @@ export function dayWeather(home: Forecast | undefined, dest: Forecast | undefine
 const hour = (ts: number) => new Date(ts).getHours()
 
 /** Short hints under the weather line: rain chance with its first hour, and UV above 3. Names the place ("an der Uni") when there are two. */
-export function weatherHints(spots: { where: string; forecast: Forecast }[]): string[] {
-  const hints: string[] = []
+export function weatherHints(spots: { where: string; forecast: Forecast }[]): { icon: SymbolName; text: string }[] {
+  const hints: { icon: SymbolName; text: string }[] = []
   const named = spots.length > 1
   const at = (where: string) => (named ? ` ${where}` : '')
 
   const rainNow = spots.find((s) => isRainCode(s.forecast.current.code))
-  if (rainNow) hints.push(`☔ Es regnet gerade${at(rainNow.where)} – nimm einen Schirm mit.`)
+  if (rainNow) hints.push({ icon: 'umbrella', text: `Es regnet gerade${at(rainNow.where)} – nimm einen Schirm mit.` })
   else {
     const first = spots
       .flatMap((s) => s.forecast.hours.filter((h) => h.precipProbability >= RAIN_HINT_PROBABILITY || isRainCode(h.code)).slice(0, 1).map((h) => ({ s, h })))
       .sort((a, b) => a.h.time - b.h.time)[0]
     if (first) {
       const peak = Math.max(...first.s.forecast.hours.map((h) => h.precipProbability))
-      hints.push(`☔ Regen möglich${at(first.s.where)} ab ca. ${hour(first.h.time)} Uhr (bis ${peak} %) – Schirm einpacken.`)
+      hints.push({ icon: 'umbrella', text: `Regen möglich${at(first.s.where)} ab ca. ${hour(first.h.time)} Uhr (bis ${peak} %) – Schirm einpacken.` })
     }
   }
 
   const sunny = spots.map((s) => ({ s, uv: Math.round(s.forecast.uvMax) })).sort((a, b) => b.uv - a.uv)[0]
-  if (sunny && sunny.uv > UV_HINT_ABOVE) hints.push(`🧴 UV-Index bis ${sunny.uv}${at(sunny.s.where)} – denk an Sonnencreme.`)
+  if (sunny && sunny.uv > UV_HINT_ABOVE) hints.push({ icon: 'sunny', text: `UV-Index bis ${sunny.uv}${at(sunny.s.where)} – denk an Sonnencreme.` })
   return hints
 }

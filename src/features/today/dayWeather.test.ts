@@ -2,6 +2,8 @@ import { expect, test } from 'vitest'
 import type { Forecast, HourForecast } from '../../services/weather/openMeteo'
 import { activeTarget, dayWeather, weatherHints } from './dayWeather'
 
+const hintTexts = (...a: Parameters<typeof weatherHints>) => weatherHints(...a).map((h) => h.text)
+
 const T0 = new Date(2026, 10, 25, 8).getTime()
 const H = 3_600_000
 
@@ -34,24 +36,24 @@ test('day weather: home alone, or the colder place and rain at either', () => {
 })
 
 test('rain hint from 30 % with the first hour and the peak; none below', () => {
-  expect(weatherHints([{ where: 'zu Hause', forecast: forecast({ probs: [0, 10, 29, 20] }) }])).toEqual([])
+  expect(hintTexts([{ where: 'zu Hause', forecast: forecast({ probs: [0, 10, 29, 20] }) }])).toEqual([])
   const probs = [0, 0, 0, 0, 0, 0, 40, 70, 20, 0, 0, 0]
-  expect(weatherHints([{ where: 'zu Hause', forecast: forecast({ probs }) }])).toEqual(['☔ Regen möglich ab ca. 14 Uhr (bis 70 %) – Schirm einpacken.'])
+  expect(hintTexts([{ where: 'zu Hause', forecast: forecast({ probs }) }])).toEqual(['Regen möglich ab ca. 14 Uhr (bis 70 %) – Schirm einpacken.'])
 })
 
 test('rain now wins; with two places the hint names the place', () => {
-  expect(weatherHints([{ where: 'zu Hause', forecast: forecast({ code: 63 }) }])).toEqual(['☔ Es regnet gerade – nimm einen Schirm mit.'])
+  expect(hintTexts([{ where: 'zu Hause', forecast: forecast({ code: 63 }) }])).toEqual(['Es regnet gerade – nimm einen Schirm mit.'])
   const dry = forecast()
   const wet = forecast({ probs: [0, 0, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0] })
-  expect(weatherHints([{ where: 'zu Hause', forecast: dry }, { where: 'an der Uni', forecast: wet }])).toEqual([
-    '☔ Regen möglich an der Uni ab ca. 10 Uhr (bis 50 %) – Schirm einpacken.',
+  expect(hintTexts([{ where: 'zu Hause', forecast: dry }, { where: 'an der Uni', forecast: wet }])).toEqual([
+    'Regen möglich an der Uni ab ca. 10 Uhr (bis 50 %) – Schirm einpacken.',
   ])
 })
 
 test('UV hint only above 3 (rounded), with the highest value', () => {
-  expect(weatherHints([{ where: 'zu Hause', forecast: forecast({ uvMax: 3.4 }) }])).toEqual([])
-  expect(weatherHints([{ where: 'zu Hause', forecast: forecast({ uvMax: 3.6 }) }])).toEqual(['🧴 UV-Index bis 4 – denk an Sonnencreme.'])
-  expect(weatherHints([{ where: 'zu Hause', forecast: forecast({ uvMax: 2 }) }, { where: 'in Halle', forecast: forecast({ uvMax: 6.2 }) }])).toEqual([
-    '🧴 UV-Index bis 6 in Halle – denk an Sonnencreme.',
+  expect(hintTexts([{ where: 'zu Hause', forecast: forecast({ uvMax: 3.4 }) }])).toEqual([])
+  expect(hintTexts([{ where: 'zu Hause', forecast: forecast({ uvMax: 3.6 }) }])).toEqual(['UV-Index bis 4 – denk an Sonnencreme.'])
+  expect(hintTexts([{ where: 'zu Hause', forecast: forecast({ uvMax: 2 }) }, { where: 'in Halle', forecast: forecast({ uvMax: 6.2 }) }])).toEqual([
+    'UV-Index bis 6 in Halle – denk an Sonnencreme.',
   ])
 })

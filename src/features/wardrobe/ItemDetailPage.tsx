@@ -9,6 +9,7 @@ import { Cutout } from '../../ui/Cutout'
 import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
 import { TagEditor } from './TagEditor'
+import { MaterialIcon } from '../../ui/MaterialIcon'
 
 const btn = 'min-h-12 rounded-full border border-border px-5 font-medium active:scale-[0.98] disabled:opacity-50'
 
@@ -48,7 +49,7 @@ export function ItemDetailPage() {
             onClick={() => update({ favorite: !item.favorite })}
             className={`absolute top-3 right-3 grid size-12 place-items-center rounded-full bg-surface text-2xl shadow-soft ${item.favorite ? 'text-accent' : 'text-muted'}`}
           >
-            {item.favorite ? '♥' : '♡'}
+            <MaterialIcon name={item.favorite ? 'favorite_filled' : 'favorite'} />
           </button>
         </div>
 
@@ -68,7 +69,7 @@ export function ItemDetailPage() {
               onClick={() => void wearRepo(db).log([item.id], today, Date.now())}
               className="mt-3 min-h-12 w-full rounded-full bg-accent px-5 font-medium text-on-accent shadow-soft active:scale-[0.98] disabled:bg-accent-soft disabled:text-text disabled:shadow-none"
             >
-              {wornToday ? 'Heute getragen ✓' : 'Heute getragen'}
+              {wornToday ? 'Heute getragen – erledigt' : 'Heute getragen'}
             </button>
           )}
         </section>

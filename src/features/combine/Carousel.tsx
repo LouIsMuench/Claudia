@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import type { Item } from '../../types/domain'
 import { Cutout } from '../../ui/Cutout'
+import { MaterialIcon } from '../../ui/MaterialIcon'
 
 /**
  * One swipeable row (native CSS scroll-snap: smooth on the phone without JS animation).
@@ -76,7 +77,7 @@ export function Carousel({
         aria-label={`${label} ${locked ? 'loslassen' : 'festhalten'}`}
         className={`absolute top-1/2 right-2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-lg shadow-soft ${locked ? 'bg-accent text-on-accent' : 'bg-surface'}`}
       >
-        {locked ? '🔒' : '🔓'}
+        <MaterialIcon name={locked ? 'lock' : 'lock_open_right'} className="size-5" />
       </button>
     </div>
   )

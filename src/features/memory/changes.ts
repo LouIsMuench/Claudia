@@ -22,7 +22,7 @@ export const changesSchema = {
     required: ['kind', 'text', 'target', 'knob', 'direction'],
     properties: {
       kind: { type: 'string', enum: KINDS, description: 'note = Notiz merken, weight = Regler verstellen, reset = alles zurücksetzen' },
-      text: { type: 'string', description: 'Bei note: die Notiz, kurz, in ihrer Sicht („Zur Uni nie Röcke“). Sonst leer.' },
+      text: { type: 'string', description: 'Bei note: die Notiz, kurz, in ihrer Sicht („Lieber schlicht, ohne große Muster“). Sonst leer.' },
       target: { type: 'string', enum: [...NOTE_TARGETS, 'keine'], description: 'Bei note: chat oder anprobe. Sonst keine.' },
       knob: { type: 'string', enum: [...KNOBS, 'keine'], description: 'Bei weight: welcher Regler. Sonst keine.' },
       direction: { type: 'string', enum: DIRECTIONS, description: 'Bei weight: mehr, weniger oder standard. Sonst standard.' },
