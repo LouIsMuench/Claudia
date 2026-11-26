@@ -4,7 +4,7 @@ import { BlockedError } from '../lib/errors'
 import { chatJson } from '../services/openrouter/client'
 import { addCost } from '../services/openrouter/costs'
 import { getApiKey, getModels } from '../services/openrouter/settings'
-import { classificationPrompt, classificationSchema, validateDraft } from './classification'
+import { classificationPrompt, classificationSchema, CUT_PROMPT, cutSchema, validateCut, validateDraft } from './classification'
 import { cropCutout, cutoutForVision, jpegDataUrl } from './images'
 import { createQueue, type QueueSteps } from './queue'
 import { transformersSegmenter } from './segment/transformers'
@@ -71,6 +71,30 @@ async function classify(image: Blob, source: 'cutout' | 'photo') {
   })
   if (cost) await addCost(db, cost, Date.now())
   return { draft: validateDraft(json, occasions.map((o) => o.id)), json, cost }
+}
+
+/** Asks the recognition model for the cut of an already catalogued piece; the cost goes into the monthly counter. */
+export async function describeCut(cutout: Blob): Promise<string | undefined> {
+  const key = await getApiKey()
+  if (!key) throw new BlockedError('Dafür brauche ich deinen API-Key. Trag ihn unter Mehr → Einstellungen ein.')
+  const { classify: model } = await getModels()
+  const { json, cost } = await chatJson(key, {
+    model,
+    schemaName: 'clothing_cut',
+    schema: cutSchema,
+    messages: [
+      { role: 'system', content: CUT_PROMPT },
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: 'Beschreibe den Schnitt dieses Kleidungsstücks.' },
+          { type: 'image_url', image_url: { url: await cutoutForVision(cutout) } },
+        ],
+      },
+    ],
+  })
+  if (cost) await addCost(db, cost, Date.now())
+  return validateCut(json)
 }
 
 const steps: QueueSteps = {

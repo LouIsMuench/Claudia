@@ -117,3 +117,16 @@ export function validateDraft(json: unknown, occasionIds: readonly Id[]): Draft 
     brand: text(json.brand),
   }
 }
+
+/** Only the cut, for pieces recognised before the cut description existed ("Schnitte nachtragen"). */
+export const cutSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['cut'],
+  properties: { cut: { type: 'string', description: CUT_HINT } },
+}
+export const CUT_PROMPT =
+  'You describe clothes for a personal wardrobe app. The photo shows one garment cut out on white. Describe only its cut: fit, length and striking details.'
+
+/** The cut from the answer, trimmed and shortened; undefined if the model gave none. */
+export const validateCut = (json: unknown) => (isObj(json) ? text(json.cut)?.slice(0, CUT_MAX) : undefined)
