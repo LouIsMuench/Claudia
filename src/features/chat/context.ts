@@ -112,6 +112,7 @@ function itemEntry(i: Item, now: number) {
     f: i.colors.map((c) => c.name),
     m: i.pattern,
     ...(i.material ? { mat: i.material } : {}),
+    ...(i.cut ? { sn: i.cut } : {}),
     st: i.styles,
     a: i.occasions,
     s: i.seasons,

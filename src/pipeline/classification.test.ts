@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { CATEGORIES, DEFAULT_OCCASIONS, PATTERNS } from '../types/domain'
-import { classificationPrompt, classificationSchema, validateDraft } from './classification'
+import { classificationPrompt, classificationSchema, CUT_MAX, validateDraft } from './classification'
 
 const ids = DEFAULT_OCCASIONS.map((o) => o.id)
 
@@ -24,6 +24,7 @@ test('validateDraft keeps a good answer and derives the slot', () => {
       ],
       pattern: 'logo',
       material: 'Baumwolle',
+      cut: '  oversized, hüftlang, Kapuze ',
       styles: ['casual', 'cozy'],
       occasions: ['alltag', 'zuhause'],
       seasons: ['herbst', 'winter'],
@@ -44,6 +45,7 @@ test('validateDraft keeps a good answer and derives the slot', () => {
     ],
     pattern: 'logo',
     material: 'Baumwolle',
+    cut: 'oversized, hüftlang, Kapuze',
     styles: ['casual', 'cozy'],
     occasions: ['alltag', 'zuhause'],
     seasons: ['herbst', 'winter'],
@@ -85,6 +87,12 @@ test('validateDraft drops unknown values and clamps levels', () => {
 test('validateDraft keeps belt loops on bottoms', () => {
   expect(validateDraft({ category: 'jeans', beltLoops: true }, ids).beltLoops).toBe(true)
   expect(validateDraft({ category: 'leggings', beltLoops: false }, ids).beltLoops).toBe(false)
+})
+
+test('validateDraft shortens a long cut description and drops an empty one', () => {
+  expect(validateDraft({ category: 'bluse', cut: 'x'.repeat(200) }, ids).cut).toHaveLength(CUT_MAX)
+  expect(validateDraft({ category: 'bluse', cut: '  ' }, ids).cut).toBeUndefined()
+  expect(validateDraft({ category: 'bluse', cut: 42 }, ids).cut).toBeUndefined()
 })
 
 test('validateDraft rejects an unknown category', () => {

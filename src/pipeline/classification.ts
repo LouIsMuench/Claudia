@@ -19,13 +19,18 @@ export type Draft = ItemTags
 
 const LEVELS = [1, 2, 3, 4, 5] as const
 
+/** Longest cut description kept; enough for "tailliert, hüftlang, Puffärmel, leicht ausgestellt". */
+export const CUT_MAX = 80
+const CUT_HINT =
+  'German, at most 80 characters, comma separated: fit, length and striking cut details, e.g. "tailliert, hüftlang, Puffärmel" or "high waist, weites Bein, knöchellang"; no colour, no material'
+
 /** Strict JSON schema: every property required, no extras, only keywords all providers support. */
 export function classificationSchema(occasions: readonly Occasion[]) {
   const arrayOf = (values: readonly string[]) => ({ type: 'array', items: { type: 'string', enum: values } })
   return {
     type: 'object',
     additionalProperties: false,
-    required: ['category', 'colors', 'pattern', 'material', 'styles', 'occasions', 'seasons', 'warmth', 'formality', 'weatherSensitive', 'beltLoops', 'brand'],
+    required: ['category', 'colors', 'pattern', 'material', 'cut', 'styles', 'occasions', 'seasons', 'warmth', 'formality', 'weatherSensitive', 'beltLoops', 'brand'],
     properties: {
       category: { type: 'string', enum: CATEGORIES },
       colors: {
@@ -44,6 +49,7 @@ export function classificationSchema(occasions: readonly Occasion[]) {
       },
       pattern: { type: 'string', enum: PATTERNS },
       material: { type: 'string', description: 'German, e.g. "Baumwolle", "Denim", "Wolle"; empty if unclear' },
+      cut: { type: 'string', description: CUT_HINT },
       styles: arrayOf(STYLES),
       occasions: arrayOf(occasions.map((o) => o.id)),
       seasons: arrayOf(SEASONS),
@@ -99,6 +105,7 @@ export function validateDraft(json: unknown, occasionIds: readonly Id[]): Draft 
     colors,
     pattern: PATTERNS.includes(json.pattern as Pattern) ? (json.pattern as Pattern) : 'sonstiges',
     material: text(json.material),
+    cut: text(json.cut)?.slice(0, CUT_MAX),
     styles: pick(STYLES, json.styles),
     occasions: pick(occasionIds, json.occasions),
     seasons: pick(SEASONS, json.seasons),

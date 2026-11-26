@@ -37,6 +37,7 @@ async function fill(db: ClaudiaDB) {
       slot: 'bottom',
       category: 'jeans',
       beltLoops: true,
+      cut: 'high waist, weites Bein',
       colors: [{ hex: '#1f2a44', name: 'navy', share: 1 }],
       pattern: 'logo',
       styles: ['cozy'],
@@ -94,6 +95,7 @@ test('export → import restores the same data and image bytes', async () => {
 
   const item = (await target.items.toArray())[0]!
   expect(item.beltLoops).toBe(true)
+  expect(item.cut).toBe('high waist, weites Bein')
   for (const id of [item.photoOriginalId, item.photoCutoutId, item.thumbnailId]) {
     const [a, b] = await Promise.all([source.images.get(id), target.images.get(id)])
     expect(await bytes(b?.blob)).toEqual(await bytes(a?.blob))

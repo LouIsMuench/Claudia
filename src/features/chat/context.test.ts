@@ -42,6 +42,12 @@ describe('buildChatContext', () => {
     expect(c.teile.map((t: { id: string }) => t.id)).not.toContain('neu-1')
   })
 
+  test('the cut description goes in as sn, only when there is one', () => {
+    const c = ctx({ items: [item('a', 'bluse', { cut: 'tailliert, hüftlang' }), item('b', 'jeans')] })
+    expect(c.teile[0].sn).toBe('tailliert, hüftlang')
+    expect(c.teile[1]).not.toHaveProperty('sn')
+  })
+
   test('pieces reserved for a trip are marked', () => {
     expect(ctx().fuerReise).toEqual([])
     expect(ctx({ reserved: new Set(['b', 'x']) }).fuerReise).toEqual(['b'])

@@ -11,6 +11,7 @@ import {
   WARMTH_LABELS,
 } from '../../lib/labels'
 import { Chip } from '../../ui/Chip'
+import { CUT_MAX } from '../../pipeline/classification'
 import { CATEGORIES, CATEGORY_SLOT, PATTERNS, SEASONS, STYLES, type ItemTags, type Level } from '../../types/domain'
 
 const LEVELS: Level[] = [1, 2, 3, 4, 5]
@@ -147,6 +148,17 @@ export function TagEditor({ value, onChange }: { value: ItemTags; onChange: (pat
           </Chip>
         </Row>
       )}
+
+      <label className="block text-sm font-medium text-muted">
+        Schnitt
+        <input
+          defaultValue={value.cut ?? ''}
+          maxLength={CUT_MAX}
+          placeholder="z. B. tailliert, hüftlang, Puffärmel"
+          onBlur={(e) => e.target.value.trim() !== (value.cut ?? '') && set({ cut: e.target.value.trim() || undefined })}
+          className="mt-1 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-base text-text"
+        />
+      </label>
 
       <div className="grid grid-cols-2 gap-3">
         {(['material', 'brand'] as const).map((field) => (

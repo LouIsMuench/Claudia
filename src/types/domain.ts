@@ -131,6 +131,8 @@ export interface Item {
   colors: Color[]
   pattern: Pattern
   material?: string
+  /** cut, length and fit in a few German words, e.g. "tailliert, hüftlang, Puffärmel" (SPEC 0, Phase 8) */
+  cut?: string
   styles: Style[]
   occasions: Id[]
   seasons: Season[]
@@ -153,7 +155,7 @@ export interface Item {
 /** The descriptive fields of an item: what classification fills in and the tag editor changes. */
 export type ItemTags = Pick<
   Item,
-  'slot' | 'category' | 'colors' | 'pattern' | 'material' | 'styles' | 'occasions' | 'seasons' | 'warmth' | 'formality' | 'weatherSensitive' | 'beltLoops' | 'brand'
+  'slot' | 'category' | 'colors' | 'pattern' | 'material' | 'cut' | 'styles' | 'occasions' | 'seasons' | 'warmth' | 'formality' | 'weatherSensitive' | 'beltLoops' | 'brand'
 >
 
 export interface StoredImage {

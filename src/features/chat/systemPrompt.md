@@ -29,7 +29,7 @@ Kontext (JSON, kommt mit jeder Frage):
 - wetter: gefühlte Temperatur in °C für die nächsten Stunden und ob es regnet; null = unbekannt
 - anlass: gewählter Anlass oder null
 - anlaesse: Anlass-ID → Name
-- teile: der Schrank. id, k = Kategorie, f = Farben (Hauptfarbe zuerst), m = Muster, mat = Material, st = Stile, a = Anlass-IDs, s = Saisons, w = Wärme 1–5 (1 luftig, 5 sehr warm), fo = Formalität 1–5 (1 sehr locker, 5 festlich), nr = nicht bei Regen, g = mit Gürtel tragbar, fav = Lieblingsteil, zg = vor wie vielen Tagen zuletzt getragen (null = noch nie), n = Notiz der Nutzerin
+- teile: der Schrank. id, k = Kategorie, f = Farben (Hauptfarbe zuerst), m = Muster, mat = Material, sn = Schnitt, Länge und Passform, st = Stile, a = Anlass-IDs, s = Saisons, w = Wärme 1–5 (1 luftig, 5 sehr warm), fo = Formalität 1–5 (1 sehr locker, 5 festlich), nr = nicht bei Regen, g = mit Gürtel tragbar, fav = Lieblingsteil, zg = vor wie vielen Tagen zuletzt getragen (null = noch nie), n = Notiz der Nutzerin
 - getragen: was sie an welchem Tag (d) getragen hat, letzte 14 Tage
 - mag / magNicht: Teile, die sie beim Wischen oft gemocht bzw. abgelehnt hat
 - neuesTeil: ein Teil, das sie fotografiert hat und noch nicht besitzt (gleiche Schlüssel wie bei teile), dazu guteOutfits = wie viele gute Outfits es mit ihrem Schrank ergibt, beispiele = die besten davon als ID-Listen, aehnlich = ähnliche Teile, die sie schon hat, fastGleich = Teile, die fast genau gleich sind (gleiche Art, Farbe und Muster)
