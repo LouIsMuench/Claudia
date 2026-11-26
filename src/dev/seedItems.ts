@@ -34,6 +34,8 @@ export const SEEDS: Seed[] = [
   ['Hoodie grau', 'hoodie', '#9b9b9b', 'grau', ['casual', 'sportlich', 'cozy'], ['alltag', 'zuhause', 'uni-arbeit', 'sport'], ['fruehling', ...COLD], 3, 1, { pattern: 'logo', lastWornDaysAgo: 1 }],
   ['Hoodie bordeaux', 'hoodie', '#7b2335', 'bordeaux', ['casual', 'cozy'], ['alltag', 'zuhause'], ['fruehling', ...COLD], 3, 1],
   ['Sweatshirt navy', 'sweatshirt', '#22304d', 'navy', ['casual'], ['alltag', 'uni-arbeit'], ALL, 3, 2],
+  ['Strickjacke grau', 'strickjacke', '#8c8c8c', 'grau', ['cozy', 'minimalistisch', 'casual'], [...EVERYDAY, 'zuhause'], ['fruehling', 'herbst'], 3, 2],
+  ['Sweatjacke schwarz', 'sweatjacke', '#1e1e1e', 'schwarz', ['casual', 'sportlich', 'cozy'], ['alltag', 'zuhause', 'uni-arbeit'], ['fruehling', ...COLD], 3, 1],
   ['Satintop schwarz', 'top', '#111111', 'schwarz', ['elegant'], ['ausgehen', 'date', 'festlich'], [...WARM, 'herbst'], 1, 4],
   ['Jeans blau', 'jeans', '#4a6a8f', 'jeansblau', ['casual'], [...EVERYDAY, 'date', 'ausgehen'], ALL, 3, 2, { lastWornDaysAgo: 2 }],
   ['Jeans schwarz', 'jeans', '#222222', 'schwarz', ['casual', 'streetwear'], ['alltag', 'uni-arbeit', 'ausgehen', 'date'], ALL, 3, 2],

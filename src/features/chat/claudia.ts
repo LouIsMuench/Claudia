@@ -1,4 +1,5 @@
 // Asking Claudia: structured answer (text + outfits as item IDs), validated against the catalog (SPEC 7.1).
+import { rolesOf } from '../../engine/filters'
 import { chatJson, type ChatMessage as ApiMessage } from '../../services/openrouter/client'
 import type { ChatMessage, Id, Item, OutfitItems } from '../../types/domain'
 import systemPrompt from './systemPrompt.md?raw'
@@ -43,6 +44,12 @@ export function toOutfit(ids: unknown, catalog: ReadonlyMap<Id, Item>): OutfitIt
     if (!item || item.status !== 'active') continue
     if (item.slot === 'accessory') o.accessories = [...new Set([...(o.accessories ?? []), item.id])]
     else o[item.slot] ??= item.id
+  }
+  // a zip hoodie without anything under it is the top, not a layer
+  const layer = o.layer ? catalog.get(o.layer) : undefined
+  if (!o.top && !o.onepiece && layer && rolesOf(layer).includes('top')) {
+    o.top = layer.id
+    delete o.layer
   }
   if (o.onepiece) {
     delete o.top

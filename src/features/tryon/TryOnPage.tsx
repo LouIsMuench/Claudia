@@ -20,7 +20,7 @@ import { avatarId, type Avatar } from './avatar'
 import { cancelRun, clearRunError, runKey, startRun, useRun } from './runner'
 import { estimateUsd, findTryOn, tryOnPieces } from './tryOn'
 
-const SLOTS = ['top', 'bottom', 'onepiece', 'shoes', 'outerwear'] as const
+const SLOTS = ['top', 'bottom', 'onepiece', 'shoes', 'layer', 'outerwear'] as const
 const SOURCES: readonly Outfit['source'][] = ['claudia', 'manual', 'chat', 'shopcheck']
 
 const cents = (usd: number) => `${formatNumber(usd * 100)} Cent`
@@ -89,7 +89,7 @@ export function TryOnPage() {
 
   const { pieces: card, missing } = resolveOutfit(items, byId)
   const jackets = all.filter((i) => i.slot === 'outerwear' && i.status === 'active')
-  const complete = pieces.some((p) => p.item.slot === 'onepiece' || p.item.slot === 'top' || p.item.slot === 'bottom')
+  const complete = pieces.some((p) => p.slot === 'onepiece' || p.slot === 'top' || p.slot === 'bottom')
   const running = run?.status === 'running'
   const showImage = imageUrl && !again && !running
 

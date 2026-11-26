@@ -15,6 +15,13 @@ test('pieces: top, bottom, shoes; a dress replaces top and bottom; jacket only w
   expect(tryOnPieces({ top: 't', bottom: 'gone' }, byId).map((p) => p.item.id)).toEqual(['t'])
 })
 
+test('pieces: the layer goes along, but gives way to a jacket when that would make 5 garments', () => {
+  const withLayer = new Map([...byId, ['l', item('l', 'layer')]])
+  expect(tryOnPieces({ top: 't', bottom: 'b', shoes: 's', layer: 'l' }, withLayer).map((p) => p.item.id)).toEqual(['t', 'b', 's', 'l'])
+  expect(tryOnPieces({ onepiece: 'd', shoes: 's', layer: 'l', outerwear: 'j' }, withLayer).map((p) => p.item.id)).toEqual(['d', 's', 'l', 'j'])
+  expect(tryOnPieces({ top: 't', bottom: 'b', shoes: 's', layer: 'l', outerwear: 'j' }, withLayer).map((p) => p.item.id)).toEqual(['t', 'b', 's', 'j'])
+})
+
 test('prompt numbers the references after the avatar photo, or from 1 for the placeholder', () => {
   const withPhoto = tryOnPrompt('photo', ['top', 'shoes'])
   expect(withPhoto).toContain('Reference image 1 shows the person')

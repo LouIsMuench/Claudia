@@ -4,9 +4,10 @@ import { useNavigate } from 'react-router'
 import { db } from '../../db/db'
 import { feedbackRepo, outfitsRepo, wearRepo } from '../../db/repositories'
 import { learnPreferences } from '../../engine/preferences'
+import { rolesOf } from '../../engine/filters'
 import { shuffle, type Locks, type Mode } from '../../engine/recommend'
 import { localDay } from '../../lib/format'
-import type { Item, Slot } from '../../types/domain'
+import type { Id, Item } from '../../types/domain'
 import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
 import { Toast } from '../../ui/Toast'
@@ -15,6 +16,7 @@ import { useSetting } from '../settings/useSetting'
 import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
 import { tryOnLink } from '../tryon/tryOn'
 import { Carousel } from './Carousel'
+import { LayerRow } from './LayerRow'
 
 // module-level so the React purity lint does not mistake event handlers for render code
 const clock = () => Date.now()
@@ -41,23 +43,32 @@ export function CombinePage() {
   const [index, setIndex] = useState<Record<Row, number>>({ top: 0, bottom: 0, onepiece: 0, shoes: 0 })
   const [locked, setLocked] = useState<Partial<Record<Row, boolean>>>({})
   const [message, setMessage] = useState<string>()
+  const [layer, setLayer] = useState<Id | null>(null)
+  const [layerLocked, setLayerLocked] = useState(false)
 
   const all = items ?? []
-  const bySlot = (slot: Slot) => all.filter((i) => i.slot === slot)
-  const lists: Record<Row, Item[]> = { top: bySlot('top'), bottom: bySlot('bottom'), onepiece: bySlot('onepiece'), shoes: bySlot('shoes') }
+  // a zip hoodie is in the top row and in "Darüber"
+  const byRole = (role: Row) => all.filter((i) => rolesOf(i).includes(role))
+  const lists: Record<Row, Item[]> = { top: byRole('top'), bottom: byRole('bottom'), onepiece: byRole('onepiece'), shoes: byRole('shoes') }
   const rows = ROWS[mode].filter((r) => r.slot !== 'shoes' || lists.shoes.length)
   const selected = (slot: Row) => lists[slot][Math.min(index[slot], lists[slot].length - 1)]
   const missing = rows.find((r) => !lists[r.slot].length)
   const hasDresses = lists.onepiece.length > 0
+  const upperId = mode === 'onepiece' ? selected('onepiece')?.id : selected('top')?.id
+  const layers = all.filter((i) => i.slot === 'layer' && i.id !== upperId)
+  const layerId = layer && layers.some((i) => i.id === layer) ? layer : null
 
-  const pieces = () => Object.fromEntries(rows.map((r) => [r.slot, selected(r.slot)?.id]))
+  const pieces = () => ({ ...Object.fromEntries(rows.map((r) => [r.slot, selected(r.slot)?.id])), layer: layerId ?? undefined })
   const say = (text: string) => {
     setMessage(text)
     setTimeout(() => setMessage(undefined), 2200)
   }
 
   const onMix = async () => {
-    const locks: Locks = Object.fromEntries(rows.filter((r) => locked[r.slot]).map((r) => [r.slot, selected(r.slot)!.id]))
+    const locks: Locks = {
+      ...Object.fromEntries(rows.filter((r) => locked[r.slot]).map((r) => [r.slot, selected(r.slot)!.id])),
+      ...(layerLocked ? { layer: layerId } : {}),
+    }
     const ctx = {
       now: clock(),
       weather: weather.day,
@@ -66,6 +77,7 @@ export function CombinePage() {
     }
     const next = shuffle(all, ctx, locks, Math.random, mode)
     if (!next) return say('Dazu finde ich gerade keine passende Kombi.')
+    setLayer(next.layer?.id ?? null)
     setIndex((old) => {
       const updated = { ...old }
       for (const r of rows) {
@@ -122,9 +134,19 @@ export function CombinePage() {
                 onIndex={(i) => setIndex((old) => ({ ...old, [r.slot]: i }))}
                 locked={!!locked[r.slot]}
                 onLock={() => setLocked((l) => ({ ...l, [r.slot]: !l[r.slot] }))}
-                className={r.slot === 'shoes' ? 'h-[15dvh]' : mode === 'onepiece' ? 'h-[36dvh]' : 'h-[22dvh]'}
+                // a bit smaller when the "Darüber" row needs room too
+                className={
+                  r.slot === 'shoes'
+                    ? layers.length ? 'h-[13dvh]' : 'h-[15dvh]'
+                    : mode === 'onepiece'
+                      ? layers.length ? 'h-[32dvh]' : 'h-[36dvh]'
+                      : layers.length ? 'h-[19dvh]' : 'h-[22dvh]'
+                }
               />
             ))}
+            {layers.length > 0 && (
+              <LayerRow items={layers} value={layerId} onChange={setLayer} locked={layerLocked} onLock={() => setLayerLocked((l) => !l)} />
+            )}
           </div>
           <div className="mx-4 mt-4 flex gap-2">
             <button type="button" onClick={() => void onMix()} className="min-h-12 flex-1 rounded-full bg-accent font-medium text-on-accent shadow-soft active:scale-[0.98]">

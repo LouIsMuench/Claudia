@@ -31,6 +31,13 @@ describe('validateAnswer', () => {
     expect(validateAnswer({ text: 'x', outfits: [{ ids: ['t', 't2', 'j'] }] }, two).outfits).toEqual([{ top: 't', bottom: 'j' }])
   })
 
+  test('a zip hoodie is a layer over a top, or the top itself when nothing is under it', () => {
+    const more = [...items, item('z', 'sweatjacke'), item('c', 'strickjacke')]
+    expect(validateAnswer({ text: 'x', outfits: [{ ids: ['t', 'z', 'j'] }] }, more).outfits).toEqual([{ top: 't', layer: 'z', bottom: 'j' }])
+    expect(validateAnswer({ text: 'x', outfits: [{ ids: ['z', 'j', 's'] }] }, more).outfits).toEqual([{ top: 'z', bottom: 'j', shoes: 's' }])
+    expect(validateAnswer({ text: 'x', outfits: [{ ids: ['c', 'j'] }] }, more).outfits).toEqual([])
+  })
+
   test('text without outfits is fine, at most 3 outfits', () => {
     expect(validateAnswer({ text: 'Bordeaux passt zu Grau.', outfits: [] }, items).outfits).toEqual([])
     const many = Array.from({ length: 5 }, () => ({ ids: ['k'] }))

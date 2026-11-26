@@ -110,6 +110,15 @@ Endgültige Entscheidung nach Test an den Fotos aus `testdata/` (Qualität auf P
 - **[Entscheidung 2026-11-25] Tagesziel:** feste Orte `settings.location` (Zuhause) und `settings.uniPlace` (Uni), dazu `settings.dayTarget = { day, kind: 'uni' | 'temp', place? }`. Es gilt nur am Tag `day`; danach zählt wieder Zuhause, ein einmaliger Ort ist damit von selbst weg (gerätebezogen, nicht im Backup). Mit Ziel wird für beide Orte geladen; die Engine bekommt die **kältere** der beiden 12-h-Mitteltemperaturen und Regen, wenn er an einem der Orte droht. Keine Abfahrtszeiten (bewusst einfach). Der Cache `settings.weather` ist jetzt eine Liste (bis 4 Orte, je 1 h).
 - **[Entscheidung 2026-11-25] Hinweise in der Wetterkarte:** Regen ab 30 % Stundenwahrscheinlichkeit (oder Regen-Code/es regnet gerade) mit erster Stunde und Höchstwert; UV-Hinweis, wenn der höchste stündliche `uv_index` im 12-h-Fenster gerundet über 3 liegt (`uv_index` am 2026-11-25 geprüft, einzelne `null` zählen als 0). Mit zwei Orten nennt der Hinweis den Ort.
 
+### Layering (2026-11-26)
+
+- **[Entscheidung]** Neue Kategorie `sweatjacke` (Slot `layer`). Die Engine kennt Rollen: ein Teil mit Slot `layer` kann Layer sein, die Sweatjacke zusätzlich Oberteil (`LAYER.alsoTop`). Keine neue Dexie-Version nötig (nur ein neuer Enum-Wert). Bereits erfasste Zip-Hoodies stehen als Hoodie/Sweatshirt im Schrank und müssen einmal von Hand auf „Sweatjacke“ umgestellt werden.
+- **[Entscheidung]** Layer nur bei bekanntem Wetter unter `LAYER.belowTemp` (20 °C gefühlt), außer sie hält in „Kombinieren“ selbst einen fest. Oberkörper-Wärme = max(Oberteil, Layer) + 1 (höchstens 5); der Layer zählt bei Formalität, Farben, Mustern (höchstens ein lautes), Stil, Historie und Vorlieben mit.
+- **[Entscheidung]** Pro Grund-Outfit (Oberteil/Unterteil/Kleid/Schuhe) bleibt nur die beste Variante (mit einem Layer oder ohne), damit der Stapel nicht dasselbe Outfit mit und ohne Strickjacke zeigt. `shuffle` filtert zuerst nach Schlössern, dann nach Varianten; `layer: null` hält „ohne“ fest.
+- Oberfläche: Outfit-Karte zeigt den Layer neben Oberteil/Kleid; Kombinieren hat eine kompakte Reihe „Darüber“ (Ohne + Layer, mit Schloss). Lookbook, Chat-Karten, Heute (Feedback, Tragen, Speichern) tragen den Layer mit. Chat: eine Sweatjacke ohne Oberteil wird zum Oberteil.
+- Anprobe: Layer geht mit; höchstens 4 Kleidungsstücke, bei Oberteil + Unterteil + Schuhe + Jacke fällt der Layer weg (die offene Jacke verdeckt ihn größtenteils).
+- Shop-Check rechnet ohne Wetter, also ergeben Strickjacken/Blazer/Westen dort keine Outfits; eine Sweatjacke schon (als Oberteil).
+
 ### Umsetzung Phase 2 – Kombinier-Engine und Oberfläche (2026-11-24)
 
 - **Engine** in `src/engine/` (rein, alle Zahlen in `weights.ts`): `filters.ts` (harte Filter, Kandidaten, Leer-Grund), `color.ts`, `factors.ts` (Formalität, Schuhe, Wärme, Stil), `history.ts` (Historie, Hoodie-Regeln; `isLongNotWorn` wird auch vom Katalogfilter genutzt), `preferences.ts`, `recommend.ts` (Score, Stapel, Mischen, Jacken-Hinweis).
@@ -339,11 +348,11 @@ Aufbau eines Outfits im MVP:
 - (`top` + `bottom`) oder `onepiece`
 - `shoes` sind Pflicht, sobald Schuhe im Katalog sind.
 - `outerwear` ist nebensächlich (nur zwei Jacken): nicht gescort, nicht im Swipe-Stapel, nicht standardmäßig an die Anprobe. Stattdessen Hinweiskarte bei passendem Wetter, z. B. „Heute 8 °C und Regen – nimm die Regenjacke mit“.
-- `layer` und `accessory` stehen im Datenmodell, werden aber noch nicht genutzt.
+- `layer` (Strickjacke, Blazer, Weste, Sweatjacke): offen über einem dünnen Oberteil oder Kleid, nur bei bekanntem Wetter unter 20 °C gefühlt, nie über Pullover/Hoodie/Sweatshirt/Sweatjacke. Die Sweatjacke (Zip-Hoodie) ist zusätzlich ein eigenständiges Oberteil, aber nie Oberteil und Layer zugleich. `accessory` steht im Datenmodell, wird aber noch nicht genutzt.
 
 **Hoodies:**
 
-- Hoodie, Sweatshirt und Pullover sind eigenständige Oberteile (Slot `top`), keine Layer.
+- Hoodie, Sweatshirt und Pullover (über den Kopf) sind eigenständige Oberteile (Slot `top`), keine Layer. Mit durchgehendem Reißverschluss ist es eine Sweatjacke (Slot `layer`, zählt auch als Hoodie).
 - Hoodies bekommen einen Bonus bei Alltag, Gemütlich/Zuhause und Uni/Arbeit (wenn casual passt); Hoodie-Outfits sollen regelmäßig vorkommen.
 - Wiederholung bei Hoodies schwächer bestrafen.
 
@@ -412,7 +421,7 @@ Gespeicherte Outfits, filterbar nach Anlass, mit Anprobe-Bild, falls vorhanden.
 ## 9. Später / optional (nicht jetzt bauen, aber nicht verbauen)
 
 - Ausmist-Modus per Swipe: behalten / aussortieren
-- Layering und Accessoires in der Logik
+- Accessoires in der Logik (Layering ist seit 2026-11-26 drin)
 - Packliste für Reisen
 - Lückenanalyse
 - Statistiken: meistgetragen, Kosten pro Tragen (optionales Preisfeld)

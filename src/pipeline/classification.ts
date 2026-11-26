@@ -60,7 +60,8 @@ export function classificationPrompt(occasions: readonly Occasion[]): string {
     'You catalogue clothes for a personal wardrobe app. The photo shows one garment cut out on white.',
     'Describe it precisely. Colours: main colour first, real hex values of the fabric (not of shadows), German names.',
     'Give realistic values for warmth and formality, and every occasion and season it really suits.',
-    'Hoodies, sweatshirts and pullovers are tops of their own (category hoodie/sweatshirt/pullover).',
+    'Hoodies, sweatshirts and pullovers you pull over the head are tops of their own (category hoodie/sweatshirt/pullover).',
+    'Anything with a full-length zip or buttons that can be worn open is a layer: zip hoodie or sweat jacket → sweatjacke, knitted cardigan → strickjacke.',
     'Occasions (id: meaning): ' + occasions.map((o) => `${o.id}: ${o.label}`).join(', ') + '.',
   ].join('\n')
 }

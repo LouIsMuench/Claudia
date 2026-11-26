@@ -29,7 +29,7 @@ test.each(DAYS)('$title: five varied outfits with shoes and a reason', ({ title,
     const hint = jacketHint(items, weather)
     const lines = suggestions.map(
       (s, i) =>
-        `  ${i + 1}. ${[s.pieces.top, s.pieces.bottom, s.pieces.onepiece, s.pieces.shoes].filter(Boolean).map(name).join(' + ')}  (${s.score.toFixed(2)})\n     „${s.reason}“`,
+        `  ${i + 1}. ${[s.pieces.top, s.pieces.layer, s.pieces.bottom, s.pieces.onepiece, s.pieces.shoes].filter(Boolean).map(name).join(' + ')}  (${s.score.toFixed(2)})\n     „${s.reason}“`,
     )
     console.log(`\n## ${title} – gefühlt ${weather.feelsLike} °C${weather.rain ? ', Regen' : ''}\n${lines.join('\n')}${hint ? `\n  Hinweis: ${hint.text}${hint.item ? ` (${name(hint.item)})` : ''}` : ''}`)
   }

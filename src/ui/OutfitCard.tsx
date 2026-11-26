@@ -8,6 +8,8 @@ export interface CardPieces {
   bottom?: Item
   onepiece?: Item
   shoes?: Item
+  /** worn open over the top or dress; shown next to it */
+  layer?: Item
 }
 
 function Piece({ item, className }: { item: Item; className: string }) {
@@ -27,7 +29,7 @@ function Piece({ item, className }: { item: Item; className: string }) {
   )
 }
 
-/** Outfit assembled from cutouts: top, bottom, shoes (or dress, shoes) stacked like on a person. */
+/** Outfit assembled from cutouts: top, bottom, shoes (or dress, shoes) stacked like on a person; a layer sits beside the top or dress. */
 export function OutfitCard({
   pieces,
   missing = 0,
@@ -40,17 +42,17 @@ export function OutfitCard({
   /** shown below the pieces, e.g. Claudia's reason */
   children?: ReactNode
 }) {
-  const { top, bottom, onepiece, shoes } = pieces
+  const { top, bottom, onepiece, shoes, layer } = pieces
+  const upper = onepiece ?? top
   return (
     <div className={`flex flex-col gap-1 overflow-hidden rounded-card bg-surface-2 p-[6%] ${className}`}>
-      {onepiece ? (
-        <Piece item={onepiece} className="flex-[3]" />
-      ) : (
-        <>
-          {top && <Piece item={top} className="flex-[3]" />}
-          {bottom && <Piece item={bottom} className="flex-[3]" />}
-        </>
+      {upper && (
+        <div className="flex min-h-0 flex-[3] gap-1">
+          <Piece item={upper} className="min-w-0 flex-1" />
+          {layer && <Piece item={layer} className="min-w-0 flex-1" />}
+        </div>
       )}
+      {!onepiece && bottom && <Piece item={bottom} className="flex-[3]" />}
       {shoes && <Piece item={shoes} className="flex-[1.3]" />}
       {missing > 0 && <p className="text-center text-xs text-muted">{missing === 1 ? 'Ein Teil' : `${missing} Teile`} nicht mehr im Schrank</p>}
       {children}

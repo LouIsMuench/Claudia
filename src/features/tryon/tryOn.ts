@@ -12,22 +12,28 @@ const GARMENT_SLOTS = [
   ['top', 'top'],
   ['bottom', 'bottom (trousers, jeans or skirt)'],
   ['shoes', 'shoes'],
+  ['layer', 'open cardigan / blazer / vest / zip jacket, worn open over the top'],
   ['outerwear', 'jacket / coat, worn open over the outfit'],
 ] as const
+const MAX_GARMENTS = 4
 
-/** Pieces sent to the model: dress or top + bottom, shoes, the jacket only if it is part of the outfit. */
+/**
+ * Pieces sent to the model: dress or top + bottom, shoes, the layer, the jacket only if it is part of the outfit.
+ * At most 4 garments: with top, bottom, shoes and a jacket the layer is left out (the open jacket covers most of it).
+ */
 export function tryOnPieces(o: OutfitItems, byId: ReadonlyMap<Id, Item>) {
-  return GARMENT_SLOTS.flatMap(([slot, label]) => {
+  const pieces = GARMENT_SLOTS.flatMap(([slot, label]) => {
     if ((slot === 'top' || slot === 'bottom') && o.onepiece) return []
     const item = o[slot] ? byId.get(o[slot]) : undefined
-    return item ? [{ item, label }] : []
+    return item ? [{ slot, item, label }] : []
   })
+  return pieces.length > MAX_GARMENTS ? pieces.filter((p) => p.slot !== 'layer') : pieces
 }
 
 /** Link to the try-on of an outfit (jackets are left out; she adds one on the page if she wants). */
 export function tryOnLink(items: OutfitItems, source: Outfit['source']) {
   const p = new URLSearchParams({ source })
-  for (const s of ['top', 'bottom', 'onepiece', 'shoes'] as const) if (items[s]) p.set(s, items[s])
+  for (const s of ['top', 'bottom', 'onepiece', 'shoes', 'layer'] as const) if (items[s]) p.set(s, items[s])
   return `/anprobe?${p}`
 }
 

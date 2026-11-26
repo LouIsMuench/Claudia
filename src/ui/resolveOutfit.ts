@@ -1,7 +1,7 @@
 import type { Id, Item, OutfitItems } from '../types/domain'
 import type { CardPieces } from './OutfitCard'
 
-const SLOTS = ['top', 'bottom', 'onepiece', 'shoes'] as const
+const SLOTS = ['top', 'bottom', 'onepiece', 'shoes', 'layer'] as const
 
 /** Pieces of a stored outfit; items deleted since then are counted, not shown. */
 export function resolveOutfit(o: OutfitItems, byId: ReadonlyMap<Id, Item>) {
