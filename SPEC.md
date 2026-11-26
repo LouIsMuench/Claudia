@@ -234,6 +234,14 @@ Claudia ist eine persönliche Kleiderschrank- und Outfit-App als PWA für **eine
 - **[2026-11-26, Wunsch des Nutzers] Shop-Check im Chat:** Foto-Knopf neben dem Eingabefeld (Aufnehmen/Galerie). **Ohne Freistellen:** Für eine Einschätzung geht das (verkleinerte) Originalfoto direkt an das Erkennen-Modell, mit eigenem Prompt-Satz („unbearbeitetes Foto, nur das Teil im Fokus, Hintergrund/Personen/Preisschilder ignorieren“); danach `outfitsWith` + `similarItems`. Gilt auch für die Shop-Check-Seite. Das Teil wird ein vorübergehendes Item mit ID `neu-…` an der Nachricht (`ChatMessage.newPiece`, nur das Vorschaubild liegt in `images`, geht mit der Nachricht bzw. „Verlauf löschen“ weg und mit ins Backup). Kontext-Block `neuesTeil` (gleiche Kurzschlüssel wie `teile` + `guteOutfits`, `beispiele`, `aehnlich`); er bleibt drin, solange die Foto-Nachricht unter den letzten 8 Nachrichten ist → Rückfragen gehen. Claudia darf Outfits mit dem neuen Teil zeigen (Karte „mit dem neuen Teil“, ohne Tragen/Speichern/Anprobe, weil es nicht im Schrank ist). Neues Pflichtfeld `suchen` (≤ 3 `{ text, query }`): Gegenvorschläge als Knöpfe, die `https://www.google.com/search?q=…` als normalen Link öffnen (am Handy im System-Browser, Capacitor öffnet fremde Adressen außerhalb der App – **am Gerät noch prüfen**). Kein `fetch` an Google, CSP unverändert. Das Foto in der Nachricht sagt klar „Nur zur Einschätzung – nicht in deinem Schrank“; „Gekauft – in den Schrank“ (Chat und Shop-Check-Seite) schickt das Foto durch die normale Schrank-Warteschlange (freistellen, erkennen, Prüf-Screen), danach steht im Chat „Kommt in deinen Schrank – prüfen“ (`ChatMessage.pieceAdded`). Kostet dann ein zweites Erkennen (≈ 0,04 Cent), dafür vom Freisteller. Such-Vorschläge kommen nur, wenn ein Teil eher nicht passt oder etwas fehlt. Kosten: Erkennen ≈ 0,04 Cent + eine Chat-Frage. Live mit echtem Key noch ungetestet.
 - **[2026-11-26, Wunsch des Nutzers]** Schrank-Leisten („Filter“, „Alle, Oberteil …“, Kategorien) und die Anlass-Chips im Chat sitzen fest über der unteren Navigation in Daumennähe; das Filter-Feld klappt nach oben auf.
 
+### Phase 7 – Kalender, Reisen, Erinnerungen (Planung 2026-11-26)
+
+- Plan und Schritte: `PLAN.md` Phase 7. Ausgangspunkt ist der Feature-Vergleich mit Pureple, Cladwell und Nouva (`reports/Feature Ideen aus Outfit Apps.md`).
+- **[Entscheidung, Louis]** Die Wasch-Erinnerung 7 Tage vor Abreise kommt **auf zwei Wegen**: in der APK als Android-Benachrichtigung über `@capacitor/local-notifications` (neue Berechtigung `POST_NOTIFICATIONS`, Doku in 7.12) und immer zusätzlich als Karte auf „Heute“. Die PWA hat nur die Karte, weil sie im Web keine Benachrichtigungen planen kann.
+- **[Entscheidung, Louis]** Reiseteile sind **ab 3 Tage vor Abreise bis Reiseende** für Alltagsvorschläge gesperrt (`TRIP.reserveDaysBefore`). Eine Sperre ab der Erinnerung (7 Tage) hätte die Stapel bei unter 100 Teilen zu dünn gemacht.
+- **[Entscheidung, Louis]** Die Packliste enthält die Kleidung aus den geplanten Outfits plus Jacke und dazu eigene Punkte. Diese Punkte lassen sich als Vorlage (`packTemplate`) für die nächste Reise merken. Claudia ergänzt per Chat keine Punkte.
+- **[Entscheidung]** Fotos und freie Notizen („wo, mit wem“) hängen am Tragen-Eintrag (`WearLog`), nicht am Outfit: Ein Outfit kann öfter getragen werden, die Erinnerung gehört zum Tag.
+
 ### Offen / wird in der jeweiligen Phase geklärt
 
 - OpenRouter: aktuelle Doku zu Structured Outputs, Bild-Inputs, Image API, Kostenangabe in der Antwort, Modell-Listen-Endpunkte → vor Schritt 1.8 bzw. 4.x nachschlagen.
@@ -455,7 +463,7 @@ Gespeicherte Outfits, filterbar nach Anlass, mit Anprobe-Bild, falls vorhanden.
 
 - Ausmist-Modus per Swipe: behalten / aussortieren
 - Accessoires in der Logik (Layering seit 2026-11-26, Gürtel seit Phase 6 drin; Taillengürtel am Kleid fehlt)
-- Packliste für Reisen
+- Packliste für Reisen → Phase 7 (mit Kalender und Reisen)
 - Lückenanalyse
 - Statistiken: meistgetragen, Kosten pro Tragen (optionales Preisfeld)
 - Sync zwischen Geräten

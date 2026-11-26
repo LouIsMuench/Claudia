@@ -1,0 +1,209 @@
+# Pureple (Pureple: AI Outfit Planner), feature inventory as of Nov 2026
+
+App basics: iOS App Store ID 628106373, developer Iceclip / Iceclip LLC, first released 5 Apr 2013. iOS listing last updated 21 Nov 2026 (v6.0.40). Android package `com.app.pureple`, last updated 13 Sep 2025 per a third-party mirror. Claims "3M+ users in 100+ countries" — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us); [AppGoblin](https://appgoblin.info/apps/628106373); [Grand Screen (Play mirror)](https://grand-screen.com/apps/pureple-ai-outfit-planner/)
+
+Note: Google Play could not be fetched directly (empty page). Android data comes from a third-party mirror (grand-screen.com), and I found no Pureple-specific Reddit threads.
+
+## 1. Adding items and per-item metadata
+
+### Takeaway
+Items are added by photo, with auto-categorization and on-device background removal. You can also import from the web, use Pureple's item database, or (new, iOS only, Pro) run a "Whole Closet Scan" that detects many items from one closet photo. Metadata is rich and user-extensible: category, color, season, occasion, brand, size, price, location, material, plus custom tags and notes.
+
+### Cited Findings
+- Add wardrobe photos, auto-categorize items, import from the web, batch-edit — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Item scope includes clothes, shoes, accessories, beauty items (makeup), hairstyles and wishlists — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us); [Stork.ai](https://www.stork.ai/en/pureple)
+- Filters: season, occasion, color, brand, size, price — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us). Stork.ai adds location and material, and says AI tags color, pattern, style and fabric — [Stork.ai](https://www.stork.ai/en/pureple) (aggregator, unverified)
+- v6.0.27 (22 Oct 2026): better photo analysis, with reviewable categories, colors and warnings — [App Store version history](https://apps.apple.com/us/app/id628106373?l=en-us)
+- v6.0.26 (22 Oct 2026): major redesign of closet, item details, profile and messaging. Adds custom categories, scan history and clean white-background exports — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Background removal:
+  - v6.0.32 (1 Nov 2026): free for 20 items, unlimited with Pro, runs on-device — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+  - v6.0.33: the original photo is kept if removal fails, and a progress popup was added — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+  - v6.0.34: users can choose to remove the background or keep the original photo — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+  - Earlier versions had a *manual* background eraser and crop tool that often took several tries — [Indyx blog, Jan 2026](https://myindyx.com/blog/the-best-wardrobe-apps)
+  - Older versions gated background removal behind watching ads (2022 review) — [App Store review](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Whole Closet Scan (v6.0.31, 31 Oct 2026):
+  - Select a closet photo, review and correct the detected items, then save them. Items start with descriptive thumbnails, and real photos can be added later — [pureple.com](https://www.pureple.com)
+  - Eligible non-Pro US accounts get 3 free scans; Pro access has daily limits. iOS only, and availability varies by region — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us); [pureple.com FAQ](https://www.pureple.com/faq)
+- Web import: Pureple shows instructions for sharing items from the web rather than offering an integrated store import (competitor's view) — [Whering blog](https://whering.co.uk/best-wardrobe-apps-2025)
+- Items can also come from Pureple's own item database — [Indyx blog](https://myindyx.com/blog/the-best-wardrobe-apps)
+- Custom tags, including care instructions, and a notes field per item — [App Store review, 2021](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Manual tagging by type, color and suitable weather (user experience) — [Her Campus](https://www.hercampus.com/?p=407285)
+- Unlimited wardrobe items are free — [pureple.com FAQ](https://www.pureple.com/faq)
+
+### Inferences
+- Item-add has been the focus of fall 2026 work: on-device background removal, keeping the original photo, AI review of detected attributes, and multi-item scan. "Whole Closet Scan" with placeholder thumbnails is a distinctive way to speed up onboarding.
+- No wear-tracking field per item was explicitly documented, but wear counts exist (see section 4).
+
+### Gaps
+- No full, authoritative list of item fields (e.g. purchase date, fabric, condition, laundry status). Stork.ai's list is unverified.
+- No clear current status of the "Pureple item database / catalog" in 2026.
+
+## 2. Outfit creation (canvas, auto-generated, suggestions, randomizer, AI)
+
+### Takeaway
+Outfits can be built manually (free, unlimited) in an outfit maker with zoom, or generated by "Style Me" (now Pro). Style Me produces outfits from chosen item types, and swipe right/left saves or discards them ("Tinder for clothes"). AI additions include Style Me AI Chat, AI outfit feedback and AI virtual try-on on a model. Community members can also style your closet.
+
+### Cited Findings
+- Manual outfit creation is free and unlimited — [pureple.com FAQ](https://www.pureple.com/faq)
+- Outfit maker with zoom; outfits can be saved to a Lookbook, added to the Calendar or put on a Packing List; an outfit set/collage can be shown on a model with AI — [App Store listing excerpts via search](https://apps.apple.com/app/id628106373)
+- Free-form pinch/drag canvas detail was found only for Stylebook, not confirmed for Pureple — [Stylebook features](https://stylebookapp.com/features.html)
+- Style Me generator:
+  - The user selects the item types wanted (e.g. dress + jacket, or top + jeans), the app generates outfits, and the user swipes left/right — [Her Campus](https://www.hercampus.com/?p=407285); [GMA, 2019](https://www.goodmorningamerica.com/style/story/fashionista-wardrobe-apps-stacked-60682675)
+  - "AI Style Me" outfit suggestions require Pureple Pro on iOS and Android — [pureple.com FAQ](https://www.pureple.com/faq)
+  - Previously free or ad-gated (2022 review: "outfit suggestions gated behind Pro or ads") — [App Store review](https://apps.apple.com/us/app/id628106373?l=en-us)
+  - Users suspect suggestions are random and that thumbs up/down doesn't influence them — [Indyx blog](https://myindyx.com/blog/the-best-wardrobe-apps); [JustUseApp reviews](https://justuseapp.com/en/app/628106373/pureple-outfit-planner/reviews)
+- Personalized outfit ideas based on taste, wardrobe and occasion — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Weather-based recommendations are mentioned in the Play description — [Grand Screen](https://grand-screen.com/apps/pureple-ai-outfit-planner/); [Stork.ai](https://www.stork.ai/en/pureple)
+- v6.0.38 (Nov 2026): eligible users can try **Style Me AI Chat** and virtual try-on — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- AI outfit feedback: share an outfit photo or assembled look, get feedback on the combination plus ideas on colors and finishing touches — [pureple.com](https://www.pureple.com)
+- AI virtual try-on: preview an outfit on yourself or a virtual model, labeled as illustrative and not for sizing — [pureple.com](https://www.pureple.com); [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- v6.0.35: shared community outfits can be previewed on a virtual model, and previews are saved — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Saved outfit gallery: redesigned in v6.0.28 with occasion filters, a Style Me button and a near-full-screen clothing picker; season and custom season filters restored in v6.0.30 — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us); [pureple.com](https://www.pureple.com)
+- Capsule planning: curate essentials and mix them. The site has a capsule guide (six combinations from seven pieces) and a weekend packing guide — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us); [pureple.com](https://www.pureple.com)
+- ChatGPT integration: "Pureple Outfit Stylist" inside ChatGPT gives outfit ideas — [pureple.com](https://www.pureple.com)
+- "Rediscovers forgotten items": reminds users of pieces not worn in a while — [Grand Screen](https://grand-screen.com/apps/pureple-ai-outfit-planner/); [GMA, 2019](https://www.goodmorningamerica.com/style/story/fashionista-wardrobe-apps-stacked-60682675)
+
+### Inferences
+- The core generator is a constrained random combiner (item-type slots) plus swipe feedback. Users do not trust that feedback is learned. In 2026 an LLM-style "AI Chat" and try-on layer was added on top.
+- Weather-based suggestion is claimed in store text but not described in detail anywhere. It may be shallow.
+
+### Gaps
+- Whether the outfit editor is a free-form layered collage canvas (resize/rotate/layer) or a grid; only "outfit maker with zoom" is confirmed.
+- How the weather integration works (location, which source, whether it affects Style Me).
+- Whether Style Me supports "must include this item" (users requested it, see section 7).
+
+## 3. Planning: calendar, packing/trip planner, weather
+
+### Takeaway
+There is an outfit calendar (plan by day; also serves as a wear log) and packing lists / a travel planner. Per the official FAQ, both are Pro-only on iOS. Weather is mentioned only as a suggestion input.
+
+### Cited Findings
+- Travel planner and outfit calendar (iOS): create packing lists and plan what to wear on specific days. Pro on iOS — [pureple.com](https://www.pureple.com); [pureple.com FAQ](https://www.pureple.com/faq)
+- Calendar and packing lists: plan outfits by day, organize packing for trips — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Packing list features were highlighted as early as 2019 — [GMA](https://www.goodmorningamerica.com/style/story/fashionista-wardrobe-apps-stacked-60682675)
+- Competitor review lists "packing list" as part of the paid version — [Whering blog](https://whering.co.uk/best-wardrobe-apps-2025)
+- Weather: "suggests outfits based on your personal style and the current weather" — [Grand Screen (Play description)](https://grand-screen.com/apps/pureple-ai-outfit-planner/)
+- A user lost their calendar outfit history after the big "4.0" update — [JustUseApp](https://justuseapp.com/en/app/628106373/pureple-outfit-planner/reviews)
+
+### Inferences
+- Calendar entries drive wear counts and cost per wear (the site says stats "depend on prices and calendar entries you add"), so the calendar doubles as a wear log.
+
+### Gaps
+- Whether calendar and packing are free on Android (the FAQ only says "iOS only" for Pro gating).
+- No details on trip-planner logic (e.g. auto packing suggestions by trip length or weather).
+
+## 4. Statistics / analytics
+
+### Takeaway
+"Closet statistics" exist: most- and least-worn items, cost per wear and closet value, computed from user-entered prices and calendar entries. They are Pro on iOS, and some third-party sources still describe the stats as basic or missing.
+
+### Cited Findings
+- Most- and least-worn items, cost per wear, closet value. These depend on prices and calendar entries you add — [pureple.com](https://www.pureple.com)
+- Closet statistics are listed under Pureple Pro (iOS only) — [pureple.com FAQ](https://www.pureple.com/faq)
+- "Wardrobe statistics" are part of the paid version — [Whering blog](https://whering.co.uk/best-wardrobe-apps-2025)
+- "Basic wardrobe analytics" — [Indyx blog, Jan 2026](https://myindyx.com/blog/the-best-wardrobe-apps). Contradicted by [Stork.ai](https://www.stork.ai/en/pureple), which says the app lacks detailed usage stats and cost-per-wear (likely outdated)
+- Wear counts and calendar entries were reported inconsistent — [JustUseApp](https://justuseapp.com/en/app/628106373/pureple-outfit-planner/reviews)
+
+### Gaps
+- No screenshots or descriptions of chart types, time ranges, or color/category breakdowns.
+
+## 5. Social, community, inspiration, shopping/wishlist
+
+### Takeaway
+Pureple's long-standing differentiator is community styling: friends or other members can create outfits from your wardrobe (opt-in). There is in-app messaging, outfit sharing and a community feed. Wishlist items can be stored. Shopping help is mentioned only vaguely.
+
+### Cited Findings
+- Style with friends: opt in to let friends and other members create outfits from your wardrobe — [pureple.com](https://www.pureple.com); [pureple.com FAQ](https://www.pureple.com/faq)
+- Community: share outfits and find new looks — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Users value styling others and having outfits made for them — [Grand Screen reviews (Oct 2025)](https://grand-screen.com/apps/pureple-ai-outfit-planner/reviews/); [JustUseApp](https://justuseapp.com/en/app/628106373/pureple-outfit-planner/reviews)
+- Stranger styling is "hit or miss", with no way to give the stylists guidance — [Indyx blog](https://myindyx.com/blog/the-best-wardrobe-apps)
+- Messaging was redesigned in v6.0.26 — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Outfit requests: a 2021 reviewer asked for a warning before submitting an outfit request, since the filter is easy to miss — [App Store review](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Wishlists are trackable as items — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- "Smart shopping assistance based on your existing wardrobe" — [Stork.ai](https://www.stork.ai/en/pureple) (unverified, aggregator)
+- No professional stylist and no resale connection — [Indyx blog](https://myindyx.com/blog/the-best-wardrobe-apps)
+- "Tools for clearing out your closet" were noted in 2019 — [GMA](https://www.goodmorningamerica.com/style/story/fashionista-wardrobe-apps-stacked-60682675)
+
+### Gaps
+- No confirmed "shop check" feature (judging a shop item against the wardrobe) in Pureple.
+- Feed and discovery mechanics (follows, likes) are not documented.
+
+## 6. Pricing, paywall, platforms, sync/backup
+
+### Takeaway
+Freemium. Free: unlimited items, manual outfits, auto-categorization, 20 background removals. Pro subscription (weekly / monthly / yearly, 7-day trial; US App Store Nov 2026: $6.99/wk, $14.99/mo, $89.99/yr) unlocks:
+- AI Style Me, unlimited background removal, ad-free use
+- Sync and cloud backup across devices
+- On iOS: Whole Closet Scan, calendar and packing, try-on, AI feedback, statistics
+
+Prices have risen over time. Android lags iOS.
+
+### Cited Findings
+- Free tier: unlimited wardrobe items and manual outfit creation; Pro is needed for AI Style Me and Whole Closet Scan — [pureple.com](https://www.pureple.com); [FAQ](https://www.pureple.com/faq)
+- Pro-only on iOS: Whole Closet Scan, packing lists and calendar, AI try-on, AI feedback, closet statistics — [pureple.com FAQ](https://www.pureple.com/faq)
+- Premium (App Store text): unlimited background removal, unlimited AI suggestions, ad-free, multi-device sync and cloud backup; iCloud/iTunes backup also mentioned — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Current US App Store prices: Weekly $6.99, Monthly $14.99, Yearly $89.99, 7-day free trial — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- In-app purchases listed:
+  - Pro Version $14.99 (one-time?)
+  - "AI Style Advisor+" $39.99
+  - "Annual Storage Subscription" $9.99
+  - Several "Pureple Subscription" entries at $34.99–$62.99 — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Older pricing: $4.99/wk, $9.99/mo, $69.99/yr; Pro $9.99 (one reviewer calls it a monthly fee for multi-device access) — [JustUseApp](https://justuseapp.com/en/app/628106373/pureple-outfit-planner/reviews)
+- UK pricing: £6.99/wk or £99.99/yr. The paid version removes ads and adds packing list, unlimited background removal, **multiple wardrobes**, AI feedback and statistics — [Whering blog](https://whering.co.uk/best-wardrobe-apps-2025)
+- Ads: historically frequent pop-up and video ads, plus rewarded ads to unlock features — [Whering](https://whering.co.uk/best-wardrobe-apps-2025); [Indyx](https://myindyx.com/blog/the-best-wardrobe-apps); [JustUseApp](https://justuseapp.com/en/app/628106373/pureple-outfit-planner/reviews). AppGoblin detects AdMob and Snap ad SDKs but estimates 0% ad revenue — [AppGoblin](https://appgoblin.info/apps/628106373)
+- v6.0.40 (Nov 2026): clearer plan choices and billing terms on the subscription screen — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Platforms: iOS and Android, plus a ChatGPT app. Several features are iOS-only — [pureple.com](https://www.pureple.com)
+- The iOS listing shows English plus 25 more languages — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Some paying users couldn't access their wardrobe on other devices — [JustUseApp](https://justuseapp.com/en/app/628106373/pureple-outfit-planner/reviews)
+- Account sign-in exists, but items can be added before creating an account — [Whering](https://whering.co.uk/best-wardrobe-apps-2025); [pureple.com](https://www.pureple.com)
+- Metrics:
+  - iOS: 3.9★ from 6.1K ratings (US) — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+  - iOS: about 12K ratings worldwide, ~580K installs and ~22K MAU (estimates), under $10K monthly revenue — [AppGoblin](https://appgoblin.info/apps/628106373)
+  - Android: 2.6★ from 3,884 reviews, 1.19M+ installs — [Grand Screen](https://grand-screen.com/apps/pureple-ai-outfit-planner/reviews/)
+
+### Inferences
+- Gating has tightened: AI suggestions were free/ad-unlocked before and are Pro now, and planning and stats are Pro on iOS.
+- Sync is cloud and account-based, sold as a premium feature (plus a separate "storage subscription").
+- The Android version appears far behind iOS: last update Sep 2025 versus weekly iOS releases in Oct–Nov 2026, and the 2.6★ rating.
+
+### Gaps
+- No info on data export (CSV/ZIP), account deletion or privacy handling. The FAQ refers to the ToS and support.
+- Exact contents of "AI Style Advisor+" and the one-time "Pro Version" purchase.
+
+## 7. User praise, complaints, feature requests
+
+### Takeaway
+Praise: organizing and seeing the whole closet, reducing impulse buys, rediscovering unworn items, custom tags and categories, community styling, and quick morning decisions. Complaints:
+- Crashes and freezes (especially Android), a broken Style Me button
+- Ads, and weak or random suggestions that ignore swipes (clashing colors, formality)
+- Tedious manual photo setup, one-photo-at-a-time uploads
+- Confusing redesigns, data loss after the update, sync failures, unresponsive support
+
+### Cited Findings
+- Praise:
+  - Reduces impulse buying, useful for organizing — [App Store review, 2021](https://apps.apple.com/us/app/id628106373?l=en-us); [JustUseApp](https://justuseapp.com/en/app/628106373/pureple-outfit-planner/reviews)
+  - Saves time in the morning; brought a rarely worn sweater back into rotation — [Her Campus](https://www.hercampus.com/?p=407285)
+  - "Makes really good outfits", easy upload and categorizing, can add own categories (Oct 2025) — [Grand Screen reviews](https://grand-screen.com/apps/pureple-ai-outfit-planner/reviews/)
+  - Custom tags (e.g. care instructions), notes, and help with a laundry routine — [App Store review, 2021](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Complaints:
+  - "Style me button no longer works", stopped working after 2 months (Oct 2025) — [Grand Screen reviews](https://grand-screen.com/apps/pureple-ai-outfit-planner/reviews/)
+  - Crashes when more than 5 categories are chosen; freezes / goes black — [WebSearch summary of Play reviews](https://grand-screen.com/apps/pureple-ai-outfit-planner/reviews/)
+  - Suggestions repeat items, ignore swipe feedback, clash in color, formality or footwear — [JustUseApp](https://justuseapp.com/en/app/628106373/pureple-outfit-planner/reviews); [App Store review, 2018](https://apps.apple.com/us/app/id628106373?l=en-us)
+  - Tedious setup and tagging — [Her Campus](https://www.hercampus.com/?p=407285); [antyweb.pl via search](https://antyweb.pl/pureple)
+  - Background removal didn't persist; slow image loading — [App Store review, 2022](https://apps.apple.com/us/app/id628106373?l=en-us); [JustUseApp](https://justuseapp.com/en/app/628106373/pureple-outfit-planner/reviews)
+  - Dated, disjointed UI with ads between categories; unreadable font colors — [Whering](https://whering.co.uk/best-wardrobe-apps-2025); [JustUseApp](https://justuseapp.com/en/app/628106373/pureple-outfit-planner/reviews)
+  - The "4.0" redesign was unpopular and the developers restored the old version — [App Store review](https://apps.apple.com/us/app/id628106373?l=en-us); [JustUseApp](https://justuseapp.com/en/app/628106373/pureple-outfit-planner/reviews)
+  - Recent iOS bug fixes: deleted occasion tags and custom categories reappearing (v6.0.38/39) — [App Store](https://apps.apple.com/us/app/id628106373?l=en-us)
+- Feature requests:
+  - Mandatory vs optional items in generated outfits; occasion-based suggestions; working swipe learning
+  - Multi-select photo upload; customizable upload categories
+  - Viewing other users' profiles and wardrobes with privacy options; better messaging; modern design — [JustUseApp](https://justuseapp.com/en/app/628106373/pureple-outfit-planner/reviews)
+  - Filter suggestions by criteria; a human stylist option; an onboarding style survey — [App Store review, 2018](https://apps.apple.com/us/app/id628106373?l=en-us)
+  - More stylist choices; seeing how others style a piece; a preference checklist to match with like-minded community stylists — [App Store review, 2021](https://apps.apple.com/us/app/id628106373?l=en-us)
+
+### Inferences
+- The biggest unmet need is suggestion quality: rule awareness (color, formality, weather), learning from feedback, and anchoring on a chosen item.
+- Second is low-friction capture (bulk or closet scan, reliable cutouts), which Pureple only started addressing in Oct–Nov 2026.
+
+### Gaps
+- No Reddit threads specifically about Pureple were found (searches returned none). Sentiment comes from store reviews and aggregators, and many dated reviews are old (2018–2022).

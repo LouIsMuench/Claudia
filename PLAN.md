@@ -108,3 +108,47 @@ Annahmen (beim jeweiligen Schritt prüfen, Ergebnis in SPEC 0):
 - [x] 6.11 Chat-Antwort um Pflichtfeld `changes` erweitern (leer, wenn nichts; nur Pflichtfelder, z. B. `{ kind: note|weight, text, target, knob, direction: mehr|weniger|standard }`). Validierung gegen die Whitelist; die App zeigt eine Bestätigungskarte („Claudia möchte sich merken: …“ / „Farben werden wichtiger“) mit „Übernehmen“/„Lieber nicht“, nie automatisch. Kontext enthält Merkzettel und aktuelle Regler. Systemprompt: Änderungen nur vorschlagen, wenn sie sagt, wie Claudia anders vorschlagen soll
 - [ ] 6.12 *(Test vorbereitet, braucht Key: `$env:OPENROUTER_API_KEY = '…'; npx vitest run tests/claudia-live.test.ts`)* **Live-Test** wie 3.2b mit echtem Key: „Schlag mir öfter Hoodies vor“, „Farben sind mir nicht so wichtig“, „Merk dir: ich mag es lieber schlicht, ohne große Muster“, „Mach alles wieder normal“; Antworten und vorgeschlagene Änderungen prüfen, Systemprompt ggf. nachschärfen
 - [x] → Handy-Checkliste Phase 6 (`docs/checkliste-phase-6.md`)
+
+## Phase 7 – Kalender, Reisen, Erinnerungen
+
+Entschieden mit Louis (2026-11-26, nach dem Feature-Vergleich in `reports/Feature Ideen aus Outfit Apps.md`):
+- Ein **Kalender** zeigt die Vergangenheit (was sie getragen hat, mit Fotos und Notizen als Erinnerung) und die Zukunft (geplante Outfits).
+- Für eine **Reise** gibt sie Ziel, Zeitraum und Outfits pro Tag an. Claudia schlägt die Outfits vor, trägt sie in den Kalender ein und schreibt eine Packliste.
+- Eine Woche vorher kommt eine **Wasch-Erinnerung**. Das ist in der APK eine Android-Benachrichtigung, zusätzlich gibt es immer eine Karte auf „Heute“.
+- **Ab 3 Tage vor Abreise** schlägt Claudia die Reiseteile im Alltag nicht mehr vor.
+- Die **Packliste** enthält die Kleidung aus den Plänen plus eigene Punkte, die sie sich für die nächste Reise merken kann.
+- Als schneller Gewinn vorab: ein **Duplikat-Hinweis** im Shop-Check.
+
+Annahmen (beim jeweiligen Schritt prüfen, Ergebnis in SPEC 0):
+- Neue Tabellen brauchen eine neue Dexie-Version (2) mit Upgrade. Felder, die nicht indiziert sind, brauchen keine.
+- Fotos und Notizen hängen am Tragen-Eintrag (`WearLog`), nicht am Outfit. Ein Outfit kann öfter getragen werden, jeder Tag hat seine eigene Erinnerung.
+- Open-Meteo sagt höchstens 16 Tage voraus. Für Reisen, die weiter weg liegen, braucht es eine Annahme oder einen weiteren Open-Meteo-Host (nur zusammen mit CSP und Test).
+
+### Duplikat-Hinweis
+
+- [ ] 7.1 Engine, testgetrieben: reine Funktion `nearDuplicates(newPiece, items)`. Sie greift bei gleicher Kategorie, Hauptfarbe im Lab-Abstand unter einer Grenze und gleichem Muster. Grenzen als `DUPLICATE` in `weights.ts`. Shop-Check-Seite und Chat zeigen dann zuerst den Hinweis „Du hast schon fast das Gleiche“ mit Vorschaubild, das Fazit wird vorsichtiger. Chat-Kontext `neuesTeil` bekommt `fastGleich`. Tests: ein anderer Ton derselben Farbe gilt nicht als Duplikat, eine andere Kategorie ebenso wenig.
+
+### Datenmodell und Erinnerungen an getragene Tage
+
+- [ ] 7.2 Dexie Version 2 mit den Tabellen `trips` (`id, start, end`: Name, Ort `{ name, lat, lon }`, Outfits pro Tag, Anlässe, eigene Packpunkte `{ text, done }[]`, abgehakte Teile, „gewaschen“-Häkchen, erledigte Erinnerungen) und `plans` (`id, date, tripId`: Outfit-Teile wie `OutfitItems`, Anlass, Quelle). `WearLog` bekommt `note?` und `photoIds?` (nicht indiziert). Dazu die Einstellung `packTemplate` (gemerkte eigene Packpunkte). Alles geht ins Backup (Round-Trip-Test, auch der Upgrade-Test von v1 auf v2).
+- [ ] 7.3 Erinnerung an einen getragenen Tag: Am Tragen-Eintrag kann sie Fotos (Kamera oder Galerie, verkleinert wie Teile-Fotos, Tabelle `images`) und eine freie Notiz anhängen, etwa wo und mit wem. Einstieg über den Kalender und direkt nach „Heute anziehen“ („Foto oder Notiz dazu?“, überspringbar). Löschen mit zweitem Tipp.
+
+### Kalender
+
+- [ ] 7.4 Seite „Kalender“ (unter Mehr, dazu ein Einstieg von Heute): Monatsansicht mit Markierungen. Ein vergangener Tag zeigt die getragenen Outfits mit Fotos und Notiz, ein künftiger die geplanten. Einen einzelnen Tag planen geht aus dem Lookbook, aus „Kombinieren“ oder aus einem Vorschlag. Geplantes verschieben und löschen.
+- [ ] 7.5 „Heute“: Gibt es für heute ein geplantes Outfit, steht es vor dem Stapel („Geplant für heute“) mit „Anziehen“ und „Doch was anderes“.
+
+### Reisen
+
+- [ ] 7.6 Engine, testgetrieben: Reise-Planer `planTrip(items, days, ctx)`. Pro Tag gibt es die gewünschte Zahl Outfits für die Anlässe, jeweils mit dem Wetter des Tages. Ein neuer Faktor „Koffer“ belohnt Teile, die schon im Koffer sind, damit wenige Teile viele Outfits ergeben. Über die Reise hinweg wird kein Outfit doppelt vergeben, und ein Teil darf höchstens N-mal vorkommen. Zahlen als `TRIP` in `weights.ts`. Tests: Bei mehr Tagen wächst die Teilezahl langsamer als die Outfitzahl, an Regentagen gibt es keine regenempfindlichen Schuhe, und ohne Reise bleiben die Alltagsstapel identisch.
+- [ ] 7.7 Wetter am Zielort: zuerst die Open-Meteo-Doku lesen. Liegt die Reise höchstens 16 Tage voraus, nimmt Claudia die Tagesvorhersage (Ort per Geocoding, das es schon gibt). Liegt sie weiter weg, wählt sie zwischen zwei Wegen: einer Annahme aus Jahreszeit und „eher warm/mild/kalt“ oder dem Vorjahreswetter über die Archiv-API, die einen neuen Host braucht und dann mit CSP und Test kommt. Die Entscheidung kommt in SPEC 0. Ist die echte Vorhersage später da und weicht sie deutlich ab, zeigt der Kalender den Hinweis „Wetter für deine Reise ist jetzt bekannt – Outfits prüfen“.
+- [ ] 7.8 Reise anlegen: Ziel, Zeitraum, Outfits pro Tag und Anlässe (pro Tag änderbar). Claudia schlägt vor, sie tauscht einzelne Outfits oder Teile (Schloss wie beim Kombinieren) und übernimmt. Danach stehen die Outfits als `plans` im Kalender. Eine Reise lässt sich bearbeiten und löschen, mit zweitem Tipp.
+- [ ] 7.9 Packliste je Reise: alle Teile aus den Plänen, gruppiert nach Art, dazu die passende Jacke fürs kälteste und nasseste Wetter (Hinweis-Logik wie heute). Dazu kommen eigene Punkte (Ladekabel, Kulturbeutel …). „Für nächste Reisen merken“ legt sie in `packTemplate`, eine neue Reise startet mit dieser Vorlage. Alles lässt sich abhaken, der Fortschritt steht oben.
+- [ ] 7.10 Engine, testgetrieben: Reiseteile sperren. Die reine Funktion `reservedItemIds(trips, plans, today)` liefert die Teile einer Reise von `TRIP.reserveDaysBefore` = 3 Tagen vor Abreise bis zum Reiseende. Heute, „Mischen“ und der Shop-Check lassen sie im Alltag weg. Auf der Reise selbst gelten die Pläne. Gesperrte Teile sehen „Kombinieren“ und der Katalog mit einem Hinweis, im Chat-Kontext sind sie markiert. Tests: Ohne Reise ist alles identisch, und am Tag vor der Sperre ist noch nichts gesperrt.
+
+### Erinnerungen
+
+- [ ] 7.11 Karten auf „Heute“: `TRIP.washReminderDaysBefore` = 7 Tage vorher steht „In einer Woche geht's nach X – diese Teile noch waschen“ mit Häkchen „ist sauber“ je Teil. Einen Tag vorher steht „Morgen geht's los – Packliste“. Ist eine Karte erledigt oder weggewischt, bleibt sie weg (gespeichert an der Reise).
+- [ ] 7.12 Android-Benachrichtigungen: zuerst die Doku zu `@capacitor/local-notifications` lesen (Capacitor 8, Android 13+ `POST_NOTIFICATIONS`, ungenaue Planung ohne die Erlaubnis für exakte Alarme). Dazu eine Schnittstelle `platform/notifications.ts`, die im Web nichts tut. Bei jeder Änderung einer Reise und beim App-Start werden die Termine neu geplant. Nach der Erlaubnis fragt die App erst beim ersten Speichern einer Reise, mit einer Erklärung vorher. Lehnt sie ab, bleibt es bei den Karten. Tippt sie auf die Benachrichtigung, öffnet sich die Reise. Die Plugin-Liste und die Berechtigungen kommen in SPEC 0.
+- [ ] 7.13 Chat: Der Kontext bekommt die nächste Reise (Ziel, Zeitraum, geplante Outfits) und die geplanten Tage der kommenden 14 Tage. Der Systemprompt erklärt, dass Claudia gesperrte Teile nicht für den Alltag vorschlägt.
+- [ ] → Handy-Checkliste Phase 7 (`docs/checkliste-phase-7.md`)
