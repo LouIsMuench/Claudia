@@ -27,6 +27,16 @@ describe('buildChatContext', () => {
     expect(ctx({ profile }).profil).toEqual({ farbtyp: 'Winter', unterton: 'Kühl (rosig)', haut: 'Hell', kontrast: 'Stark', haar: 'Dunkelbraun', augen: 'Blau', analyse: 'Kühl und klar.' })
   })
 
+  test('body and style go in only when passed, in words, only the filled fields', () => {
+    expect(ctx().figur).toBeUndefined()
+    expect(ctx().stil).toBeUndefined()
+    const born = new Date(NOW).getFullYear() - 28
+    const c = ctx({ body: { heightCm: 168, birthYear: born, shape: 'birne', updatedAt: 1 }, style: { likes: ['casual'], avoid: ['rollkragen'], updatedAt: 1 } })
+    expect(c.figur).toEqual({ groesseCm: 168, alter: 28, figur: 'Birne (Hüfte breiter als die Schultern)' })
+    expect(c.stil).toEqual({ mag: ['Casual'], nie: ['Rollkragen'] })
+    expect(ctx({ body: { bust: 'mittel', updatedAt: 1 } }).figur).toEqual({ oberweite: 'Mittel' })
+  })
+
   test('notes and changed knobs go in, so Claudia does not propose them twice', () => {
     expect(ctx()).toMatchObject({ merkzettel: [], regler: {} })
     const c = ctx({ notes: [{ id: 'a', text: 'Lieber schlicht, ohne große Muster', target: 'chat', createdAt: 1 }], tuning: { hoodie: 1.5, color: 0.5, junk: 9 } })

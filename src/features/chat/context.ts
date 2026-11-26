@@ -4,10 +4,11 @@ import type { Preferences } from '../../engine/preferences'
 import type { Weather } from '../../engine/types'
 import { addDays, localDay } from '../../lib/format'
 import { outfitItemIds } from '../../engine/reserve'
-import { PROFILE_LABELS } from '../../lib/labels'
+import { AVOID_LABELS, BODY_LABELS, PROFILE_LABELS, STYLE_LABELS } from '../../lib/labels'
+import { ageIn } from '../body/body'
 import { changedKnobs } from '../memory/knobs'
 import type { Note } from '../memory/notes'
-import type { ColorProfile, Id, Item, Occasion, Plan, Trip, WearLog } from '../../types/domain'
+import type { BodyProfile, ColorProfile, Id, Item, Occasion, Plan, StyleProfile, Trip, WearLog } from '../../types/domain'
 
 const DAY = 86_400_000
 const HISTORY_DAYS = 14
@@ -25,6 +26,10 @@ export interface ChatContextInput {
   occasion?: Id
   /** only when she switched the colour type on for the chat */
   profile?: ColorProfile
+  /** Phase 8: only when she switched it on for the chat; already checked (sanitizeBody) */
+  body?: BodyProfile
+  /** Phase 8: her style profile, already checked (sanitizeStyle) */
+  style?: StyleProfile
   /** her confirmed notes and knobs (Phase 6.11), so Claudia knows what is already set */
   notes?: Note[]
   tuning?: unknown
@@ -38,7 +43,7 @@ export interface ChatContextInput {
   now: number
 }
 
-export function buildChatContext({ items, occasions, wearLogs, prefs, weather, occasion, profile, notes = [], tuning, newPiece, reserved, trips = [], plans = [], now }: ChatContextInput): string {
+export function buildChatContext({ items, occasions, wearLogs, prefs, weather, occasion, profile, body, style, notes = [], tuning, newPiece, reserved, trips = [], plans = [], now }: ChatContextInput): string {
   const today = localDay(now)
   const next = trips.filter((t) => t.end >= today).toSorted((a, b) => a.start.localeCompare(b.start))[0]
   const planEntry = (p: Plan) => ({ d: p.date, ...(p.occasion ? { a: p.occasion } : {}), ids: outfitItemIds(p.items) })
@@ -60,6 +65,8 @@ export function buildChatContext({ items, occasions, wearLogs, prefs, weather, o
     mag: weights.filter(([, w]) => w >= PREF_THRESHOLD).map(([id]) => id),
     magNicht: weights.filter(([, w]) => w <= -PREF_THRESHOLD).map(([id]) => id),
     ...(profile ? { profil: profileBlock(profile) } : {}),
+    ...(body ? { figur: bodyBlock(body, new Date(now).getFullYear()) } : {}),
+    ...(style ? { stil: styleBlock(style) } : {}),
     merkzettel: notes.map((n) => ({ z: n.target, t: n.text })),
     ...(newPiece
       ? {
@@ -88,6 +95,33 @@ export function buildChatContext({ items, occasions, wearLogs, prefs, weather, o
     fuerReise: active.filter((i) => reserved?.has(i.id)).map((i) => i.id),
     regler: Object.fromEntries(changedKnobs(tuning).map(([k, m]) => [k, m > 1 ? 'mehr' : 'weniger'])),
   })
+}
+
+/** Her body profile in words; only the fields she filled in. */
+function bodyBlock(b: BodyProfile, year: number) {
+  const word = <K extends keyof typeof BODY_LABELS>(k: K) => {
+    const v = b[k]
+    if (!v) return undefined
+    const { label, hint } = (BODY_LABELS[k].values as Record<string, { label: string; hint: string }>)[v]!
+    return hint ? `${label} (${hint})` : label
+  }
+  const entries = {
+    groesseCm: b.heightCm,
+    alter: b.birthYear && ageIn(b.birthYear, year),
+    figur: word('shape'),
+    beine: word('legs'),
+    oberweite: word('bust'),
+  }
+  return Object.fromEntries(Object.entries(entries).filter(([, v]) => v !== undefined))
+}
+
+/** Her style profile in words. */
+function styleBlock(s: StyleProfile) {
+  return {
+    mag: s.likes.map((l) => STYLE_LABELS[l]),
+    nie: s.avoid.map((a) => AVOID_LABELS[a]),
+    ...(s.words ? { worte: s.words } : {}),
+  }
 }
 
 /** Her colour type in words, plus the detailed analysis from the photo if there is one. */

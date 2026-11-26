@@ -8,6 +8,8 @@ import { addCost } from '../../services/openrouter/costs'
 import { getApiKey, getModels } from '../../services/openrouter/settings'
 import type { ColorProfile, Id } from '../../types/domain'
 import { sanitizeNotes } from '../memory/notes'
+import { sanitizeBody } from '../body/body'
+import { sanitizeStyle } from '../style/style'
 import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
 import { engineSettings } from '../profile/profile'
 import { everydayItems, reservedItemIds } from '../../engine/reserve'
@@ -36,7 +38,7 @@ export async function ask(
   if (!key) throw new NoKeyError('Damit ich antworten kann, brauche ich deinen API-Key. Trag ihn unter Mehr → Einstellungen ein.')
   if (!navigator.onLine) throw new OfflineError(OFFLINE)
 
-  const [history, items, occasions, wearLogs, feedback, { chat: model }, profile, profileInChat, rawNotes, tuning] = await Promise.all([
+  const [history, items, occasions, wearLogs, feedback, { chat: model }, profile, profileInChat, rawNotes, tuning, rawBody, bodyInChat, rawStyle] = await Promise.all([
     chatRepo(db).list(),
     db.items.toArray(),
     settingsRepo(db).occasions(),
@@ -47,6 +49,9 @@ export async function ask(
     settingsRepo(db).get<boolean>('profileInChat'),
     settingsRepo(db).get<unknown>('claudiaNotes'),
     settingsRepo(db).get<unknown>('tuning'),
+    settingsRepo(db).get<unknown>('body'),
+    settingsRepo(db).get<boolean>('bodyInChat'),
+    settingsRepo(db).get<unknown>('styleProfile'),
   ])
   const now = Date.now()
   const notes = sanitizeNotes(rawNotes)
@@ -65,6 +70,8 @@ export async function ask(
       weather,
       occasion,
       profile: profileInChat !== false ? profile : undefined,
+      body: bodyInChat !== false ? sanitizeBody(rawBody, new Date(now).getFullYear()) : undefined,
+      style: sanitizeStyle(rawStyle),
       notes,
       tuning,
       newPiece,
