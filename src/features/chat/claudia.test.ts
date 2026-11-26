@@ -73,6 +73,11 @@ test('buildMessages: system prompt, recent history, context with the question la
   expect(withNotes[0]!.content).toContain('- Lieber schlicht, ohne große Muster')
 })
 
+test('trends from the web search come before the question', () => {
+  const msgs = buildMessages('{}', [], 'Was ist angesagt?', [], { trends: 'Bordeaux überall' })
+  expect(msgs.at(-1)!.content).toBe('Kontext:\n{}\n\nAktuelle Trends aus einer Websuche von heute:\nBordeaux überall\n\nFrage: Was ist angesagt?')
+})
+
 test('search suggestions: required in the schema, at most 3, empty ones dropped', () => {
   expect(answerSchema.required).toContain('suchen')
   const many = Array.from({ length: 5 }, (_, i) => ({ text: `T${i}`, query: `q ${i}` }))
@@ -96,7 +101,7 @@ test('history mentions a photographed piece', () => {
 })
 
 test('an inspo photo goes after the marked question, and only as a marker in the history', () => {
-  const msgs = buildMessages('{}', [{ id: '1', createdAt: 1, role: 'user', text: 'Und der?', inspoImageId: 'img' }], 'Passt der Look zu mir?', [], 'data:image/jpeg;base64,xx')
+  const msgs = buildMessages('{}', [{ id: '1', createdAt: 1, role: 'user', text: 'Und der?', inspoImageId: 'img' }], 'Passt der Look zu mir?', [], { inspoImage: 'data:image/jpeg;base64,xx' })
   expect(msgs[1]!.content).toBe('Und der? [Foto: Outfit-Inspo, das Bild siehst du jetzt nicht mehr]')
   expect(msgs.at(-1)!.content).toEqual([
     { type: 'text', text: 'Kontext:\n{}\n\nFrage zu ihrem Outfit-Inspo-Foto (ein fremder Look, nicht ihr Schrank): Passt der Look zu mir?' },

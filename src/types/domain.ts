@@ -330,6 +330,8 @@ export interface ChatMessage {
   inspoImageId?: Id
   /** she tapped "Gekauft": the photo went into the wardrobe queue */
   pieceAdded?: boolean
+  /** Claudia's message: the web pages her trend answer is based on (Phase 8.8) */
+  sources?: { url: string; title: string }[]
   /** Claudia's message: alternatives to look for, opened as a Google search */
   searches?: SearchSuggestion[]
 }

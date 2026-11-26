@@ -3,7 +3,6 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { db } from '../../db/db'
 import { chatRepo, outfitsRepo, settingsRepo, wearRepo } from '../../db/repositories'
-import { localDay } from '../../lib/format'
 import type { ChatMessage, Id, Item, OutfitItems, ProposedChange, SearchSuggestion } from '../../types/domain'
 import { Chip } from '../../ui/Chip'
 import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
@@ -16,6 +15,10 @@ import { useWeather } from '../today/useWeather'
 import { changeText, decideChange } from '../memory/changes'
 import { tryOnLink } from '../tryon/tryOn'
 import { ask, SettingsError, type ChatPhoto } from './ask'
+import { TREND_QUESTION, trendCents } from './trends'
+import { listModels } from '../../services/openrouter/client'
+import { getModels } from '../../services/openrouter/settings'
+import { formatNumber, localDay } from '../../lib/format'
 import { buyNewPiece, isNewPiece } from './newPiece'
 import { photoSource } from '../../platform'
 import { useImageUrl } from '../../ui/useImageUrl'
@@ -27,6 +30,23 @@ import { nearDuplicates } from '../../engine/duplicates'
 const DEFAULT_QUESTION: Record<ChatPhoto['kind'], string> = {
   piece: 'Passt das zu meinem Schrank?',
   inspo: 'Was davon passt zu mir, und wie style ich das mit meinem Schrank nach?',
+}
+
+/** Rough cents for a trend answer with the chosen chat model; undefined while unknown (offline, model not listed). */
+function useTrendCost() {
+  const [cents, setCents] = useState<string>()
+  useEffect(() => {
+    let live = true
+    Promise.all([getModels(), listModels()]).then(
+      ([{ chat }, models]) => {
+        const m = models.find((x) => x.id === chat)
+        if (live && m) setCents(formatNumber(trendCents(m)))
+      },
+      () => {},
+    )
+    return () => void (live = false)
+  }, [])
+  return cents
 }
 
 const EXAMPLES = ['Was ziehe ich heute an?', 'Was passt zu meiner Lieblingshose?', 'Ich hab ein Date heute Abend – Ideen?']
@@ -46,6 +66,7 @@ export function ChatPage() {
   const [photo, setPhoto] = useState<{ file: File; url: string; kind?: ChatPhoto['kind'] }>()
   const [photoMenu, setPhotoMenu] = useState(false)
   const [step, setStep] = useState('Claudia überlegt …')
+  const trendCost = useTrendCost()
   const end = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -73,18 +94,20 @@ export function ChatPage() {
     setPhoto(undefined)
   }
 
-  const send = async (question: string) => {
+  const send = async (question: string, trends = false) => {
     const q = question.trim() || (photo ? DEFAULT_QUESTION[photo.kind ?? 'piece'] : '')
     if (!q || busy || (photo && !photo.kind)) return
     setBusy(true)
     setError(undefined)
-    setInput('')
+    if (!trends) setInput('')
     setStep(photo ? 'Ich schaue mir das Foto an …' : 'Claudia überlegt …')
     try {
-      await ask(q, occasion, weather.day, photo?.kind ? { file: photo.file, kind: photo.kind } : undefined, setStep)
-      dropPhoto()
+      // the trend question never carries a photo; a waiting photo stays for the next question
+      const shot = !trends && photo?.kind ? { file: photo.file, kind: photo.kind } : undefined
+      await ask(q, occasion, weather.day, shot, setStep, { trends })
+      if (shot) dropPhoto()
     } catch (e) {
-      setInput(question)
+      if (!trends) setInput(question)
       setError({ text: e instanceof Error ? e.message : 'Da ist etwas schiefgegangen. Versuch es noch einmal.', settings: e instanceof SettingsError })
     } finally {
       setBusy(false)
@@ -221,6 +244,15 @@ export function ChatPage() {
           </div>
         ) : (
         <div className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void send(TREND_QUESTION, true)}
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-accent px-4 text-sm font-medium whitespace-nowrap active:scale-[0.97] disabled:opacity-40"
+          >
+            <MaterialIcon name="search" className="size-4" />
+            Was ist gerade angesagt?{trendCost && <span className="font-normal text-muted">(ca. {trendCost} Cent)</span>}
+          </button>
           <Chip selected={!occasion} onClick={() => setOccasion(undefined)}>
             Egal
           </Chip>
@@ -330,6 +362,7 @@ function Message({
         </ul>
       )}
       {!!message.searches?.length && <Searches searches={message.searches} />}
+      {!!message.sources?.length && <Sources sources={message.sources} />}
     </div>
   )
 }
@@ -367,6 +400,20 @@ function ChangeCard({ messageId, index, change }: { messageId: Id; index: number
 }
 
 /** Claudia's alternatives as Google searches; opens the browser (on the phone the system browser, outside the app). */
+/** The web pages a trend answer is based on; they open in the browser like the search buttons. */
+function Sources({ sources }: { sources: NonNullable<ChatMessage['sources']> }) {
+  return (
+    <div className="ml-10 flex flex-col gap-1 text-sm">
+      <p className="text-xs text-muted">Quellen</p>
+      {sources.map((s) => (
+        <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-1.5 text-accent underline">
+          <span className="truncate">{s.title}</span>
+        </a>
+      ))}
+    </div>
+  )
+}
+
 function Searches({ searches }: { searches: SearchSuggestion[] }) {
   return (
     <div className="ml-10 flex flex-wrap gap-2">
@@ -386,7 +433,6 @@ function Searches({ searches }: { searches: SearchSuggestion[] }) {
   )
 }
 
-/** The shop photo with a clear status: only for the assessment until she taps "Gekauft". */
 /** Her inspo photo in the chat: clearly not part of her wardrobe. */
 function InspoPhoto({ imageId }: { imageId: Id }) {
   const url = useImageUrl(imageId)
@@ -398,6 +444,7 @@ function InspoPhoto({ imageId }: { imageId: Id }) {
   )
 }
 
+/** The shop photo with a clear status: only for the assessment until she taps "Gekauft". */
 function NewPiecePhoto({ message, piece, byId }: { message: ChatMessage; piece: Item; byId: ReadonlyMap<Id, Item> }) {
   const url = useImageUrl(piece.thumbnailId)
   const duplicates = message.pieceAdded ? [] : nearDuplicates(piece, [...byId.values()].filter((i) => !isNewPiece(i.id)))

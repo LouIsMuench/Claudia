@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { OfflineError } from '../../lib/errors'
-import { ApiError, chatJson, generateImage, imagePricing, keyInfo, parseModels } from './client'
+import { ApiError, chatJson, chatWithWebSearch, generateImage, imagePricing, keyInfo, parseCitations, parseModels } from './client'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -17,6 +17,26 @@ test('chatJson sends strict json_schema and returns parsed content and cost', as
   expect(sent.response_format).toEqual({ type: 'json_schema', json_schema: { name: 's', strict: true, schema: { type: 'object' } } })
   expect(sent.provider).toEqual({ require_parameters: true })
   expect(new Headers(init!.headers).get('Authorization')).toBe('Bearer k')
+})
+
+test('chatWithWebSearch pins Exa, caps the results, sends no schema and reads text, links and search count', async () => {
+  const cite = (url: string, title?: string) => ({ type: 'url_citation', url_citation: { url, title, start_index: 0, end_index: 1 } })
+  respond(200, {
+    choices: [{ message: { content: ' Trend 1 ', annotations: [cite('https://a.de/x', 'Vogue'), cite('https://a.de/x', 'doppelt'), cite('javascript:alert(1)'), cite('https://b.de/y')] } }],
+    usage: { cost: 0.02, server_tool_use_details: { web_search_requests: 2 } },
+  })
+  const res = await chatWithWebSearch('k', { model: 'm/x', messages: [], maxResults: 5 })
+  expect(res).toEqual({ text: 'Trend 1', sources: [{ url: 'https://a.de/x', title: 'Vogue' }, { url: 'https://b.de/y', title: 'b.de' }], searches: 2, cost: 0.02 })
+  const sent = JSON.parse(String(vi.mocked(fetch).mock.calls[0]![1]!.body))
+  expect(sent.tools).toEqual([{ type: 'openrouter:web_search', parameters: { engine: 'exa', max_results: 5, max_total_results: 10 } }])
+  expect(sent.response_format).toBeUndefined()
+})
+
+test('parseCitations ignores junk and stops at the limit', () => {
+  expect(parseCitations(undefined)).toEqual([])
+  expect(parseCitations({ annotations: ['x', { type: 'file' }] })).toEqual([])
+  const many = { annotations: Array.from({ length: 9 }, (_, i) => ({ type: 'url_citation', url_citation: { url: `https://s${i}.de`, title: `T${i}` } })) }
+  expect(parseCitations(many, 3)).toHaveLength(3)
 })
 
 test('errors become German ApiErrors, also inside a 200 response', async () => {

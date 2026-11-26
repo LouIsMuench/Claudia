@@ -111,9 +111,17 @@ function historyText(m: ChatMessage) {
 /**
  * The conversation for the API: fixed system prompt (+ her notes), earlier turns, then the context and the new question.
  * With an inspo photo (data: URL) the question is marked as such and the image follows the text (OpenRouter: text first).
+ * With trends (the summary of a web search, trends.ts) they come right before the question.
  */
-export function buildMessages(context: string, history: ChatMessage[], question: string, notes: Note[] = [], inspoImage?: string): ApiMessage[] {
-  const ask = `Kontext:\n${context}\n\n${inspoImage ? 'Frage zu ihrem Outfit-Inspo-Foto (ein fremder Look, nicht ihr Schrank)' : 'Frage'}: ${question}`
+export function buildMessages(
+  context: string,
+  history: ChatMessage[],
+  question: string,
+  notes: Note[] = [],
+  { inspoImage, trends }: { inspoImage?: string; trends?: string } = {},
+): ApiMessage[] {
+  const found = trends ? `Aktuelle Trends aus einer Websuche von heute:\n${trends}\n\n` : ''
+  const ask = `Kontext:\n${context}\n\n${found}${inspoImage ? 'Frage zu ihrem Outfit-Inspo-Foto (ein fremder Look, nicht ihr Schrank)' : 'Frage'}: ${question}`
   return [
     { role: 'system', content: systemPrompt + chatNotesBlock(notes) },
     ...history.slice(-HISTORY_MESSAGES).map((m): ApiMessage => ({ role: m.role === 'user' ? 'user' : 'assistant', content: historyText(m) })),
@@ -124,11 +132,11 @@ export function buildMessages(context: string, history: ChatMessage[], question:
 export async function askClaudia(
   key: string,
   model: string,
-  opts: { context: string; history: ChatMessage[]; question: string; items: Item[]; notes?: Note[]; inspoImage?: string },
+  opts: { context: string; history: ChatMessage[]; question: string; items: Item[]; notes?: Note[]; inspoImage?: string; trends?: string },
 ): Promise<Answer & { cost?: number }> {
   const { json, cost } = await chatJson(key, {
     model,
-    messages: buildMessages(opts.context, opts.history, opts.question, opts.notes, opts.inspoImage),
+    messages: buildMessages(opts.context, opts.history, opts.question, opts.notes, opts),
     schemaName: 'claudia_answer',
     schema: answerSchema,
     // reasoning models spend part of the budget on hidden thinking (~600 tokens seen live); 800 cut answers off

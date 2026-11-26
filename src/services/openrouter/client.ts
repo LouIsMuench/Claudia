@@ -137,6 +137,52 @@ export async function chatJson(
   return { json, cost }
 }
 
+export type Source = { url: string; title: string }
+
+/** `url_citation` annotations of a message as unique http(s) links (docs read 2026-11-26, SPEC 0 Phase 8.8). */
+export function parseCitations(message: unknown, max = 5): Source[] {
+  const out: Source[] = []
+  for (const a of isObj(message) && Array.isArray(message.annotations) ? message.annotations : []) {
+    const c = isObj(a) && a.type === 'url_citation' && isObj(a.url_citation) ? a.url_citation : undefined
+    const url = typeof c?.url === 'string' ? c.url.trim() : ''
+    if (!/^https?:\/\//i.test(url) || out.some((s) => s.url === url)) continue
+    const title = typeof c?.title === 'string' && c.title.trim() ? c.title.trim().slice(0, 100) : new URL(url).hostname
+    out.push({ url, title })
+    if (out.length === max) break
+  }
+  return out
+}
+
+/**
+ * Plain-text chat completion with OpenRouter's web search server tool (Exa pinned, so the price per search is known).
+ * Kept apart from the structured chat call: search together with strict json_schema is undocumented.
+ */
+export async function chatWithWebSearch(
+  key: string,
+  opts: { model: string; messages: ChatMessage[]; maxResults: number },
+): Promise<{ text: string; sources: Source[]; searches: number; cost?: number }> {
+  const body = await request('/chat/completions', {
+    key,
+    method: 'POST',
+    body: JSON.stringify({
+      model: opts.model,
+      messages: opts.messages,
+      max_tokens: 2500,
+      tools: [{ type: 'openrouter:web_search', parameters: { engine: 'exa', max_results: opts.maxResults, max_total_results: opts.maxResults * 2 } }],
+    }),
+  })
+  const choice = isObj(body) && Array.isArray(body.choices) && isObj(body.choices[0]) ? body.choices[0] : {}
+  const message = isObj(choice.message) ? choice.message : {}
+  const usage = isObj(body) && isObj(body.usage) ? body.usage : {}
+  const details = isObj(usage.server_tool_use_details) ? usage.server_tool_use_details : {}
+  return {
+    text: typeof message.content === 'string' ? message.content.trim() : '',
+    sources: parseCitations(message),
+    searches: typeof details.web_search_requests === 'number' ? details.web_search_requests : 0,
+    cost: typeof usage.cost === 'number' ? usage.cost : undefined,
+  }
+}
+
 export type ImagePrice = { billable: string; unit: string; usd: number; variant?: string }
 
 /** Price list per provider endpoint of an image model (public, no key). Empty if the model is unknown. */

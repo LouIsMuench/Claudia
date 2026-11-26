@@ -20,6 +20,7 @@ import { tripState } from '../trips/tripState'
 import { askClaudia, HISTORY_MESSAGES } from './claudia'
 import { latestNewPiece, newPieceFacts, photographNewPiece } from './newPiece'
 import { buildChatContext } from './context'
+import { NO_TRENDS, searchTrends } from './trends'
 
 /** An error she can fix in the settings; the chat shows a link there. */
 export class SettingsError extends Error {}
@@ -53,6 +54,7 @@ export async function ask(
   weather: Weather | undefined,
   photo?: ChatPhoto,
   onStep: (text: string) => void = () => {},
+  { trends = false }: { trends?: boolean } = {},
 ): Promise<void> {
   const key = await getApiKey()
   if (!key) throw new NoKeyError('Damit ich antworten kann, brauche ich deinen API-Key. Trag ihn unter Mehr → Einstellungen ein.')
@@ -77,6 +79,10 @@ export async function ask(
   const notes = sanitizeNotes(rawNotes)
   const shot = photo?.kind === 'piece' ? await photographNewPiece(photo.file, onStep, now) : undefined
   const inspo = photo?.kind === 'inspo' ? await prepareInspo(photo.file, model) : undefined
+  if (trends) onStep('Ich schaue, was gerade angesagt ist …')
+  const found = trends ? await searchTrends(key, model, now) : undefined
+  if (found?.cost) await addCost(db, found.cost, Date.now())
+  if (found && !found.found) throw new Error(NO_TRENDS)
   onStep(inspo ? 'Claudia schaut sich den Look an …' : 'Claudia überlegt …')
   const questionId = await chatRepo(db).add({
     createdAt: now,
@@ -108,7 +114,7 @@ export async function ask(
       plans,
       now,
     })
-    const answer = await askClaudia(key, model, { context, history, question, items: piece ? [...items, piece] : items, notes, inspoImage: inspo?.dataUrl })
+    const answer = await askClaudia(key, model, { context, history, question, items: piece ? [...items, piece] : items, notes, inspoImage: inspo?.dataUrl, trends: found?.summary })
     if (answer.cost) await addCost(db, answer.cost, Date.now())
     await chatRepo(db).add({
       createdAt: Date.now(),
@@ -117,6 +123,7 @@ export async function ask(
       outfits: answer.outfits,
       ...(answer.changes.length ? { changes: answer.changes } : {}),
       ...(answer.searches.length ? { searches: answer.searches } : {}),
+      ...(found?.sources.length ? { sources: found.sources } : {}),
     })
   } catch (e) {
     await chatRepo(db).remove(questionId)
