@@ -87,6 +87,8 @@ export type ProfileFeatures = { -readonly [K in keyof typeof PROFILE_FIELDS]: (t
 
 /** Setting `profile`. `profileInChat` / `profileInEngine` (missing = on) switch its effect off. */
 export interface ColorProfile extends ProfileFeatures {
+  /** detailed colour analysis in German from the photo model; context for Claudia in the chat */
+  analysis?: string
   source: 'photo' | 'manual'
   updatedAt: number
 }

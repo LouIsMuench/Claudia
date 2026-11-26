@@ -5,6 +5,8 @@ export const DEFAULT_MODELS = {
   classify: 'anthropic/claude-haiku-5.5',
   /** chat with Claudia (phase 3) */
   chat: 'anthropic/claude-sonnet-5.5',
+  /** colour analysis from the avatar photo (phase 6): strong vision model, runs once; ≈ 3–4 ct per analysis */
+  analyze: 'anthropic/claude-opus-5.5',
   /** try-on image generation (phase 4) */
   image: 'google/gemini-nano-banana-2.1',
 } as const

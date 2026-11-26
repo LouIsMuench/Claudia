@@ -6,6 +6,8 @@ import { PROFILE_FIELDS, type ColorProfile, type ProfileFeatures } from '../../t
 import { Chip } from '../../ui/Chip'
 import { Page } from '../../ui/Page'
 import { useSetting } from '../settings/useSetting'
+import type { ProfileSuggestion } from './analysis'
+import { PhotoAnalysis } from './PhotoAnalysis'
 
 // module-level so the React purity lint does not mistake event handlers for render code
 const clock = () => Date.now()
@@ -46,6 +48,8 @@ export function ColorTypePage() {
     if (complete(next)) void repo.set('profile', { ...next, source: 'manual', updatedAt: clock() } satisfies ColorProfile)
     else setDraft(next)
   }
+  const accept = ({ features, analysis }: ProfileSuggestion) =>
+    void repo.set('profile', { ...features, ...(analysis ? { analysis } : {}), source: 'photo', updatedAt: clock() } satisfies ColorProfile)
   const remove = () => {
     void db.settings.delete('profile')
     setDraft({})
@@ -60,6 +64,13 @@ export function ColorTypePage() {
             <p className="text-lg font-medium">{PROFILE_LABELS.colorType.values[profile.colorType]}typ</p>
             <p className="mt-1 text-sm text-muted">Dir stehen Farben, die {COLOR_TYPE_HINTS[profile.colorType]} sind.</p>
             <p className="mt-2 text-xs text-muted">{profile.source === 'photo' ? 'Aus deinem Foto erkannt und von dir bestätigt.' : 'Von dir eingetragen.'}</p>
+            {profile.analysis && (
+              <details className="mt-3">
+                <summary className="min-h-11 cursor-pointer content-center text-sm font-medium text-accent">Deine Farbanalyse lesen</summary>
+                <p className="whitespace-pre-line text-sm">{profile.analysis}</p>
+                {profile.source === 'manual' && <p className="mt-2 text-xs text-muted">Die Analyse stammt aus deinem Foto. Wo du oben etwas geändert hast, gilt deine Auswahl.</p>}
+              </details>
+            )}
           </>
         ) : (
           <p className="text-sm text-muted">
@@ -67,6 +78,8 @@ export function ColorTypePage() {
           </p>
         )}
       </section>
+
+      <PhotoAnalysis onAccept={accept} />
 
       <div className="mx-4 space-y-5">
         {FIELDS.map((f) => (

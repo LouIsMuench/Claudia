@@ -34,5 +34,5 @@ test('search matches every word in id or name, skips useless models, prefix hits
 })
 
 test('my list: models in use first, then added ones, without duplicates', () => {
-  expect(myModelIds({ classify: 'a', chat: 'b', image: 'c' }, ['b', 'd'])).toEqual(['a', 'b', 'c', 'd'])
+  expect(myModelIds({ classify: 'a', chat: 'b', analyze: 'e', image: 'c' }, ['b', 'd'])).toEqual(['a', 'b', 'e', 'c', 'd'])
 })

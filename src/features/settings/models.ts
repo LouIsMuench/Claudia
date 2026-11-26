@@ -5,6 +5,7 @@ import type { ModelRole, ModelSettings } from '../../services/openrouter/default
 export const ROLES: { role: ModelRole; label: string; fits: (m: ModelInfo) => boolean }[] = [
   { role: 'classify', label: 'Erkennen', fits: (m) => m.vision && m.structured && !m.imageOutput },
   { role: 'chat', label: 'Chat', fits: (m) => m.structured && !m.imageOutput },
+  { role: 'analyze', label: 'Farbanalyse', fits: (m) => m.vision && m.structured && !m.imageOutput },
   { role: 'image', label: 'Anprobe', fits: (m) => m.imageOutput },
 ]
 
@@ -25,3 +26,5 @@ export const myModelIds = (current: ModelSettings, added: readonly string[]) => 
 /** Rough cents: one classification (~1500 in / ~400 out), one chat question (~5000 in / ~1000 out incl. thinking, seen live). */
 export const classifyCents = (m: ModelInfo) => (m.promptPrice * 1500 + m.completionPrice * 400) * 100
 export const chatCents = (m: ModelInfo) => (m.promptPrice * 5000 + m.completionPrice * 1000) * 100
+/** Colour analysis: one photo + prompt (~2000 in), detailed text plus thinking (~1500 out). */
+export const analyzeCents = (m: ModelInfo) => (m.promptPrice * 2000 + m.completionPrice * 1500) * 100
