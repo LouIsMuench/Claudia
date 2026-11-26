@@ -1,4 +1,4 @@
-import type { Pattern, Season } from '../types/domain'
+import type { ColorType, Pattern, Season } from '../types/domain'
 
 // Every tuning knob of the engine lives here (CLAUDE.md). Change values only together with the tests.
 
@@ -122,6 +122,25 @@ export const LAYER = {
 
 /** Belt (SPEC 6.2): picked after scoring, at most this many formality levels off the bottom. */
 export const BELT = { maxFormalityGap: 1 }
+
+/**
+ * "Steht dir" (Phase 6.7): main colour of top, dress and layer against the palette of her colour type.
+ * Only with a profile: then it gets `weight` and the other factor weights shrink by (1 − weight), so the scale stays the same.
+ * Score = 1 − (Lab distance to the nearest palette colour) / maxDeltaE, at least 0.
+ */
+export const SUITS = { weight: 0.1, maxDeltaE: 40, reasonMinScore: 0.75 }
+
+/** Typical colours per colour type, neutrals included (seasonal colour analysis). */
+export const PALETTES: Readonly<Record<ColorType, readonly string[]>> = {
+  // warm, light, clear
+  fruehling: ['#ff7f50', '#ffb38a', '#fa8072', '#e8483b', '#f6c945', '#7cb342', '#2ec4b6', '#5fa8d3', '#c19a6b', '#fff8e7', '#3a5a8c', '#a89f91'],
+  // cool, light, soft
+  sommer: ['#e8b4bc', '#c08081', '#b3446c', '#c3b1e1', '#b4a7d6', '#7d9cc0', '#6e7f99', '#9caf88', '#a8d5c2', '#f4f4f0', '#3b4a63', '#8e8a8f'],
+  // warm, deep, muted
+  herbst: ['#b5532a', '#c8643c', '#a63a2a', '#6d2a2a', '#d4a017', '#b87333', '#6b6b2a', '#8f7f4f', '#2e5d3a', '#1f5f5b', '#4e342e', '#c19a6b', '#f3e5c8'],
+  // cool, deep, clear, high contrast
+  winter: ['#1f4fd1', '#1b2a4a', '#009b77', '#c2185b', '#e91e8c', '#c8102e', '#6a1b9a', '#d6ecff', '#f8d7e3', '#ffffff', '#000000', '#36454f'],
+}
 
 /** Jacket hint below this felt temperature or when it rains. */
 export const JACKET = { belowTemp: 16 }

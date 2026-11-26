@@ -5,8 +5,9 @@ import { formality, piecesOf, shoesFit, styleCoherence, warmthFit } from './fact
 import { buildCandidates, idealWarmth } from './filters'
 import { history, hoodieBonus, isHoodie } from './history'
 import { preference } from './preferences'
+import { suits } from './suits'
 import type { EmptyReason, EngineContext, FactorResult, Pieces, Weather } from './types'
-import { FACTOR_WEIGHTS, HOODIE_BONUS, JACKET, SHOPCHECK, SHUFFLE, VARIETY } from './weights'
+import { FACTOR_WEIGHTS, HOODIE_BONUS, JACKET, SHOPCHECK, SHUFFLE, SUITS, VARIETY } from './weights'
 
 export interface Suggestion {
   pieces: Pieces
@@ -20,16 +21,20 @@ const outfitId = (ids: Id[]) => ids.toSorted().join('|')
 
 /** Weighted sum of all factors plus the hoodie bonus; the reason joins up to three keywords. */
 export function scoreOutfit(p: Pieces, ctx: EngineContext): Suggestion {
-  // listed in reason order: the specific keywords (history, taste, hoodie) say more than the general ones
+  // with her colour type, "steht dir" takes its share from the other factors; without, everything is as before
+  const k = ctx.profile ? 1 - SUITS.weight : 1
+  const w = FACTOR_WEIGHTS
+  // listed in reason order: the specific keywords (history, taste, hoodie, colour type) say more than the general ones
   const parts: [number, FactorResult][] = [
-    [FACTOR_WEIGHTS.history, history(p, ctx)],
-    [FACTOR_WEIGHTS.preference, preference(p, ctx.prefs)],
+    [k * w.history, history(p, ctx)],
+    [k * w.preference, preference(p, ctx.prefs)],
     [HOODIE_BONUS, hoodieBonus(p, ctx.occasion)],
-    [FACTOR_WEIGHTS.color, colorHarmony(p)],
-    [FACTOR_WEIGHTS.warmth, warmthFit(p, ctx.weather)],
-    [FACTOR_WEIGHTS.style, styleCoherence(p)],
-    [FACTOR_WEIGHTS.formality, formality(p, ctx.occasion)],
-    [FACTOR_WEIGHTS.shoes, shoesFit(p, ctx.occasion, ctx.weather)],
+    ...(ctx.profile ? [[SUITS.weight, suits(p, ctx.profile)] as [number, FactorResult]] : []),
+    [k * w.color, colorHarmony(p)],
+    [k * w.warmth, warmthFit(p, ctx.weather)],
+    [k * w.style, styleCoherence(p)],
+    [k * w.formality, formality(p, ctx.occasion)],
+    [k * w.shoes, shoesFit(p, ctx.occasion, ctx.weather)],
   ]
   const score = parts.reduce((s, [w, f]) => s + w * f.score, 0)
   const reasons = parts

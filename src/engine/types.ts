@@ -1,4 +1,4 @@
-import type { Id, Item } from '../types/domain'
+import type { ColorType, Id, Item } from '../types/domain'
 import type { Preferences } from './preferences'
 
 export interface Weather {
@@ -18,6 +18,8 @@ export interface EngineContext {
   prefs?: Preferences
   /** item ids of outfits already swiped today; left out of a new stack */
   seen?: Id[][]
+  /** her colour type, only when it is switched on for suggestions; missing → factor "steht dir" is off */
+  profile?: { colorType: ColorType }
 }
 
 /** An outfit as the engine sees it, optionally with a layer over the top or dress and a belt. Outerwear and accessories are not part of it (SPEC 6.2). */

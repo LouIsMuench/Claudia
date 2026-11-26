@@ -4,6 +4,7 @@ import { learnPreferences } from '../../engine/preferences'
 import { recommend, type Suggestion } from '../../engine/recommend'
 import type { EmptyReason, Weather } from '../../engine/types'
 import type { Id } from '../../types/domain'
+import { engineProfile } from '../profile/profile'
 import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
 
 const STACK_SIZE = 10
@@ -28,7 +29,7 @@ export function useStack(occasion: Id | undefined, weather: Weather | undefined,
     if (!ready) return
     let cancelled = false
     void (async () => {
-      const [items, feedback, days] = await Promise.all([db.items.toArray(), db.feedback.toArray(), db.settings.get('notWornDays')])
+      const [items, feedback, days, profile] = await Promise.all([db.items.toArray(), db.feedback.toArray(), db.settings.get('notWornDays'), engineProfile(db)])
       const now = Date.now()
       const startOfDay = new Date(now).setHours(0, 0, 0, 0)
       const ctx = {
@@ -38,6 +39,7 @@ export function useStack(occasion: Id | undefined, weather: Weather | undefined,
         weather,
         longUnwornDays: typeof days?.value === 'number' ? days.value : NOT_WORN_DAYS_DEFAULT,
         prefs: learnPreferences(feedback),
+        profile,
       }
       const { suggestions, empty } = recommend(items, ctx, STACK_SIZE)
       if (!cancelled) setStack({ key, suggestions, empty })

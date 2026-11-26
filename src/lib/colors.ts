@@ -50,6 +50,18 @@ export function hexToHsl(hex: string): { h: number; s: number; l: number } {
   return { h: (h * 60 + 360) % 360, s, l }
 }
 
+/** '#rrggbb' → CIE Lab (D65): distances roughly match how different two colours look. */
+export function hexToLab(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16)
+  const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => lin(c / 255)) as [number, number, number]
+  const f = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116)
+  const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047)
+  const y = f(0.2126 * r + 0.7152 * g + 0.0722 * b)
+  const z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883)
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)]
+}
+
 /** Rough colour family of a hex value, as a person would name it. */
 export function colorFamily(hex: string): ColorFamily {
   const { h, s, l } = hexToHsl(hex)

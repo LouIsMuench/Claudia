@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { colorFamily } from './colors'
+import { colorFamily, hexToLab } from './colors'
 
 test.each([
   ['#000000', 'schwarz'],
@@ -20,4 +20,11 @@ test.each([
   ['#d63384', 'rosa'], // magenta-pink
 ])('%s is %s', (hex, family) => {
   expect(colorFamily(hex)).toBe(family)
+})
+
+test('hexToLab matches reference values (white, black, sRGB red)', () => {
+  const round = (v: number[]) => v.map((x) => Math.round(x) + 0) // +0 turns -0 into 0
+  expect(round(hexToLab('#ffffff'))).toEqual([100, 0, 0])
+  expect(round(hexToLab('#000000'))).toEqual([0, 0, 0])
+  expect(round(hexToLab('#ff0000'))).toEqual([53, 80, 67])
 })
