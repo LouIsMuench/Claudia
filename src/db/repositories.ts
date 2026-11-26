@@ -1,4 +1,4 @@
-import { DEFAULT_OCCASIONS, type ChatMessage, type Feedback, type Id, type Item, type ItemTags, type Occasion, type Outfit, type OutfitItems, type Plan } from '../types/domain'
+import { DEFAULT_OCCASIONS, type ChatMessage, type Feedback, type Id, type Item, type ItemTags, type Occasion, type Outfit, type OutfitItems, type Plan, type Trip } from '../types/domain'
 import { newId } from '../lib/id'
 import type { ClaudiaDB } from './db'
 
@@ -118,6 +118,35 @@ export const plansRepo = (db: ClaudiaDB) => ({
   move: (id: Id, date: string) => db.plans.update(id, { date }),
   remove: (id: Id) => db.plans.delete(id),
   between: (from: string, to: string) => db.plans.where('date').between(from, to, true, true).toArray(),
+})
+
+type TripFields = Pick<Trip, 'name' | 'place' | 'start' | 'end' | 'outfitsPerDay' | 'occasions' | 'weather'> & { id?: Id }
+
+/** Trips (Phase 7.8): saving replaces the trip's plans in one go; a new trip starts its packing list from the template. */
+export const tripsRepo = (db: ClaudiaDB) => ({
+  save: (trip: TripFields, outfits: { date: string; occasion: Id; items: OutfitItems }[], packTemplate: string[], now: number): Promise<Id> =>
+    db.transaction('rw', db.trips, db.plans, async () => {
+      const old = trip.id ? await db.trips.get(trip.id) : undefined
+      const id = old?.id ?? newId()
+      await db.trips.put({
+        packItems: packTemplate.map((text) => ({ text, done: false })),
+        packedItemIds: [],
+        washedItemIds: [],
+        doneReminders: [],
+        createdAt: now,
+        ...old,
+        ...trip,
+        id,
+      })
+      await db.plans.where('tripId').equals(id).delete()
+      await db.plans.bulkAdd(outfits.map((o) => ({ id: newId(), createdAt: now, date: o.date, items: o.items, occasion: o.occasion, tripId: id, source: 'trip' as const })))
+      return id
+    }),
+  remove: (id: Id) =>
+    db.transaction('rw', db.trips, db.plans, async () => {
+      await db.plans.where('tripId').equals(id).delete()
+      await db.trips.delete(id)
+    }),
 })
 
 export const outfitsRepo = (db: ClaudiaDB) => ({

@@ -213,6 +213,8 @@ export interface Trip {
   washedItemIds: Id[]
   /** reminder cards she finished or swiped away */
   doneReminders: ('wash' | 'pack')[]
+  /** weather the outfits were planned with (services/weather/tripWeather.ts) */
+  weather?: { date: string; feelsLike: number; rain: boolean; source: 'forecast' | 'lastYear' }[]
 }
 
 /** An outfit planned for a day (Phase 7), alone or as part of a trip. */

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatNumber, localDay } from './format'
+import { addDays, daysFromTo, formatNumber, localDay } from './format'
 
 test('localDay uses the local calendar day, zero-padded', () => {
   expect(localDay(new Date(2026, 0, 5, 23, 59).getTime())).toBe('2026-01-05')
@@ -22,4 +22,13 @@ test('newId works without crypto.randomUUID (plain http in the WLAN is not a sec
   } finally {
     Object.defineProperty(crypto, 'randomUUID', { value: original, configurable: true })
   }
+})
+
+test('addDays and daysFromTo cross month, year and daylight-saving edges', () => {
+  expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
+  expect(addDays('2027-03-28', 1)).toBe('2027-03-29')
+  expect(addDays('2026-03-01', -365)).toBe('2025-03-01')
+  expect(daysFromTo('2026-12-30', '2027-01-02', 30)).toEqual(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02'])
+  expect(daysFromTo('2026-12-01', '2027-12-01', 30)).toHaveLength(30)
+  expect(daysFromTo('2026-12-02', '2026-12-01', 30)).toEqual([])
 })

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { openDb, type ClaudiaDB } from './db'
 import type { Item, ItemTags } from '../types/domain'
-import { chatRepo, imagesRepo, itemsRepo, jobsRepo, outfitsRepo, plansRepo, settingsRepo, wearRepo, type NewItem } from './repositories'
+import { chatRepo, imagesRepo, itemsRepo, jobsRepo, outfitsRepo, plansRepo, settingsRepo, tripsRepo, wearRepo, type NewItem } from './repositories'
 
 let db: ClaudiaDB
 
@@ -94,6 +94,21 @@ test('plans for a day can be added, moved, listed by date range and removed', as
   expect((await plans.between('2026-12-01', '2026-12-03')).map((p) => [p.date, p.items.top, p.occasion])).toEqual([['2026-12-03', 'a', 'date']])
   await plans.remove(id)
   expect(await plans.between('2026-12-01', '2026-12-31')).toHaveLength(1)
+})
+
+test('saving a trip replaces its plans; deleting removes trip and plans, other plans stay', async () => {
+  const trips = tripsRepo(db)
+  const trip = { name: 'Lissabon', place: { name: 'Lissabon', lat: 38.7, lon: -9.1 }, start: '2026-12-10', end: '2026-12-11', outfitsPerDay: 1, occasions: ['alltag'] }
+  const id = await trips.save(trip, [{ date: '2026-12-10', occasion: 'alltag', items: { top: 'a' } }], ['Ladekabel'], 1)
+  expect(await db.trips.get(id)).toMatchObject({ ...trip, packItems: [{ text: 'Ladekabel', done: false }], packedItemIds: [], doneReminders: [] })
+  await plansRepo(db).add({ top: 'z' }, '2026-12-10', 'combine', 1)
+  await trips.save({ ...trip, id, name: 'Porto' }, [{ date: '2026-12-11', occasion: 'alltag', items: { top: 'b' } }], [], 2)
+  expect((await db.trips.get(id))!.name).toBe('Porto')
+  expect((await db.trips.get(id))!.packItems).toEqual([{ text: 'Ladekabel', done: false }]) // kept on edit
+  expect((await db.plans.where('tripId').equals(id).toArray()).map((p) => [p.date, p.items.top, p.source])).toEqual([['2026-12-11', 'b', 'trip']])
+  await trips.remove(id)
+  expect(await db.trips.count()).toBe(0)
+  expect((await db.plans.toArray()).map((p) => p.items.top)).toEqual(['z'])
 })
 
 test('settings round-trip', async () => {

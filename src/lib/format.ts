@@ -19,3 +19,10 @@ export function addDays(day: string, n: number): string {
   d.setDate(d.getDate() + n)
   return localDay(d.getTime())
 }
+
+/** Every local day from start to end, at most `max` days. */
+export function daysFromTo(start: string, end: string, max: number): string[] {
+  const days: string[] = []
+  for (let d = start; d <= end && days.length < max; d = addDays(d, 1)) days.push(d)
+  return days
+}

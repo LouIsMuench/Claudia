@@ -1,9 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { db } from '../../db/db'
 import { plansRepo, settingsRepo } from '../../db/repositories'
-import { dayLabel, localDay } from '../../lib/format'
+import { fetchTripWeather, forecastChanged } from '../../services/weather/tripWeather'
+import { MaterialIcon } from '../../ui/MaterialIcon'
+import { addDays, dayLabel, localDay } from '../../lib/format'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import type { Id, Item, Plan, WearLog } from '../../types/domain'
 import { Cutout } from '../../ui/Cutout'
@@ -21,8 +23,23 @@ const small = 'min-h-11 flex-1 rounded-full text-sm font-medium active:bg-surfac
 /** Calendar (Phase 7.4): what she wore (with memories) and what is planned. */
 export function CalendarPage() {
   const today = localDay(clock())
-  const [month, setMonth] = useState(() => ({ y: new Date().getFullYear(), m: new Date().getMonth() }))
-  const [day, setDay] = useState(today)
+  // after saving a trip, the calendar opens on its first day
+  const [params] = useSearchParams()
+  const [day, setDay] = useState(() => (/^\d{4}-\d{2}-\d{2}$/.test(params.get('tag') ?? '') ? params.get('tag')! : today))
+  const [month, setMonth] = useState(() => ({ y: Number(day.slice(0, 4)), m: Number(day.slice(5, 7)) - 1 }))
+  const trips = useLiveQuery(() => db.trips.where('end').aboveOrEqual(today).sortBy('start'), [today])
+  const [weatherNews, setWeatherNews] = useState<Set<string>>(new Set())
+  // Phase 7.7: trips planned with last year's weather get the real forecast once it reaches them
+  useEffect(() => {
+    const lastForecastDay = addDays(today, 15)
+    for (const t of trips ?? []) {
+      if (!t.weather?.some((w) => w.source === 'lastYear' && w.date <= lastForecastDay)) continue
+      fetchTripWeather(t.place, t.start, t.end, today)
+        .then((fresh) => forecastChanged(t.weather!, fresh) && setWeatherNews((s) => new Set(s).add(t.id)))
+        .catch(() => undefined) // offline: ask again next time
+    }
+  }, [trips, today])
+  const onTrip = (d: string) => trips?.some((t) => t.start <= d && d <= t.end)
   const grid = monthGrid(month.y, month.m)
   const first = grid.find(Boolean)!
   const last = grid.at(-1)!
@@ -63,7 +80,7 @@ export function CalendarPage() {
                   type="button"
                   onClick={() => setDay(d)}
                   aria-pressed={d === day}
-                  className={`flex min-h-11 flex-col items-center justify-center rounded-xl text-sm text-text ${d === day ? 'bg-accent-soft font-semibold' : ''} ${d === today ? 'ring-1 ring-accent' : ''}`}
+                  className={`flex min-h-11 flex-col items-center justify-center rounded-xl text-sm text-text ${d === day ? 'bg-accent-soft font-semibold' : onTrip(d) ? 'bg-surface-2' : ''} ${d === today ? 'ring-1 ring-accent' : ''}`}
                 >
                   {Number(d.slice(8))}
                   <span className="flex h-1.5 gap-0.5">
@@ -76,6 +93,25 @@ export function CalendarPage() {
               ),
             )}
           </div>
+        </section>
+
+        <section className="flex flex-col gap-2">
+          {trips?.map((t) => (
+            <Link key={t.id} to={`/kalender/reise/${t.id}`} className="flex items-center gap-3 rounded-card bg-surface p-3 shadow-soft active:bg-surface-2">
+              <MaterialIcon name="location_on" className="size-5 shrink-0 text-accent" />
+              <span className="flex-1">
+                <span className="block font-medium">{t.name}</span>
+                <span className="block text-sm text-muted">
+                  {dayLabel(t.start)} – {dayLabel(t.end)}
+                </span>
+                {weatherNews.has(t.id) && <span className="block text-sm text-accent">Wetter für deine Reise ist jetzt bekannt – Outfits prüfen</span>}
+              </span>
+              <Icon name="chevron" className="size-5 text-muted" />
+            </Link>
+          ))}
+          <Link to="/kalender/reise/neu" className="flex min-h-12 items-center justify-center rounded-full border border-border bg-surface font-medium active:scale-[0.98]">
+            Neue Reise planen
+          </Link>
         </section>
 
         <section className="flex flex-col gap-3">
