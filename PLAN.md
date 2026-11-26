@@ -152,3 +152,56 @@ Annahmen (beim jeweiligen Schritt prüfen, Ergebnis in SPEC 0):
 - [x] 7.12 Android-Benachrichtigungen: zuerst die Doku zu `@capacitor/local-notifications` lesen (Capacitor 8, Android 13+ `POST_NOTIFICATIONS`, ungenaue Planung ohne die Erlaubnis für exakte Alarme). Dazu eine Schnittstelle `platform/notifications.ts`, die im Web nichts tut. Bei jeder Änderung einer Reise und beim App-Start werden die Termine neu geplant. Nach der Erlaubnis fragt die App erst beim ersten Speichern einer Reise, mit einer Erklärung vorher. Lehnt sie ab, bleibt es bei den Karten. Tippt sie auf die Benachrichtigung, öffnet sich die Reise. Die Plugin-Liste und die Berechtigungen kommen in SPEC 0.
 - [x] 7.13 Chat: Der Kontext bekommt die nächste Reise (Ziel, Zeitraum, geplante Outfits) und die geplanten Tage der kommenden 14 Tage. Der Systemprompt erklärt, dass Claudia gesperrte Teile nicht für den Alltag vorschlägt.
 - [x] → Handy-Checkliste Phase 7 (`docs/checkliste-phase-7.md`)
+
+## Phase 8 – Figur & Stil, Inspos, Trends
+
+Ideen von Louis (2026-11-26), offene Fragen von Claude nach Sinn entschieden (Begründungen in SPEC 0, „Phase 8 – Planung“):
+- **Figur & Maße** (Größe, Alter, Figurtyp, Beinlänge, Oberweite) als freiwilliges Profil. Es wirkt **nur im Chat**, nicht in der Engine, und ist einzeln abschaltbar.
+- **Schnitt-Beschreibung pro Teil** (ein kurzer Satz zu Schnitt, Länge und Passform). Ohne sie kann Claudia keine Figurberatung geben, weil sie im Chat keine Fotos sieht.
+- **Stilprofil** (mag ich / trag ich nicht / ein Satz in eigenen Worten) per Auswahl-Chips, als überspringbare Station im Onboarding und unter Mehr. Es wirkt **nur im Chat**: Die Engine lernt den Geschmack schon über die Wisch-Gesten.
+- **Wetter im Chat** bleibt im Kontext (kostet fast nichts). Claudia erwähnt es aber nur, wenn es für die Frage zählt.
+- **Kamera im Chat** reparieren.
+- **Outfit-Inspo:** Foto hochladen. Claudia sagt, was davon zu ihr passt und was nicht, stylt den Look mit ihrem Schrank nach und nennt, was fehlt.
+- **Trends:** Knopf „Was ist gerade angesagt?“ im Chat, mit Websuche über OpenRouter und Kostenhinweis. Freie Trend-Fragen beantwortet Claudia aus ihrem Wissen und verweist auf den Knopf.
+
+Annahmen (beim jeweiligen Schritt prüfen, Ergebnis in SPEC 0):
+- Alle neuen Felder sind nicht indiziert → **keine neue Dexie-Version**. Profile sind normale Einstellungen und gehen ins Backup.
+- Die Engine bleibt unverändert. Kein neuer Score-Faktor, `tests/sample-stacks.test.ts` läuft ohne Änderung.
+- Die Websuche läuft über OpenRouter (kein neuer Host, CSP unverändert). Die genaue Schnittstelle und den Preis zeigt erst die Doku.
+- Das Inspo-Foto braucht ein Chat-Modell mit Bild-Input. Das Standardmodell kann das; bei einem anderen Modell gibt es einen klaren Hinweis.
+
+### Reparatur und schnelle Gewinne
+
+- [ ] 8.1 Kamera im Chat: Zuerst nachstellen, auf dem Handy in der APK und in der PWA, und mit „Aufnehmen“ im Schrank vergleichen (`AddPhotos`, gleiches `photoSource.pick`). Lässt es sich ohne Gerät nicht nachstellen, Louis fragen: APK oder PWA? Geht es im Schrank? Was passiert genau (nichts, Galerie, Foto kommt nicht an)? Die Ursache einmal an der gemeinsamen Stelle beheben (`platform/photos.ts` bzw. Chat-Menü) und alle sechs Aufrufer (Schrank, Chat, Shop-Check, Avatar, Farbtyp, Erinnerung) mitprüfen. Wenn möglich ein Test; sonst ein Punkt auf der Handy-Checkliste
+- [ ] 8.2 Wetter im Chat: Der Kontext bleibt gleich. Eine Regel im Systemprompt: Wetter nur erwähnen, wenn die Frage um heute bzw. ums Anziehen geht oder sie danach fragt, nicht bei Shop-Check, Inspo, Trends oder Reise (dort gilt das Reisewetter). Chat-Test, dass `wetter` weiter im Kontext steht
+
+### Figur & Stil
+
+- [ ] 8.3 Schnitt-Beschreibung: `Item.cut?: string` (≤ 80 Zeichen, Deutsch, z. B. „tailliert, hüftlang, Puffärmel“; nicht indiziert). Die Klassifizierung liefert es als Pflicht-String (Strict-Schema), `validateDraft` kürzt und prüft. Im Tag-Editor als Textfeld, im Chat-Kontext als `sn`, im Systemprompt erklärt. Für alte Teile gibt es unter Einstellungen bzw. Schrank den Knopf „Schnitte nachtragen (ca. X Cent)“: Kosten aus der Preisliste, nur nach Tipp. Er schickt die freigestellten Bilder einzeln durch die Warteschlange, mit Fortschritt, abbrechbar, und überschreibt nur leere Felder. Tests: Validierung, Backup-Round-Trip, Kontextgröße (+≈ 0,5 Cent pro Frage bei 100 Teilen in SPEC 0 notieren)
+- [ ] 8.4 Profil „Figur & Maße“: Einstellung `body` = `{ heightCm?, birthYear?, shape?, legs?, bust?, updatedAt }`, alles optional. `shape` ist ein Enum mit neutralen Labels: `sanduhr` („Schultern und Hüfte gleich, schmale Taille“), `birne` („Hüfte breiter als Schultern“), `apfel` („Mitte betont“), `rechteck` („gerade Linie“), `dreieck-umgekehrt` („Schultern breiter als Hüfte“). Dazu `legs`: `kurz|mittel|lang` (im Verhältnis zum Oberkörper, schätzen statt messen) und `bust`: `klein|mittel|gross` (bewusst statt Körbchengröße: reicht für die Beratung und ist weniger privat). Größe 120–220 cm und Geburtsjahr (Alter berechnet, altert mit) werden geprüft. Schalter `bodyInChat` (fehlt = an). Seite „Figur & Maße“ (`/mehr/figur`): Chips und zwei Zahlfelder, jedes Feld einzeln löschbar, „Alles löschen“ mit zweitem Tipp. Hinweis: „Geht nur mit deinen Fragen an Claudia (OpenRouter), bleibt sonst auf dem Handy.“ Enums ASCII, Labels in `labels.ts`. Backup-Round-Trip und ein ungültiger Wert aus dem Backup wird verworfen (Test)
+- [ ] 8.5 Stilprofil: Einstellung `style` = `{ likes: Style[] (vorhandene STYLES), avoid: Avoid[], words?: string (≤ 200 Zeichen), updatedAt }`. `Avoid` ist eine feste Liste: bauchfrei, kurze Röcke, tiefe Ausschnitte, enge Schnitte, Oversize, große Muster, knallige Farben, Rollkragen, hohe Absätze, Kleider/Röcke. Seite „Mein Stil“ (`/mehr/stil`) mit Chips und Textfeld. Onboarding: nach dem API-Key eine überspringbare Station „Was ziehst du gern an?“ mit denselben Chips (eine gemeinsame Komponente). Figur bleibt aus dem Onboarding raus, damit es freundlich bleibt; der Hinweis steht auf „Mein Stil“. Backup-Round-Trip
+- [ ] 8.6 Chat: Die Blöcke `figur` (nur bei `bodyInChat`; Alter statt Geburtsjahr, aus `now` berechnet) und `stil` kommen in den Kontext (Tests für Größe und Abwesenheit). Neue Regeln im Systemprompt ersetzen „nie über Körper urteilen“:
+  - Schnitt-Tipps nur positiv formulieren („streckt“, „betont die Taille“), nie „kaschieren“, „vorteilhaft“ oder Bewertungen.
+  - Figur nur ins Spiel bringen, wenn es um Schnitte geht oder sie fragt.
+  - Alter ist Kontext, nie eine Regel („zu alt für“ gibt es nicht).
+  - Was sie nicht trägt (`avoid`), nie vorschlagen; Inspo und Trends dürfen es erwähnen, mit Hinweis.
+
+  Sichtbarer Schalter „Figur im Chat verwenden“ auf der Seite
+
+### Inspo und Trends
+
+- [ ] 8.7 Outfit-Inspo im Chat: Nach dem Foto fragt das Foto-Menü „Was ist das?“ mit zwei Antworten: „Teil zum Kaufen“ (wie bisher, Shop-Check) und „Outfit-Inspo“. Die Inspo geht als Bild (≤ 1600 px) direkt an das **Chat-Modell**, zusammen mit dem normalen Kontext, ein einziger Aufruf ohne Klassifizierung. Das Antwortschema bleibt, mit dem Systemprompt-Modus „Inspo“:
+  - der Text sagt, was zu Farbtyp, Stil und Figur passt und was nicht;
+  - `outfits` stylt den Look mit ihren Teilen nach (die Karten gibt es schon);
+  - `suchen` nennt, was fehlt (die Knöpfe gibt es schon).
+
+  Ein Vorschaubild hängt an der Nachricht (`images`, geht mit „Verlauf löschen“ weg), dazu der Hinweis „Inspo – nicht in deinem Schrank“. Kein Kontext-Block über mehrere Nachrichten: Rückfragen sehen das Bild nicht, der Systemprompt sagt das. Kann das Chat-Modell keine Bilder (`vision` aus der Modellliste), kommt ein klarer Hinweis mit Link zu den Einstellungen. Doku-Stand Bild-Input aus 6.6 nutzen. Kosten ≈ eine Chat-Frage plus ein Bild (≈ 2 Cent) in SPEC 0
+- [ ] 8.8 Trends: **zuerst die OpenRouter-Doku zur Websuche lesen** (Plugin `web` bzw. `:online` bzw. Server-Tool, Preis pro Suche, Quellen-Annotationen, Verträglichkeit mit Structured Outputs). Chip „Was ist gerade angesagt?“ über dem Eingabefeld, mit Kostenschätzung auf dem Tipp („ca. X Cent“, der Tipp ist die Bestätigung wie bei der Anprobe). Die Anfrage läuft mit aktivierter Websuche, höchstens 3–5 Ergebnisse, Fokus Damenmode, aktuelle Saison, Deutschland/Europa. Claudia bezieht die Trends auf ihren Schrank, Stil und Farbtyp: Was kann sie schon tragen (Outfits), was fehlt (`suchen`)? Was sie nicht trägt, nennt sie nur kurz. Die Quellen stehen als Links unter der Antwort (externer Browser wie bei `suchen`, kein `fetch`, CSP unverändert). Freie Trend-Fragen ohne Knopf beantwortet sie aus ihrem Wissen, mit dem Satz „Für das Allerneueste tipp auf ‚Was ist gerade angesagt?‘“ (Systemprompt). Die echten Kosten laufen in den Monatszähler. Passt die Websuche nicht zu Structured Outputs: Optionen nennen, entscheiden, in SPEC 0
+- [ ] 8.9 *(kostet Geld, nur nach Freigabe)* Live-Test mit echtem Key, erweitert in `tests/claudia-live.test.ts`:
+  - Schnitt-Frage mit Figurprofil (Ton prüfen: positiv, keine Bewertung);
+  - eine Inspo mit einem Testfoto aus `testdata/`;
+  - einmal Trends;
+  - einmal „Schnitte nachtragen“ für 3 Teile.
+
+  Kosten gegen die Schätzungen abgleichen, den Systemprompt ggf. nachschärfen
+- [ ] → Handy-Checkliste Phase 8 (`docs/checkliste-phase-8.md`)
