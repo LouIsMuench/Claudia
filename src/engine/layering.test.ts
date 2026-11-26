@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest'
-import { warmthFit } from './factors'
-import { outfitsWith, recommend, scoreAll, shuffle } from './recommend'
-import { item, NOW } from './testItems'
+import { formality, warmthFit } from './factors'
+import { hoodieBonus, isHoodie } from './history'
+import { outfitsWith, recommend, scoreAll, scoreOutfit, shuffle } from './recommend'
+import { hex, item, NOW } from './testItems'
 import type { EngineContext, Pieces } from './types'
 
 // Layering (SPEC 6.2): an open piece (cardigan, blazer, vest, zip hoodie) over a thin top or a dress, only when it is cool.
@@ -72,6 +73,22 @@ describe('layering', () => {
     const items = [tee, jeans, sneaker, cardigan]
     expect(shuffle(items, ctx({ weather: cool }), { layer: null }, () => 0)?.layer).toBeUndefined()
     expect(shuffle(items, ctx({ weather: warm }), { layer: 'cardigan' }, () => 0)?.layer?.id).toBe('cardigan')
+  })
+
+  test('a locked layer may even go over a hoodie (her own choice), never over itself', () => {
+    expect(shuffle([hoodie, jeans, sneaker, cardigan], ctx({ weather: cool }), { top: 'hoodie', layer: 'cardigan' }, () => 0)?.layer?.id).toBe('cardigan')
+    expect(shuffle([zip, jeans, sneaker], ctx({ weather: cool }), { top: 'zip', layer: 'zip' }, () => 0)).toBeUndefined()
+  })
+
+  test('the layer counts for colours, formality and the hoodie rules', () => {
+    const red = item('red', 'tshirt', { warmth: 1, colors: hex('#c0392b') })
+    const green = item('green', 'strickjacke', { warmth: 3, colors: hex('#3fa34d') })
+    const base = { top: red, bottom: jeans, shoes: sneaker }
+    expect(scoreOutfit({ ...base, layer: green }, ctx()).score).toBeLessThan(scoreOutfit({ ...base, layer: cardigan }, ctx()).score)
+    const blazer = item('blazer', 'blazer', { formality: 5 })
+    expect(formality({ top: tee, bottom: jeans, layer: blazer }).score).toBeLessThan(formality({ top: tee, bottom: jeans }).score)
+    expect(isHoodie(zip)).toBe(true)
+    expect(hoodieBonus({ top: zip, bottom: jeans }, 'alltag').score).toBe(1)
   })
 
   test('shop-check: a zip hoodie brings outfits as a top', () => {

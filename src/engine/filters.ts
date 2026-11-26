@@ -17,19 +17,20 @@ export function rolesOf(item: Item): Role[] {
   return item.slot === 'outerwear' || item.slot === 'accessory' ? [] : [item.slot]
 }
 
-/** Whether `layer` may go over the top or dress of these clothes (thin tops only, never the same piece). */
-const canLayer = (c: Pieces, layer: Item) => (c.onepiece ? true : !!c.top && c.top.id !== layer.id && !LAYER.notOver.includes(c.top.category))
+/** Whether `layer` may go over the top or dress of these clothes: never the same piece; thin tops only unless she chose the layer herself. */
+const canLayer = (c: Pieces, layer: Item, chosen: boolean) =>
+  c.onepiece ? true : !!c.top && c.top.id !== layer.id && (chosen || !LAYER.notOver.includes(c.top.category))
 
 /**
  * The first hard filter an active item fails in a role, or undefined if it may be worn.
  * `lenientShoes`: shoes skip the occasion and cold rules (used only when no pair would be left otherwise).
- * Tops and layers skip the cold side (a coat goes over them); layers need known weather below LAYER.belowTemp unless `anyWeatherLayer`.
+ * Tops and layers skip the cold side (a coat goes over them); layers need known weather below LAYER.belowTemp unless `chosenLayer`.
  */
-function failedFilter(item: Item, role: Role, ctx: EngineContext, lenientShoes = false, anyWeatherLayer = false): FilterName | undefined {
+function failedFilter(item: Item, role: Role, ctx: EngineContext, lenientShoes = false, chosenLayer = false): FilterName | undefined {
   const shoes = lenientShoes && role === 'shoes'
   if (!shoes && ctx.occasion && item.occasions.length && !item.occasions.includes(ctx.occasion)) return 'occasion'
   const w = ctx.weather
-  if (role === 'layer' && !anyWeatherLayer && (!w || w.feelsLike >= LAYER.belowTemp)) return 'weather'
+  if (role === 'layer' && !chosenLayer && (!w || w.feelsLike >= LAYER.belowTemp)) return 'weather'
   if (!w) return undefined
   const gap = item.warmth - idealWarmth(w.feelsLike)
   if (gap >= MAX_WARMTH_GAP || (role !== 'top' && role !== 'layer' && !shoes && -gap >= MAX_WARMTH_GAP)) return 'weather'
@@ -42,9 +43,9 @@ const isLoud = (item: Item | undefined) => !!item && !QUIET_PATTERNS.includes(it
 
 /**
  * All outfits that pass the hard filters (SPEC 6.2), or why there are none.
- * `anyWeatherLayer`: layers regardless of temperature (she picked one herself in "Kombinieren").
+ * `chosenLayer`: she locked a layer herself in "Kombinieren": any temperature, over any top.
  */
-export function buildCandidates(items: Item[], ctx: EngineContext, anyWeatherLayer = false): { outfits: Pieces[]; empty?: EmptyReason } {
+export function buildCandidates(items: Item[], ctx: EngineContext, chosenLayer = false): { outfits: Pieces[]; empty?: EmptyReason } {
   const active = items.filter((i) => i.status === 'active')
   const pool = { top: [], bottom: [], onepiece: [], shoes: [] } as Record<MainSlot, Item[]>
   const removed = { top: {}, bottom: {}, onepiece: {}, shoes: {} } as Record<MainSlot, Partial<Record<FilterName, number>>>
@@ -53,7 +54,7 @@ export function buildCandidates(items: Item[], ctx: EngineContext, anyWeatherLay
   for (const item of active)
     for (const role of rolesOf(item)) {
       if (role === 'layer') {
-        if (!failedFilter(item, role, ctx, false, anyWeatherLayer)) layers.push(item)
+        if (!failedFilter(item, role, ctx, false, chosenLayer)) layers.push(item)
         continue
       }
       inWardrobe[role]++
@@ -73,7 +74,7 @@ export function buildCandidates(items: Item[], ctx: EngineContext, anyWeatherLay
   ]
   // every outfit once without a layer and once per fitting layer; scoreAll keeps only the best variant
   const outfits = clothes
-    .flatMap((c) => [c, ...layers.filter((l) => canLayer(c, l)).map((layer) => ({ ...c, layer }))])
+    .flatMap((c) => [c, ...layers.filter((l) => canLayer(c, l, chosenLayer)).map((layer) => ({ ...c, layer }))])
     .filter((c) => [c.top, c.bottom, c.onepiece, c.layer].filter(isLoud).length <= 1)
     .flatMap((c) => shoes.map((s) => (s ? { ...c, shoes: s } : c)))
   if (outfits.length) return { outfits }

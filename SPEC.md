@@ -113,10 +113,10 @@ Endgültige Entscheidung nach Test an den Fotos aus `testdata/` (Qualität auf P
 ### Layering (2026-11-26)
 
 - **[Entscheidung]** Neue Kategorie `sweatjacke` (Slot `layer`). Die Engine kennt Rollen: ein Teil mit Slot `layer` kann Layer sein, die Sweatjacke zusätzlich Oberteil (`LAYER.alsoTop`). Keine neue Dexie-Version nötig (nur ein neuer Enum-Wert). Bereits erfasste Zip-Hoodies stehen als Hoodie/Sweatshirt im Schrank und müssen einmal von Hand auf „Sweatjacke“ umgestellt werden.
-- **[Entscheidung]** Layer nur bei bekanntem Wetter unter `LAYER.belowTemp` (20 °C gefühlt), außer sie hält in „Kombinieren“ selbst einen fest. Oberkörper-Wärme = max(Oberteil, Layer) + 1 (höchstens 5); der Layer zählt bei Formalität, Farben, Mustern (höchstens ein lautes), Stil, Historie und Vorlieben mit.
+- **[Entscheidung]** Layer nur bei bekanntem Wetter unter `LAYER.belowTemp` (20 °C gefühlt) und nicht über Pullover/Hoodie/Sweatshirt/Sweatjacke – außer sie hält in „Kombinieren“ selbst einen fest. Oberkörper-Wärme = max(Oberteil, Layer) + 1 (höchstens 5); der Layer zählt bei Formalität, Farben, Mustern (höchstens ein lautes), Stil, Historie und Vorlieben mit.
 - **[Entscheidung]** Pro Grund-Outfit (Oberteil/Unterteil/Kleid/Schuhe) bleibt nur die beste Variante (mit einem Layer oder ohne), damit der Stapel nicht dasselbe Outfit mit und ohne Strickjacke zeigt. `shuffle` filtert zuerst nach Schlössern, dann nach Varianten; `layer: null` hält „ohne“ fest.
 - Oberfläche: Outfit-Karte zeigt den Layer neben Oberteil/Kleid; Kombinieren hat eine kompakte Reihe „Darüber“ (Ohne + Layer, mit Schloss). Lookbook, Chat-Karten, Heute (Feedback, Tragen, Speichern) tragen den Layer mit. Chat: eine Sweatjacke ohne Oberteil wird zum Oberteil.
-- Anprobe: Layer geht mit; höchstens 4 Kleidungsstücke, bei Oberteil + Unterteil + Schuhe + Jacke fällt der Layer weg (die offene Jacke verdeckt ihn größtenteils).
+- Anprobe: Layer geht mit; höchstens 4 Kleidungsstücke, bei Oberteil + Unterteil + Schuhe + Jacke fällt der Layer weg (die offene Jacke verdeckt ihn größtenteils), mit Hinweis auf der Seite.
 - Shop-Check rechnet ohne Wetter, also ergeben Strickjacken/Blazer/Westen dort keine Outfits; eine Sweatjacke schon (als Oberteil).
 
 ### Umsetzung Phase 2 – Kombinier-Engine und Oberfläche (2026-11-24)

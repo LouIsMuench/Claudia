@@ -40,8 +40,8 @@ export function scoreOutfit(p: Pieces, ctx: EngineContext): Suggestion {
 }
 
 /** Every outfit that passes the hard filters, all layer variants included, best first. */
-function scoreVariants(items: Item[], ctx: EngineContext, anyWeatherLayer = false): { scored: Suggestion[]; empty?: EmptyReason } {
-  const { outfits, empty } = buildCandidates(items, ctx, anyWeatherLayer)
+function scoreVariants(items: Item[], ctx: EngineContext, chosenLayer = false): { scored: Suggestion[]; empty?: EmptyReason } {
+  const { outfits, empty } = buildCandidates(items, ctx, chosenLayer)
   return { scored: outfits.map((p) => scoreOutfit(p, ctx)).sort((a, b) => b.score - a.score), empty }
 }
 

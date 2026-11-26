@@ -89,6 +89,8 @@ export function TryOnPage() {
 
   const { pieces: card, missing } = resolveOutfit(items, byId)
   const jackets = all.filter((i) => i.slot === 'outerwear' && i.status === 'active')
+  const layerItem = items.layer ? byId.get(items.layer) : undefined
+  const layerDropped = layerItem && !pieces.some((p) => p.slot === 'layer') ? layerItem : undefined
   const complete = pieces.some((p) => p.slot === 'onepiece' || p.slot === 'top' || p.slot === 'bottom')
   const running = run?.status === 'running'
   const showImage = imageUrl && !again && !running
@@ -143,6 +145,9 @@ export function TryOnPage() {
       <div className="mx-4 space-y-3">
         {run?.status === 'error' && <p className="text-sm text-red-600 dark:text-red-400">{run.message}</p>}
         {!complete && <p className="text-sm text-muted">Für die Anprobe brauche ich ein Oberteil, eine Hose oder ein Kleid aus deinem Schrank.</p>}
+        {layerDropped && (
+          <p className="text-sm text-muted">Mit Jacke lasse ich die {CATEGORY_LABELS[layerDropped.category]} weg – mehr als 4 Teile schafft die Anprobe nicht. Wähl „Ohne Jacke“, wenn du sie sehen willst.</p>
+        )}
         {!apiKeySet && (
           <p className="text-sm text-muted">
             Für die Anprobe brauche ich deinen API-Key.{' '}
