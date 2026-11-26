@@ -142,6 +142,12 @@ export const PALETTES: Readonly<Record<ColorType, readonly string[]>> = {
   winter: ['#1f4fd1', '#1b2a4a', '#009b77', '#c2185b', '#e91e8c', '#c8102e', '#6a1b9a', '#d6ecff', '#f8d7e3', '#ffffff', '#000000', '#36454f'],
 }
 
+/**
+ * Her adjustments (Phase 6.9, setting `tuning`): a multiplier per knob, only for the knobs in `KNOBS` (engine/tuning.ts).
+ * Clamped to [min, max]; one "mehr"/"weniger" step multiplies or divides by `step`. Factor weights are normalised afterwards.
+ */
+export const TUNING = { min: 0.25, max: 3, step: 1.5 }
+
 /** Jacket hint below this felt temperature or when it rains. */
 export const JACKET = { belowTemp: 16 }
 

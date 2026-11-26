@@ -16,7 +16,7 @@ import { Cutout } from '../../ui/Cutout'
 import { OutfitCard } from '../../ui/OutfitCard'
 import { Page } from '../../ui/Page'
 import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
-import { engineProfile } from '../profile/profile'
+import { engineSettings } from '../profile/profile'
 import { similarItems, verdict } from './assess'
 
 const TOP_OUTFITS = 5
@@ -68,7 +68,7 @@ async function analyse(file: File, onStep: (text: string) => void): Promise<Resu
   }
   const items = (await db.items.toArray()).filter((i) => i.status === 'active')
   const notWornDays = (await db.settings.get('notWornDays'))?.value
-  const ctx = { now, longUnwornDays: typeof notWornDays === 'number' ? notWornDays : NOT_WORN_DAYS_DEFAULT, profile: await engineProfile(db) }
+  const ctx = { now, longUnwornDays: typeof notWornDays === 'number' ? notWornDays : NOT_WORN_DAYS_DEFAULT, ...(await engineSettings(db)) }
   const outfits = outfitsWith(items, candidate, ctx)
   return { photo, cutout, thumbnail, url, draft, aiRaw: json, candidate, outfits, similar: similarItems(items, candidate) }
 }

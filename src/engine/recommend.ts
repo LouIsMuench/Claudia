@@ -7,7 +7,8 @@ import { history, hoodieBonus, isHoodie } from './history'
 import { preference } from './preferences'
 import { suits } from './suits'
 import type { EmptyReason, EngineContext, FactorResult, Pieces, Weather } from './types'
-import { FACTOR_WEIGHTS, HOODIE_BONUS, JACKET, SHOPCHECK, SHUFFLE, SUITS, VARIETY } from './weights'
+import { resolveWeights } from './tuning'
+import { JACKET, SHOPCHECK, SHUFFLE, VARIETY } from './weights'
 
 export interface Suggestion {
   pieces: Pieces
@@ -22,19 +23,18 @@ const outfitId = (ids: Id[]) => ids.toSorted().join('|')
 /** Weighted sum of all factors plus the hoodie bonus; the reason joins up to three keywords. */
 export function scoreOutfit(p: Pieces, ctx: EngineContext): Suggestion {
   // with her colour type, "steht dir" takes its share from the other factors; without, everything is as before
-  const k = ctx.profile ? 1 - SUITS.weight : 1
-  const w = FACTOR_WEIGHTS
+  const { factors: w, hoodieBonus: hoodieWeight } = resolveWeights(ctx.tuning, !!ctx.profile)
   // listed in reason order: the specific keywords (history, taste, hoodie, colour type) say more than the general ones
   const parts: [number, FactorResult][] = [
-    [k * w.history, history(p, ctx)],
-    [k * w.preference, preference(p, ctx.prefs)],
-    [HOODIE_BONUS, hoodieBonus(p, ctx.occasion)],
-    ...(ctx.profile ? [[SUITS.weight, suits(p, ctx.profile)] as [number, FactorResult]] : []),
-    [k * w.color, colorHarmony(p)],
-    [k * w.warmth, warmthFit(p, ctx.weather)],
-    [k * w.style, styleCoherence(p)],
-    [k * w.formality, formality(p, ctx.occasion)],
-    [k * w.shoes, shoesFit(p, ctx.occasion, ctx.weather)],
+    [w.history, history(p, ctx)],
+    [w.preference, preference(p, ctx.prefs)],
+    [hoodieWeight, hoodieBonus(p, ctx.occasion)],
+    ...(ctx.profile ? [[w.suits, suits(p, ctx.profile)] as [number, FactorResult]] : []),
+    [w.color, colorHarmony(p)],
+    [w.warmth, warmthFit(p, ctx.weather)],
+    [w.style, styleCoherence(p)],
+    [w.formality, formality(p, ctx.occasion)],
+    [w.shoes, shoesFit(p, ctx.occasion, ctx.weather)],
   ]
   const score = parts.reduce((s, [w, f]) => s + w * f.score, 0)
   const reasons = parts
@@ -85,8 +85,9 @@ export function recommend(items: Item[], ctx: EngineContext, count: number): { s
   const used = new Map<Id, number>()
   const rest = scored.filter((s) => !seen.has(outfitId(piecesOf(s.pieces).map((i) => i.id))))
   const suggestions: Suggestion[] = []
+  const { variety } = resolveWeights(ctx.tuning, !!ctx.profile)
   const adjusted = (s: Suggestion) =>
-    s.score - piecesOf(s.pieces).reduce((sum, i) => sum + (used.get(i.id) ?? 0) * VARIETY.penalty * (isHoodie(i) ? VARIETY.hoodieShare : 1), 0)
+    s.score - piecesOf(s.pieces).reduce((sum, i) => sum + (used.get(i.id) ?? 0) * variety * (isHoodie(i) ? VARIETY.hoodieShare : 1), 0)
   while (suggestions.length < count && rest.length) {
     let best = 0
     for (let i = 1; i < rest.length; i++) if (adjusted(rest[i]!) > adjusted(rest[best]!)) best = i

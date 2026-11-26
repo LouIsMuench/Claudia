@@ -42,7 +42,7 @@ testdata/       # Testfotos (nicht ins Backup, nicht in den Build)
 ## Regeln
 
 - **Modell-IDs nie hart codieren.** Sie kommen aus den Einstellungen; Defaults stehen an genau einer Stelle (`src/services/openrouter/defaults.ts`).
-- **Kombinier-Logik (`src/engine/`) nur mit Tests ändern.** Jede Verhaltensänderung bekommt einen Test, der vorher rot und danach grün ist. Gewichte nur in `src/engine/weights.ts`.
+- **Kombinier-Logik (`src/engine/`) nur mit Tests ändern.** Jede Verhaltensänderung bekommt einen Test, der vorher rot und danach grün ist. Default-Gewichte, Grenzen und Paletten nur in `src/engine/weights.ts`; welche Regler die Nutzerin verstellen darf, nur in `src/engine/tuning.ts` (`KNOBS`). Ihre Anpassungen liegen als Multiplikatoren in der Einstellung `tuning` und kommen als Parameter in die Engine.
 - `src/engine/` bleibt rein: keine Imports aus React, Dexie, `fetch` oder `Date.now()` – Zeit und Daten werden als Parameter übergeben.
 - **API-Key nie loggen, nie im Klartext speichern, nie exportieren.**
 - Externe Aufrufe nur an OpenRouter, Open-Meteo und den Host der Segmentierungsmodelle. Neue Hosts nur zusammen mit der CSP (`src/csp.ts`) und deren Test ändern.

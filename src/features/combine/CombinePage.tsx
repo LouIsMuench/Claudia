@@ -14,7 +14,7 @@ import { Page } from '../../ui/Page'
 import { Toast } from '../../ui/Toast'
 import { useWeather } from '../today/useWeather'
 import { useSetting } from '../settings/useSetting'
-import { engineProfile } from '../profile/profile'
+import { engineSettings } from '../profile/profile'
 import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
 import { tryOnLink } from '../tryon/tryOn'
 import { Carousel } from './Carousel'
@@ -93,7 +93,7 @@ export function CombinePage() {
       weather: weather.day,
       longUnwornDays: notWornDays,
       prefs: learnPreferences(await db.feedback.toArray()),
-      profile: await engineProfile(db),
+      ...(await engineSettings(db)),
     }
     const next = shuffle(all, ctx, locks, Math.random, mode)
     if (!next) return say('Dazu finde ich gerade keine passende Kombi.')

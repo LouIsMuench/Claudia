@@ -20,6 +20,8 @@ export interface EngineContext {
   seen?: Id[][]
   /** her colour type, only when it is switched on for suggestions; missing → factor "steht dir" is off */
   profile?: { colorType: ColorType }
+  /** her adjustments (setting `tuning`), validated in resolveWeights; missing → defaults */
+  tuning?: unknown
 }
 
 /** An outfit as the engine sees it, optionally with a layer over the top or dress and a belt. Outerwear and accessories are not part of it (SPEC 6.2). */
