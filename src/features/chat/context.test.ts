@@ -42,6 +42,11 @@ describe('buildChatContext', () => {
     expect(c.teile.map((t: { id: string }) => t.id)).not.toContain('neu-1')
   })
 
+  test('pieces reserved for a trip are marked', () => {
+    expect(ctx().fuerReise).toEqual([])
+    expect(ctx({ reserved: new Set(['b', 'x']) }).fuerReise).toEqual(['b'])
+  })
+
   test('no weather and no occasion are null', () => {
     const c = ctx()
     expect(c.wetter).toBeNull()

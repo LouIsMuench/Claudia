@@ -25,12 +25,14 @@ export interface ChatContextInput {
   /** her confirmed notes and knobs (Phase 6.11), so Claudia knows what is already set */
   notes?: Note[]
   tuning?: unknown
+  /** pieces reserved for a trip (engine/reserve.ts) */
+  reserved?: ReadonlySet<Id>
   /** a piece she photographed in a shop, with what the engine found for it */
   newPiece?: { item: Item; outfitCount: number; examples: Id[][]; similar: Id[]; duplicates: Id[] }
   now: number
 }
 
-export function buildChatContext({ items, occasions, wearLogs, prefs, weather, occasion, profile, notes = [], tuning, newPiece, now }: ChatContextInput): string {
+export function buildChatContext({ items, occasions, wearLogs, prefs, weather, occasion, profile, notes = [], tuning, newPiece, reserved, now }: ChatContextInput): string {
   const active = items.filter((i) => i.status === 'active')
   const ids = new Set(active.map((i) => i.id))
   const since = localDay(now - HISTORY_DAYS * DAY)
@@ -60,6 +62,7 @@ export function buildChatContext({ items, occasions, wearLogs, prefs, weather, o
           },
         }
       : {}),
+    fuerReise: active.filter((i) => reserved?.has(i.id)).map((i) => i.id),
     regler: Object.fromEntries(changedKnobs(tuning).map(([k, m]) => [k, m > 1 ? 'mehr' : 'weniger'])),
   })
 }

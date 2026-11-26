@@ -16,6 +16,8 @@ import { Toast } from '../../ui/Toast'
 import { useWeather } from '../today/useWeather'
 import { useSetting } from '../settings/useSetting'
 import { engineSettings } from '../profile/profile'
+import { everydayItems, reservedItemIds } from '../../engine/reserve'
+import { tripState } from '../trips/tripState'
 import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
 import { tryOnLink } from '../tryon/tryOn'
 import { Carousel } from './Carousel'
@@ -59,6 +61,9 @@ export function CombinePage() {
   const [beltLocked, setBeltLocked] = useState(false)
 
   const all = items ?? []
+  // Phase 7.10: trip pieces stay visible here, with a hint; "Mischen" leaves them out unless locked
+  const trip = useLiveQuery(() => tripState(db))
+  const reserved = trip ? reservedItemIds(trip.trips, trip.plans, localDay(clock())) : new Set<Id>()
   // a zip hoodie is in the top row and in "Darüber"
   const byRole = (role: Row) => all.filter((i) => rolesOf(i).includes(role))
   const lists: Record<Row, Item[]> = { top: byRole('top'), bottom: byRole('bottom'), onepiece: byRole('onepiece'), shoes: byRole('shoes') }
@@ -97,7 +102,9 @@ export function CombinePage() {
       prefs: learnPreferences(await db.feedback.toArray()),
       ...(await engineSettings(db)),
     }
-    const next = shuffle(all, ctx, locks, Math.random, mode)
+    const lockedIds = new Set(Object.values(locks))
+    const pool = trip ? everydayItems(all, trip.trips, trip.plans, localDay(ctx.now)) : all
+    const next = shuffle([...pool, ...all.filter((i) => lockedIds.has(i.id) && !pool.includes(i))], ctx, locks, Math.random, mode)
     if (!next) return say('Dazu finde ich gerade keine passende Kombi.')
     setLayer(next.layer?.id ?? null)
     setBelt(next.belt?.id ?? null)
@@ -193,6 +200,9 @@ export function CombinePage() {
               Heute getragen
             </button>
           </div>
+          {[...rows.map((r) => selected(r.slot)?.id), layerId, beltId].some((id) => id && reserved.has(id)) && (
+            <p className="mx-4 mt-2 text-center text-sm">Ein Teil hier ist für deine Reise eingeplant. Beim Mischen lasse ich Reiseteile weg.</p>
+          )}
           <p className="mx-4 mt-2 text-center text-xs text-muted">Wisch die Reihen zur Seite. Das Schloss hält eine Reihe beim Mischen fest.</p>
         </>
       )}

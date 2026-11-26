@@ -2,6 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { db } from '../../db/db'
+import { reservedItemIds } from '../../engine/reserve'
+import { localDay } from '../../lib/format'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { queue } from '../../pipeline/appQueue'
 import { Cutout } from '../../ui/Cutout'
@@ -12,6 +14,7 @@ import { AddPhotos } from './AddPhotos'
 import { CatalogFilters } from './CatalogFilters'
 import { filterItems, type CatalogFilter } from './filter'
 import { JobProgress } from './JobProgress'
+import { tripState } from '../trips/tripState'
 import { MaterialIcon } from '../../ui/MaterialIcon'
 
 export const NOT_WORN_DAYS_DEFAULT = 60
@@ -35,6 +38,10 @@ export function WardrobePage() {
   const [now] = useState(() => Date.now())
 
   const shown = items ? filterItems(items, filter, now, notWornDays) : []
+  const reserved = useLiveQuery(async () => {
+    const { trips, plans } = await tripState(db)
+    return reservedItemIds(trips, plans, localDay(now))
+  }, [now])
 
   return (
     <Page title="Schrank">
@@ -62,6 +69,11 @@ export function WardrobePage() {
                 <li key={item.id}>
                   <Link to={`/schrank/${item.id}`} className="relative block active:scale-[0.98]">
                     <Cutout imageId={item.thumbnailId} alt={CATEGORY_LABELS[item.category]} className="aspect-square" />
+                    {reserved?.has(item.id) && (
+                      <span className="absolute top-2 left-2.5 text-accent" aria-label="Für die Reise eingeplant">
+                        <MaterialIcon name="calendar_month" className="size-5" />
+                      </span>
+                    )}
                     {item.favorite && (
                       <span className="absolute top-2 right-2.5 text-accent" aria-label="Lieblingsteil">
                         <MaterialIcon name="favorite_filled" className="size-5" />

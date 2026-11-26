@@ -12,3 +12,10 @@ export const formatNumber = (n: number) => n.toLocaleString('de-DE', { minimumFr
 
 /** A local day (YYYY-MM-DD) as "Dienstag, 24. November". */
 export const dayLabel = (date: string) => new Date(`${date}T12:00`).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })
+
+/** A local day moved by `n` days (noon avoids daylight-saving edges). */
+export function addDays(day: string, n: number): string {
+  const d = new Date(`${day}T12:00`)
+  d.setDate(d.getDate() + n)
+  return localDay(d.getTime())
+}

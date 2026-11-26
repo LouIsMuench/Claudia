@@ -10,6 +10,9 @@ import type { ColorProfile, Id } from '../../types/domain'
 import { sanitizeNotes } from '../memory/notes'
 import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
 import { engineSettings } from '../profile/profile'
+import { everydayItems, reservedItemIds } from '../../engine/reserve'
+import { localDay } from '../../lib/format'
+import { tripState } from '../trips/tripState'
 import { askClaudia, HISTORY_MESSAGES } from './claudia'
 import { latestNewPiece, newPieceFacts, photographNewPiece } from './newPiece'
 import { buildChatContext } from './context'
@@ -52,8 +55,8 @@ export async function ask(
   const questionId = await chatRepo(db).add({ createdAt: now, role: 'user', text: question, ...(shot ? { newPiece: shot } : {}) })
   try {
     const piece = shot ?? latestNewPiece(history.slice(-HISTORY_MESSAGES))
-    const engine = await engineSettings(db)
-    const newPiece = piece && newPieceFacts(items, piece, { now, longUnwornDays: NOT_WORN_DAYS_DEFAULT, ...engine })
+    const [engine, { trips, plans }] = await Promise.all([engineSettings(db), tripState(db)])
+    const newPiece = piece && newPieceFacts(everydayItems(items, trips, plans, localDay(now)), piece, { now, longUnwornDays: NOT_WORN_DAYS_DEFAULT, ...engine })
     const context = buildChatContext({
       items,
       occasions,
@@ -65,6 +68,7 @@ export async function ask(
       notes,
       tuning,
       newPiece,
+      reserved: reservedItemIds(trips, plans, localDay(now)),
       now,
     })
     const answer = await askClaudia(key, model, { context, history, question, items: piece ? [...items, piece] : items, notes })
