@@ -156,3 +156,10 @@ export const SHOPCHECK = { minScore: 0.65 }
 
 /** Shop-check duplicate hint (Phase 7.1): same category and pattern, main colours at most this Lab distance apart. */
 export const DUPLICATE = { maxDeltaE: 12 }
+
+/**
+ * Trips (Phase 7): the planner rewards pieces already in the suitcase (score + suitcase × share of the outfit's pieces
+ * already packed), a piece goes into at most maxUses outfits. Reserved for the trip from reserveDaysBefore days before
+ * departure; the wash reminder comes washReminderDaysBefore days before.
+ */
+export const TRIP = { suitcase: 0.3, maxUses: 4, reserveDaysBefore: 3, washReminderDaysBefore: 7 }
