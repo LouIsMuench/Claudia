@@ -95,3 +95,12 @@ test('history mentions a photographed piece', () => {
   expect(msgs[1]!.content).toBe('Passt das? [Foto: neues Teil neu-1]')
 })
 
+test('an inspo photo goes after the marked question, and only as a marker in the history', () => {
+  const msgs = buildMessages('{}', [{ id: '1', createdAt: 1, role: 'user', text: 'Und der?', inspoImageId: 'img' }], 'Passt der Look zu mir?', [], 'data:image/jpeg;base64,xx')
+  expect(msgs[1]!.content).toBe('Und der? [Foto: Outfit-Inspo, das Bild siehst du jetzt nicht mehr]')
+  expect(msgs.at(-1)!.content).toEqual([
+    { type: 'text', text: 'Kontext:\n{}\n\nFrage zu ihrem Outfit-Inspo-Foto (ein fremder Look, nicht ihr Schrank): Passt der Look zu mir?' },
+    { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,xx' } },
+  ])
+})
+

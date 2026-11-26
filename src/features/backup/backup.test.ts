@@ -81,6 +81,7 @@ async function fill(db: ClaudiaDB) {
   await jobsRepo(db).add(new Blob(['pending photo']), 4000)
   const shopThumb = await images.put(new Blob([new Uint8Array([8])], { type: 'image/webp' }))
   await db.chat.add({ id: 'c1', createdAt: 5, role: 'user', text: 'Passt das?', newPiece: { id: 'neu-1', thumbnailId: shopThumb } as Item })
+  await db.chat.add({ id: 'c2', createdAt: 6, role: 'user', text: 'Passt der Look?', inspoImageId: await images.put(new Blob([new Uint8Array([12])], { type: 'image/webp' })) })
 }
 
 test('export → import restores the same data and image bytes', async () => {
@@ -111,7 +112,7 @@ test('export → import restores the same data and image bytes', async () => {
   expect(await settingsRepo(target).get('apiKeySet')).toBeUndefined()
   expect(await settingsRepo(target).get('onboarded')).toBe(true)
   expect(await target.jobs.count()).toBe(0)
-  expect(await target.images.count()).toBe(6) // item images + avatar + shop photo in the chat + memory photo; the job's photo is not exported
+  expect(await target.images.count()).toBe(7) // item images + avatar + shop and inspo photo in the chat + memory photo; the job's photo is not exported
   const memory = (await target.wearLogs.toArray())[0]!
   expect(memory.note).toBe('Kino mit Lena')
   expect(await bytes((await target.images.get(memory.photoIds![0]!))?.blob)).toEqual([10, 11])

@@ -190,7 +190,7 @@ Annahmen (beim jeweiligen Schritt prüfen, Ergebnis in SPEC 0):
 
 ### Inspo und Trends
 
-- [ ] 8.7 Outfit-Inspo im Chat: Nach dem Foto fragt das Foto-Menü „Was ist das?“ mit zwei Antworten: „Teil zum Kaufen“ (wie bisher, Shop-Check) und „Outfit-Inspo“. Die Inspo geht als Bild (≤ 1600 px) direkt an das **Chat-Modell**, zusammen mit dem normalen Kontext, ein einziger Aufruf ohne Klassifizierung. Das Antwortschema bleibt, mit dem Systemprompt-Modus „Inspo“:
+- [x] 8.7 *(live ungetestet → 8.9)* Outfit-Inspo im Chat: Nach dem Foto fragt das Foto-Menü „Was ist das?“ mit zwei Antworten: „Teil zum Kaufen“ (wie bisher, Shop-Check) und „Outfit-Inspo“. Die Inspo geht als Bild (≤ 1600 px) direkt an das **Chat-Modell**, zusammen mit dem normalen Kontext, ein einziger Aufruf ohne Klassifizierung. Das Antwortschema bleibt, mit dem Systemprompt-Modus „Inspo“:
   - der Text sagt, was zu Farbtyp, Stil und Figur passt und was nicht;
   - `outfits` stylt den Look mit ihren Teilen nach (die Karten gibt es schon);
   - `suchen` nennt, was fehlt (die Knöpfe gibt es schon).

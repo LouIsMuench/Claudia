@@ -101,23 +101,34 @@ export function validateAnswer(json: unknown, items: Item[]): Answer {
   return { text, outfits, changes, searches }
 }
 
-/** The conversation for the API: fixed system prompt (+ her notes), earlier turns, then the context and the new question. */
-export function buildMessages(context: string, history: ChatMessage[], question: string, notes: Note[] = []): ApiMessage[] {
+/** How an earlier message reads in the history: photos only as a marker, the image itself is not sent again. */
+function historyText(m: ChatMessage) {
+  if (m.newPiece) return `${m.text} [Foto: neues Teil ${m.newPiece.id}]`
+  if (m.inspoImageId) return `${m.text} [Foto: Outfit-Inspo, das Bild siehst du jetzt nicht mehr]`
+  return m.text
+}
+
+/**
+ * The conversation for the API: fixed system prompt (+ her notes), earlier turns, then the context and the new question.
+ * With an inspo photo (data: URL) the question is marked as such and the image follows the text (OpenRouter: text first).
+ */
+export function buildMessages(context: string, history: ChatMessage[], question: string, notes: Note[] = [], inspoImage?: string): ApiMessage[] {
+  const ask = `Kontext:\n${context}\n\n${inspoImage ? 'Frage zu ihrem Outfit-Inspo-Foto (ein fremder Look, nicht ihr Schrank)' : 'Frage'}: ${question}`
   return [
     { role: 'system', content: systemPrompt + chatNotesBlock(notes) },
-    ...history.slice(-HISTORY_MESSAGES).map((m): ApiMessage => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.newPiece ? `${m.text} [Foto: neues Teil ${m.newPiece.id}]` : m.text })),
-    { role: 'user', content: `Kontext:\n${context}\n\nFrage: ${question}` },
+    ...history.slice(-HISTORY_MESSAGES).map((m): ApiMessage => ({ role: m.role === 'user' ? 'user' : 'assistant', content: historyText(m) })),
+    { role: 'user', content: inspoImage ? [{ type: 'text', text: ask }, { type: 'image_url', image_url: { url: inspoImage } }] : ask },
   ]
 }
 
 export async function askClaudia(
   key: string,
   model: string,
-  opts: { context: string; history: ChatMessage[]; question: string; items: Item[]; notes?: Note[] },
+  opts: { context: string; history: ChatMessage[]; question: string; items: Item[]; notes?: Note[]; inspoImage?: string },
 ): Promise<Answer & { cost?: number }> {
   const { json, cost } = await chatJson(key, {
     model,
-    messages: buildMessages(opts.context, opts.history, opts.question, opts.notes),
+    messages: buildMessages(opts.context, opts.history, opts.question, opts.notes, opts.inspoImage),
     schemaName: 'claudia_answer',
     schema: answerSchema,
     // reasoning models spend part of the budget on hidden thinking (~600 tokens seen live); 800 cut answers off

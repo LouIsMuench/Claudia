@@ -1,9 +1,11 @@
 // Glue between the chat page and Claudia: reads everything from the db, asks, stores both messages.
 import { db } from '../../db/db'
-import { chatRepo, settingsRepo } from '../../db/repositories'
+import { chatRepo, imagesRepo, settingsRepo } from '../../db/repositories'
 import { learnPreferences } from '../../engine/preferences'
 import type { Weather } from '../../engine/types'
 import { OfflineError } from '../../lib/errors'
+import { jpegDataUrl, resizePhoto } from '../../pipeline/images'
+import { listModels } from '../../services/openrouter/client'
 import { addCost } from '../../services/openrouter/costs'
 import { getApiKey, getModels } from '../../services/openrouter/settings'
 import type { ColorProfile, Id } from '../../types/domain'
@@ -19,7 +21,25 @@ import { askClaudia, HISTORY_MESSAGES } from './claudia'
 import { latestNewPiece, newPieceFacts, photographNewPiece } from './newPiece'
 import { buildChatContext } from './context'
 
-export class NoKeyError extends Error {}
+/** An error she can fix in the settings; the chat shows a link there. */
+export class SettingsError extends Error {}
+export class NoKeyError extends SettingsError {}
+
+/** What she photographed: a piece she might buy (shop-check) or a look she likes (inspo, Phase 8.7). */
+export type ChatPhoto = { file: File; kind: 'piece' | 'inspo' }
+
+const NO_VISION =
+  'Für Inspo-Fotos brauche ich ein Chat-Modell, das Bilder sehen kann. Wähl unter Einstellungen → KI-Modelle eins mit Bild-Input, zum Beispiel das Standardmodell.'
+
+/** The resized inspo photo, stored for the message, and the same photo as data: URL for the chat model. */
+async function prepareInspo(file: File, model: string) {
+  const info = (await listModels().catch(() => [])).find((m) => m.id === model)
+  if (info && !info.vision) throw new SettingsError(NO_VISION)
+  const photo = await resizePhoto(file).catch(() => {
+    throw new Error('Das Foto konnte ich nicht öffnen. Versuch es bitte mit einem anderen.')
+  })
+  return { imageId: await imagesRepo(db).put(photo), dataUrl: await jpegDataUrl(photo, 1600) }
+}
 
 const OFFLINE = 'Du bist gerade offline. Frag mich noch einmal, sobald du wieder Netz hast.'
 
@@ -31,7 +51,7 @@ export async function ask(
   question: string,
   occasion: Id | undefined,
   weather: Weather | undefined,
-  photo?: File,
+  photo?: ChatPhoto,
   onStep: (text: string) => void = () => {},
 ): Promise<void> {
   const key = await getApiKey()
@@ -55,11 +75,19 @@ export async function ask(
   ])
   const now = Date.now()
   const notes = sanitizeNotes(rawNotes)
-  const shot = photo ? await photographNewPiece(photo, onStep, now) : undefined
-  onStep('Claudia überlegt …')
-  const questionId = await chatRepo(db).add({ createdAt: now, role: 'user', text: question, ...(shot ? { newPiece: shot } : {}) })
+  const shot = photo?.kind === 'piece' ? await photographNewPiece(photo.file, onStep, now) : undefined
+  const inspo = photo?.kind === 'inspo' ? await prepareInspo(photo.file, model) : undefined
+  onStep(inspo ? 'Claudia schaut sich den Look an …' : 'Claudia überlegt …')
+  const questionId = await chatRepo(db).add({
+    createdAt: now,
+    role: 'user',
+    text: question,
+    ...(shot ? { newPiece: shot } : {}),
+    ...(inspo ? { inspoImageId: inspo.imageId } : {}),
+  })
   try {
-    const piece = shot ?? latestNewPiece(history.slice(-HISTORY_MESSAGES))
+    // an inspo is about a whole look: an earlier shop piece would only distract
+    const piece = shot ?? (inspo ? undefined : latestNewPiece(history.slice(-HISTORY_MESSAGES)))
     const [engine, { trips, plans }] = await Promise.all([engineSettings(db), tripState(db)])
     const newPiece = piece && newPieceFacts(everydayItems(items, trips, plans, localDay(now)), piece, { now, longUnwornDays: NOT_WORN_DAYS_DEFAULT, ...engine })
     const context = buildChatContext({
@@ -80,7 +108,7 @@ export async function ask(
       plans,
       now,
     })
-    const answer = await askClaudia(key, model, { context, history, question, items: piece ? [...items, piece] : items, notes })
+    const answer = await askClaudia(key, model, { context, history, question, items: piece ? [...items, piece] : items, notes, inspoImage: inspo?.dataUrl })
     if (answer.cost) await addCost(db, answer.cost, Date.now())
     await chatRepo(db).add({
       createdAt: Date.now(),

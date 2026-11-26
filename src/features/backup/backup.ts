@@ -1,5 +1,6 @@
 import JSZip from 'jszip'
 import type { ClaudiaDB } from '../../db/db'
+import { messageImageIds } from '../../db/repositories'
 import { BackupError } from '../../lib/errors'
 import type { Avatar } from '../tryon/avatar'
 import type { ChatMessage, Feedback, Id, Item, Outfit, Plan, SettingEntry, Trip, WearLog } from '../../types/domain'
@@ -46,7 +47,7 @@ export async function exportBackup(db: ClaudiaDB, now: number): Promise<Uint8Arr
     ...items.flatMap((i) => [i.photoOriginalId, i.photoCutoutId, i.thumbnailId]),
     ...outfits.flatMap((o) => (o.tryOnImageId ? [o.tryOnImageId] : [])),
     ...(avatar?.kind === 'photo' ? [avatar.imageId] : []),
-    ...chat.flatMap((m) => (m.newPiece ? [m.newPiece.thumbnailId] : [])),
+    ...chat.flatMap(messageImageIds),
     ...wearLogs.flatMap((l) => l.photoIds ?? []),
   ]
   const zip = new JSZip()

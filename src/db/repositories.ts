@@ -171,20 +171,22 @@ export const feedbackRepo = (db: ClaudiaDB) => ({
   add: (f: Omit<Feedback, 'id'>) => db.feedback.add({ ...f, id: newId() }),
 })
 
+/** Images that belong to a chat message (shop photo, inspo) and go with it. */
+export const messageImageIds = (m: ChatMessage) => [m.newPiece?.thumbnailId, m.inspoImageId].filter((id): id is Id => !!id)
+
 export const chatRepo = (db: ClaudiaDB) => ({
   add: (m: Omit<ChatMessage, 'id'>) => db.chat.add({ ...m, id: newId() }),
-  // a shop photo's thumbnail belongs to its message and goes with it
+  // a shop or inspo photo belongs to its message and goes with it
   remove: (id: Id) =>
     db.transaction('rw', db.chat, db.images, async () => {
       const m = await db.chat.get(id)
-      if (m?.newPiece) await db.images.delete(m.newPiece.thumbnailId)
+      if (m) await db.images.bulkDelete(messageImageIds(m))
       await db.chat.delete(id)
     }),
   list: () => db.chat.orderBy('createdAt').toArray(),
   clear: () =>
     db.transaction('rw', db.chat, db.images, async () => {
-      const pieces = (await db.chat.toArray()).flatMap((m) => (m.newPiece ? [m.newPiece.thumbnailId] : []))
-      await db.images.bulkDelete(pieces)
+      await db.images.bulkDelete((await db.chat.toArray()).flatMap(messageImageIds))
       await db.chat.clear()
     }),
 })

@@ -15,7 +15,7 @@ import { Toast } from '../../ui/Toast'
 import { useWeather } from '../today/useWeather'
 import { changeText, decideChange } from '../memory/changes'
 import { tryOnLink } from '../tryon/tryOn'
-import { ask, NoKeyError } from './ask'
+import { ask, SettingsError, type ChatPhoto } from './ask'
 import { buyNewPiece, isNewPiece } from './newPiece'
 import { photoSource } from '../../platform'
 import { useImageUrl } from '../../ui/useImageUrl'
@@ -23,6 +23,11 @@ import { CATEGORY_LABELS } from '../../lib/labels'
 import { MaterialIcon } from '../../ui/MaterialIcon'
 import { Cutout } from '../../ui/Cutout'
 import { nearDuplicates } from '../../engine/duplicates'
+
+const DEFAULT_QUESTION: Record<ChatPhoto['kind'], string> = {
+  piece: 'Passt das zu meinem Schrank?',
+  inspo: 'Was davon passt zu mir, und wie style ich das mit meinem Schrank nach?',
+}
 
 const EXAMPLES = ['Was ziehe ich heute an?', 'Was passt zu meiner Lieblingshose?', 'Ich hab ein Date heute Abend – Ideen?']
 
@@ -37,8 +42,8 @@ export function ChatPage() {
   const [error, setError] = useState<{ text: string; settings: boolean }>()
   const [toast, setToast] = useState<string>()
   const [confirmClear, setConfirmClear] = useState(false)
-  // a shop photo waiting to be sent with the next question
-  const [photo, setPhoto] = useState<{ file: File; url: string }>()
+  // a photo waiting to be sent with the next question; she says whether it is a piece to buy or an inspo
+  const [photo, setPhoto] = useState<{ file: File; url: string; kind?: ChatPhoto['kind'] }>()
   const [photoMenu, setPhotoMenu] = useState(false)
   const [step, setStep] = useState('Claudia überlegt …')
   const end = useRef<HTMLDivElement>(null)
@@ -69,18 +74,18 @@ export function ChatPage() {
   }
 
   const send = async (question: string) => {
-    const q = question.trim() || (photo ? 'Passt das zu meinem Schrank?' : '')
-    if (!q || busy) return
+    const q = question.trim() || (photo ? DEFAULT_QUESTION[photo.kind ?? 'piece'] : '')
+    if (!q || busy || (photo && !photo.kind)) return
     setBusy(true)
     setError(undefined)
     setInput('')
     setStep(photo ? 'Ich schaue mir das Foto an …' : 'Claudia überlegt …')
     try {
-      await ask(q, occasion, weather.day, photo?.file, setStep)
+      await ask(q, occasion, weather.day, photo?.kind ? { file: photo.file, kind: photo.kind } : undefined, setStep)
       dropPhoto()
     } catch (e) {
       setInput(question)
-      setError({ text: e instanceof Error ? e.message : 'Da ist etwas schiefgegangen. Versuch es noch einmal.', settings: e instanceof NoKeyError })
+      setError({ text: e instanceof Error ? e.message : 'Da ist etwas schiefgegangen. Versuch es noch einmal.', settings: e instanceof SettingsError })
     } finally {
       setBusy(false)
     }
@@ -177,7 +182,26 @@ export function ChatPage() {
         {photo && (
           <div className="flex items-center gap-3 px-4 pb-1">
             <img src={photo.url} alt="Dein Foto" className="size-14 rounded-xl object-cover" />
-            <p className="flex-1 text-sm text-muted">Ich schaue, ob das zu deinem Schrank passt. Frag gern dazu.</p>
+            {photo.kind ? (
+              <p className="flex-1 text-sm text-muted">
+                {photo.kind === 'piece' ? 'Ich schaue, ob das zu deinem Schrank passt.' : 'Ich sag dir, was an dem Look zu dir passt und wie du ihn nachstylst.'}{' '}
+                <button type="button" onClick={() => setPhoto({ ...photo, kind: undefined })} className="min-h-11 text-accent underline">
+                  Ändern
+                </button>
+              </p>
+            ) : (
+              <div className="flex flex-1 flex-col gap-1">
+                <p className="text-sm font-medium">Was ist das?</p>
+                <div className="flex flex-wrap gap-2">
+                  <Chip selected={false} onClick={() => setPhoto({ ...photo, kind: 'piece' })}>
+                    Teil zum Kaufen
+                  </Chip>
+                  <Chip selected={false} onClick={() => setPhoto({ ...photo, kind: 'inspo' })}>
+                    Outfit-Inspo
+                  </Chip>
+                </div>
+              </div>
+            )}
             <button type="button" onClick={dropPhoto} aria-label="Foto entfernen" className="grid size-11 place-items-center rounded-full text-muted active:bg-surface-2">
               <MaterialIcon name="close" />
             </button>
@@ -212,7 +236,7 @@ export function ChatPage() {
             type="button"
             onClick={() => setPhotoMenu((m) => !m)}
             disabled={busy}
-            aria-label="Foto von einem neuen Teil – passt es zu meinem Schrank?"
+            aria-label="Foto: neues Teil oder Outfit-Inspo"
             aria-expanded={photoMenu}
             className="grid size-12 shrink-0 place-items-center rounded-full border border-border bg-surface active:bg-surface-2 disabled:opacity-40"
           >
@@ -221,14 +245,14 @@ export function ChatPage() {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={photo ? 'Passt das zu meinem Schrank?' : 'Frag Claudia …'}
+            placeholder={photo ? DEFAULT_QUESTION[photo.kind ?? 'piece'] : 'Frag Claudia …'}
             aria-label="Frage an Claudia"
             enterKeyHint="send"
             className="min-h-12 flex-1 rounded-full border border-border bg-surface px-4"
           />
           <button
             type="submit"
-            disabled={busy || (!input.trim() && !photo)}
+            disabled={busy || (!input.trim() && !photo) || (!!photo && !photo.kind)}
             className="min-h-12 rounded-full bg-accent px-5 font-medium text-on-accent shadow-soft active:scale-[0.98] disabled:opacity-40"
           >
             Senden
@@ -255,6 +279,7 @@ function Message({
     return (
       <div className="flex max-w-[85%] flex-col items-end gap-1 self-end">
         {message.newPiece && <NewPiecePhoto message={message} piece={message.newPiece} byId={byId} />}
+        {message.inspoImageId && <InspoPhoto imageId={message.inspoImageId} />}
         <p className="rounded-card rounded-br-md bg-accent-soft px-4 py-2">{message.text}</p>
       </div>
     )
@@ -362,6 +387,17 @@ function Searches({ searches }: { searches: SearchSuggestion[] }) {
 }
 
 /** The shop photo with a clear status: only for the assessment until she taps "Gekauft". */
+/** Her inspo photo in the chat: clearly not part of her wardrobe. */
+function InspoPhoto({ imageId }: { imageId: Id }) {
+  const url = useImageUrl(imageId)
+  return (
+    <div className="flex w-56 flex-col gap-1 rounded-card bg-surface p-2 shadow-soft">
+      {url && <img src={url} alt="Deine Outfit-Inspo" className="aspect-[3/4] w-full rounded-xl object-cover" />}
+      <p className="px-1 text-xs text-muted">Inspo – nicht in deinem Schrank.</p>
+    </div>
+  )
+}
+
 function NewPiecePhoto({ message, piece, byId }: { message: ChatMessage; piece: Item; byId: ReadonlyMap<Id, Item> }) {
   const url = useImageUrl(piece.thumbnailId)
   const duplicates = message.pieceAdded ? [] : nearDuplicates(piece, [...byId.values()].filter((i) => !isNewPiece(i.id)))
