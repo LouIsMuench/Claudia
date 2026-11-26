@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router'
 import { db } from '../../db/db'
 import type { JobStatus } from '../../types/domain'
+import { ModelDownloadHint } from '../../ui/ModelDownloadHint'
 
 const LABELS: Record<Exclude<JobStatus, 'failed'>, string> = {
   waiting: 'warten',
@@ -34,6 +35,7 @@ export function JobProgress({ onRetry }: { onRetry: (id: string) => void }) {
             </li>
           ))}
       </ul>
+      <ModelDownloadHint />
       {!!counts.get('review') && (
         <Link
           to="/schrank/pruefen"

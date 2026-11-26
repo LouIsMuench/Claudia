@@ -1,6 +1,6 @@
 # Handy-Checkliste Phase 1 – Katalog (vorläufig)
 
-> **Stand 2026-11-24:** Freistellen (1.6) und Radierer (1.13) fehlen noch. Bis dahin wird das Foto **nicht** freigestellt, sondern unverändert übernommen. Die Punkte dazu sind unten markiert.
+> **Stand 2026-11-26:** Freistellen (1.6, Modell ormbg) ist drin. Der Radierer (1.13) fehlt noch; der Bügelhaken bleibt vorerst im Freisteller.
 
 Vorbereitung am PC: `npm run build && npm run preview`, Handy per USB, `adb reverse tcp:4173 tcp:4173`, am Handy in Chrome `http://localhost:4173`.
 
@@ -27,7 +27,16 @@ Vorbereitung am PC: `npm run build && npm run preview`, Handy per USB, `adb reve
 - [ ] „Passt – weiter“ springt zum nächsten Foto, ohne zurück in den Schrank.
 - [ ] „Verwerfen“ entfernt das Foto.
 - [ ] Erkennung plausibel? (Kategorie, Hauptfarbe, Anlässe, Wärme/Schick) – Auffälligkeiten notieren.
-- [ ] ⏳ *Nach 1.6:* Freisteller sauber (Kanten, Muster/Logos), Bügel weg oder mit Radierer entfernbar.
+- [ ] Freisteller sauber: Kanten (Strick, Fleece), Muster/Logos; Wand, Regal, Wäscheständer weg. Bügelhaken bleibt (notieren, ob er stört).
+- [ ] Dunkles Teil an weißer Wand und helles Teil auf Parkett: Teil vollständig, kein Hintergrund-Rest.
+
+## Freistellen (1.6)
+- [ ] Allererstes Foto im WLAN: Im Job-Status erscheint „Beim ersten Mal lade ich die Freistell-Hilfe herunter … %“, zählt bis 100 und verschwindet. Dauer notieren.
+- [ ] Zweites Foto: kein Download-Hinweis mehr, Freistellen dauert nur wenige Sekunden. Dauer notieren.
+- [ ] Am PC in `chrome://inspect` → Konsole des Handys: Steht dort „WebGPU failed, falling back to WASM“? (Dann läuft es auf WASM – Dauer pro Foto notieren.)
+- [ ] App schließen, Flugmodus, neues Foto → wird trotzdem freigestellt (Analyse wartet dann aufs Netz).
+- [ ] Allererstes Foto im Flugmodus (frische Installation) → verständlicher Hinweis mit „Erneut versuchen“, nach Flugmodus aus klappt es.
+- [ ] Shop-Check beim allerersten Mal zeigt ebenfalls den Download-Fortschritt.
 
 ## Katalog
 - [ ] Raster ruhig und schnell, auch beim Scrollen.

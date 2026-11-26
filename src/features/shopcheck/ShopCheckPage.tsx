@@ -7,6 +7,7 @@ import { BlockedError, OfflineError } from '../../lib/errors'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { photoSource } from '../../platform'
 import { classifyCutout, prepareCutout } from '../../pipeline/appQueue'
+import { ModelDownloadHint } from '../../ui/ModelDownloadHint'
 import type { Draft } from '../../pipeline/classification'
 import { resizePhoto } from '../../pipeline/images'
 import type { Item } from '../../types/domain'
@@ -122,6 +123,7 @@ export function ShopCheckPage() {
         <div className="flex flex-col items-center gap-4 px-6 py-16 text-center" aria-live="polite">
           <ClaudiaAvatar className="size-16 animate-pulse" />
           <p className="text-muted">{state.text}</p>
+          <ModelDownloadHint />
         </div>
       </Page>
     )

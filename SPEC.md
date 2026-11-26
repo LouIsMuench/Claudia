@@ -23,7 +23,7 @@ Claudia ist eine persönliche Kleiderschrank- und Outfit-App als PWA für **eine
 
 - **Vite + React 19 + TypeScript (strict)**, **Tailwind CSS v4** (`@tailwindcss/vite`)
 - **react-router** (v8, Library-Modus) für die 5 Tabs + Unterseiten
-- **vite-plugin-pwa** (Workbox, `generateSW`): App-Shell precachen; ML-Modelldateien per Runtime-Cache (`CacheFirst`), weil sie für Precache zu groß sind und erst beim ersten Freistellen geladen werden.
+- **vite-plugin-pwa** (Workbox, `generateSW`): App-Shell precachen; ML-Modelldateien nicht im Precache (zu groß, erst beim ersten Freistellen gebraucht); sie cached transformers.js selbst (siehe „Freistellen“).
 - **Dexie 4** + `dexie-react-hooks` (`useLiveQuery`) als einziger State für persistente Daten. Kein Redux/Zustand; flüchtiger UI-State bleibt in React.
 - **`motion`** (Nachfolgepaket von `framer-motion`, gleiche API). **[Entscheidung Phase 2]** Kein `@use-gesture/react`: Die Drag-Gesten von motion reichen für den Swipe-Stapel (`drag`, `onDragEnd` mit `offset`/`velocity`), die Karussells sind natives CSS-Scroll-Snap.
 - **JSZip** für Backup
@@ -35,18 +35,28 @@ Claudia ist eine persönliche Kleiderschrank- und Outfit-App als PWA für **eine
 ### Plattformweiche und Sicherheit
 
 - **`src/platform/`**: Features rufen gerätenahe Funktionen nur über diese Schicht auf: Foto aufnehmen/auswählen, sicherer Speicher für den API-Key, dauerhafter Speicher (`persist()`). Es gibt zwei Implementierungen: PWA und APK (Capacitor, siehe „Android-App“ unten). Die Weiche steht an genau einer Stelle (`src/platform/index.ts`). **appId: `app.claudia` – nie ändern** (Updates, Daten und Berechtigungen hängen daran).
-- **Content Security Policy** als Meta-Tag beim Build: `connect-src` nur `'self'`, `https://openrouter.ai`, `https://api.open-meteo.com`, `https://geocoding-api.open-meteo.com` und der Host der Segmentierungs-Modelldateien. Bilder als `blob:`/`data:`. Die Policy steht an einer Stelle und hat einen Test.
+- **Content Security Policy** als Meta-Tag beim Build: `connect-src` nur `'self'`, `https://openrouter.ai`, `https://api.open-meteo.com`, `https://geocoding-api.open-meteo.com` sowie `https://huggingface.co` und `https://*.hf.co` für die Freistell-Modelldateien. Bilder als `blob:`/`data:`. Die Policy steht an einer Stelle und hat einen Test.
 - **Prüf-Gate** `npm run check` = Typecheck + Lint + Vitest. Muss vor jedem Commit grün sein.
 
-### Freistellen – vorläufige Einschätzung (Vergleich mit echten Fotos folgt)
+### Freistellen (Vergleich 2026-11-26, Schritt 1.6)
 
-| Option | Lizenz (zu verifizieren) | Einschätzung |
-|---|---|---|
-| `@imgly/background-removal` | AGPL-3.0 | Einfachste API, gute Qualität. AGPL würde eine spätere Veröffentlichung als Closed Source blockieren. |
-| transformers.js + **BiRefNet** (bzw. BiRefNet_lite) | Apache-2.0 / MIT | Lizenzrechtlich unproblematisch, WebGPU-fähig, sehr gute Kanten. Modell größer (Ladezeit beim ersten Mal). **Favorit.** |
-| transformers.js + RMBG-1.4 / 2.0 | Nicht-kommerziell (BRIA) | Gute Qualität, aber Lizenz blockiert spätere Veröffentlichung → nur als Vergleichsreferenz. |
+**[Entscheidung 2026-11-26] ormbg** (`onnx-community/ormbg-ONNX`, Apache-2.0, ISNet-Architektur) über transformers.js 4.3 im Worker `src/pipeline/segment/transformers.worker.ts`, hinter `Segmenter` (`src/pipeline/segment/transformers.ts`). Vergleich auf der Dev-Seite `/dev/freistellen` (nur `import.meta.env.DEV`, nicht im Build) an den 7 Fotos aus `testdata/`, PC mit Intel-iGPU, WebGPU:
 
-Endgültige Entscheidung nach Test an den Fotos aus `testdata/` (Qualität auf Parkett und am Bügel, Ladezeit, Modellgröße). Ergebnis wird hier eingetragen. Die Freistell-Funktion steckt hinter einem Interface (`segment(image): Promise<Mask>`), damit ein Wechsel nur eine Datei betrifft.
+| Kandidat | Lizenz | Download | Rechenzeit/Foto | Ergebnis |
+|---|---|---|---|---|
+| imgly (isnet_fp16) | AGPL-3.0 | 111 MB | ~1 s | gut, Wand-Reste neben der Fleece-Jacke |
+| BiRefNet_lite 1024 px | MIT | 115 MB (fp16) | – | **scheitert:** WebGPU „17 Storage-Buffer pro Shader, Grenze 16“ (Grenze der GPU), WASM `bad_alloc` |
+| BiRefNet_lite 512 px (Community-Export) | MIT | 98 MB | 2,4 s | gut |
+| **ormbg** | Apache-2.0 | 88 MB (fp16), 44 MB (q8, WASM) | 0,7 s | gut, schnell, klein |
+| RMBG-1.4 | nicht-kommerziell | 88 MB | 0,7 s | gut, nur Referenz |
+
+- **Backend:** WebGPU (fp16, wenn die GPU `shader-f16` kann, sonst fp32) mit einem Probelauf direkt nach dem Laden; scheitert das, läuft das Modell für den Rest der Sitzung auf WASM (q8) in einem **neuen** Worker – nach einem WebGPU-Fehler blieb ORT im alten Worker kaputt.
+- **Bügel:** Alle Modelle stellen den Bügelhaken mit frei. Er bleibt vorerst drin; ob der Radierer (1.13) nötig wird, zeigt der Alltag.
+- **Caching [Abweichung]:** Kein Workbox-`CacheFirst` für die Modelldateien. transformers.js legt Modell und ORT-WASM selbst in Cache Storage (`transformers-cache`) ab; ein zweiter Cache würde ~115 MB doppelt speichern. Das funktioniert auch in der APK ohne Service Worker.
+- **ORT-WASM** wird selbst ausgeliefert (`onnxruntime-web`, gepinnt auf die Version, die transformers.js erwartet; Test `ortVersion.test.ts`) statt vom Standard `cdn.jsdelivr.net`. Die Datei ist 27 MB (gzip 6,8 MB), liegt in `dist/assets`, nicht im Precache.
+- **CSP:** `connect-src` + `https://huggingface.co` und `https://*.hf.co` (große Dateien werden auf ein regionales CDN wie `us.aws.cdn.hf.co` umgeleitet). Unter `npm run preview` mit CSP getestet: Download, Freistellen, kein Verstoß.
+- **Erster Download:** Fortschritt in Prozent im Job-Status und im Shop-Check („Beim ersten Mal lade ich die Freistell-Hilfe herunter …“). Fehler → klarer Hinweis mit „Erneut versuchen“.
+- RMBG bleibt nur als Vergleich auf der Dev-Seite. imgly wurde nach dem Vergleich wieder entfernt (braucht `onnxruntime-web` 1.21, die App nutzt 1.31).
 
 ### Speicherformat
 
@@ -94,7 +104,7 @@ Endgültige Entscheidung nach Test an den Fotos aus `testdata/` (Qualität auf P
 
 ### Umsetzung Phase 1 – Abweichungen und Verschobenes (2026-11-24)
 
-- **Freistell-Interface** gibt den Freisteller als Bild (RGBA-Blob, gleiche Größe wie das Foto) zurück statt einer `Mask`: `segment(photo, onProgress?): Promise<Blob>` in `src/pipeline/segment/types.ts`. Bis zum Vergleich (1.6) läuft ein Platzhalter, der das Foto unverändert durchreicht.
+- **Freistell-Interface** gibt den Freisteller als Bild (RGBA-Blob, gleiche Größe wie das Foto) zurück statt einer `Mask`: `segment(photo, onProgress?): Promise<Blob>` in `src/pipeline/segment/types.ts`. Seit 1.6 steckt ormbg dahinter.
 - **Jobs:** Status = nächster fälliger Schritt (`waiting → segmenting → classifying → review`, `failed`). Nach „Passt“ wird der Job gelöscht und das Item angelegt (kein Status „gespeichert“). Abgebrochene Schritte laufen nach Neustart einfach erneut. Netzfehler und fehlender API-Key pausieren die API-Schritte mit Hinweis am Job; weiter geht es bei `online`, beim Zurückholen der App in den Vordergrund, nach neuen Fotos oder nach Eingabe des Keys. Andere Fehler → `failed` mit „Erneut versuchen“.
 - **Slot** wird nicht vom Modell erfragt, sondern aus der Kategorie abgeleitet (`CATEGORY_SLOT`), damit sich beides nie widerspricht.
 - **Backup-Import ersetzt** den ganzen Schrank (nach Bestätigung). Geräte-Flags (`onboarded`, `apiKeySet`) und der API-Key bleiben unberührt. Exportiert werden nur Bilder, die von Items/Outfits referenziert werden.

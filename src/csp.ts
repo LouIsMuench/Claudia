@@ -4,7 +4,9 @@ export const CONNECT_HOSTS = [
   'https://openrouter.ai',
   'https://api.open-meteo.com',
   'https://geocoding-api.open-meteo.com',
-  // TODO(1.6): host of the segmentation model files
+  // segmentation model files (ormbg); huggingface.co redirects the large files to a regional *.hf.co CDN
+  'https://huggingface.co',
+  'https://*.hf.co',
 ] as const
 
 export const CSP_DIRECTIVES: Record<string, readonly string[]> = {

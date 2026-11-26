@@ -1,4 +1,5 @@
-import { Route, Routes } from 'react-router'
+import { lazy, Suspense } from 'react'
+import { Route, Routes, useLocation } from 'react-router'
 import { useSetting } from '../features/settings/useSetting'
 import { Onboarding } from '../features/onboarding/Onboarding'
 import { BackupPage } from '../features/backup/BackupPage'
@@ -17,9 +18,19 @@ import { WardrobePage } from '../features/wardrobe/WardrobePage'
 import { BottomNav } from './BottomNav'
 import { useHardwareBack } from './useHardwareBack'
 
+// Development only: background-removal comparison, reachable even before onboarding.
+const CutoutCompare = import.meta.env.DEV ? lazy(() => import('../dev/CutoutCompare')) : undefined
+
 export function App() {
   const onboarded = useSetting<boolean>('onboarded')
   useHardwareBack()
+  const { pathname } = useLocation()
+  if (CutoutCompare && pathname === '/dev/freistellen')
+    return (
+      <Suspense>
+        <CutoutCompare />
+      </Suspense>
+    )
   if (onboarded === undefined) return null
   if (!onboarded) return <Onboarding />
   return (

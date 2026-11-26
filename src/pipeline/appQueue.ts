@@ -7,12 +7,35 @@ import { getApiKey, getModels } from '../services/openrouter/settings'
 import { classificationPrompt, classificationSchema, validateDraft } from './classification'
 import { cropCutout, cutoutForVision } from './images'
 import { createQueue, type QueueSteps } from './queue'
-import { noneSegmenter } from './segment/none'
+import { transformersSegmenter } from './segment/transformers'
 
-const segmenter = noneSegmenter
+// SPEC 0, Freistellen: ormbg (Apache-2.0), chosen in the comparison of step 1.6
+const segmenter = transformersSegmenter({ id: 'onnx-community/ormbg-ONNX', wasmDtype: 'q8' })
+
+/** 0..1 while the model downloads (first use only), else undefined. For useSyncExternalStore. */
+let download: number | undefined
+const listeners = new Set<() => void>()
+const setDownload = (p: number | undefined) => {
+  download = p
+  listeners.forEach((l) => l())
+}
+export const modelDownload = {
+  subscribe: (l: () => void) => (listeners.add(l), () => void listeners.delete(l)),
+  get: () => download,
+}
 
 /** Resized photo → cropped cutout and thumbnail. Shared by the queue and the shop-check. */
-export const prepareCutout = async (photo: Blob) => cropCutout(await segmenter.segment(photo))
+export async function prepareCutout(photo: Blob) {
+  try {
+    const cutout = await segmenter.segment(photo, (p) => setDownload(p.phase === 'download' ? (p.progress ?? 0) : undefined))
+    return await cropCutout(cutout)
+  } catch (e) {
+    console.error('segmentation failed', e)
+    throw new Error('Das Freistellen hat nicht geklappt. Beim ersten Mal brauche ich Internet, um die Freistell-Hilfe zu laden. Versuch es gleich noch einmal.')
+  } finally {
+    setDownload(undefined)
+  }
+}
 
 /** Vision call for one cutout, validated; the cost goes into the monthly counter. Throws BlockedError without a key. */
 export async function classifyCutout(cutout: Blob) {

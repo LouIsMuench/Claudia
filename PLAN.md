@@ -19,7 +19,7 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 - [x] 1.3 Persistente Job-Queue mit Status, Concurrency-Limits (Freistellen 1, API 3), Fortsetzen nach Neustart/online; Fortschrittsanzeige (Tests für Queue-Logik)
 - [x] 1.4 Freistell-Interface + erste Implementierung (Platzhalter: „kein Freistellen“, damit die Pipeline durchläuft)
 - [x] 1.5 Zuschnitt auf Alpha-Bounding-Box + Rand, Thumbnail 400 px (Tests für Bounding-Box)
-- [ ] 1.6 **Freistell-Vergleich** an Fotos aus `testdata/` (imgly vs. transformers.js/BiRefNet, RMBG als Referenz) → Entscheidung in SPEC, Implementierung im Worker, WebGPU mit WASM-Fallback, Modell-Runtime-Cache
+- [x] 1.6 **Freistell-Vergleich** an Fotos aus `testdata/` (imgly vs. transformers.js/BiRefNet, RMBG als Referenz) → Entscheidung in SPEC, Implementierung im Worker, WebGPU mit WASM-Fallback, Modell-Runtime-Cache
 - [x] 1.7 Onboarding + Einstellungen: API-Key-Eingabe, Verschlüsselung (AES-GCM, nicht exportierbarer Key), Hinweis Ausgabenlimit, Modell-Felder mit Modellliste von OpenRouter
 - [x] 1.8 Klassifizierung: OpenRouter-Doku prüfen, JSON-Schema aus den Enums, Vision-Call mit Freisteller auf Weiß (768 px), Validierung, Kostenerfassung
 - [x] 1.9 Prüf-Screen: großer Freisteller, Tag-Chips, „Passt“, Weiter durch alle Fotos
@@ -73,5 +73,5 @@ Ziel: installierbare, signierte APK mit Capacitor 8; Daten im App-Speicher (Chro
 - [ ] 5.6 *(Code fertig, Gerätetest laut Checkliste offen)* Plattform-Schicht nativ: erst testen, ob `<input type=file>` mit `multiple`/`capture` im WebView reicht (nur sonst `@capacitor/camera`); Key-Speicher über `@aparajita/capacitor-secure-storage` (Android-Keystore); Standort `@capacitor/geolocation`; `persist()` gibt nativ „dauerhaft“ zurück; Weiche nativ/web an einer Stelle
 - [ ] 5.7 *(Code fertig, Gerätetest laut Checkliste offen)* Backup im WebView: Export über `@capacitor/filesystem` + `@capacitor/share`, Import über normale Dateiauswahl; Round-Trip am Gerät
 - [ ] 5.8 Update-Test mit zwei signierten Builds (versionCode N, Commit dazwischen, N+1 über die alte installieren → Daten bleiben); Umzug PWA → APK per ZIP-Backup, Anleitung `docs/umzug-pwa-apk.md`
-- [ ] 5.9 *(wartet auf 1.6 – das Freistellen ist noch ein Platzhalter)* Freistellen (1.6) im WebView prüfen: WebGPU verfügbar? sonst WASM; Modelldateien gebündelt oder Runtime-Cache (APK-Größe nennen)
+- [ ] 5.9 Freistellen (ormbg, 1.6) im WebView prüfen: WebGPU verfügbar? sonst WASM; Modelldateien werden beim ersten Mal geladen und von transformers.js gecacht (ORT-WASM 27 MB liegt in der APK)
 - [x] → Handy-Checkliste Phase 5 (`docs/checkliste-phase-5.md`; Installation aus Datei, Update über alte Version, Zurück-Taste, nichts unter Status-/Navigationsleiste, Tastatur verdeckt keine Felder, „Chrome-Daten löschen“ ändert nichts, Deinstallation löscht Daten → vorher sichern)
