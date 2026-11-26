@@ -1,4 +1,5 @@
 import type { Id, Item } from '../types/domain'
+import { isBelt, pickBelt } from './belt'
 import { colorHarmony } from './color'
 import { formality, piecesOf, shoesFit, styleCoherence, warmthFit } from './factors'
 import { buildCandidates, idealWarmth } from './filters'
@@ -55,21 +56,27 @@ function bestVariants(scored: Suggestion[]): Suggestion[] {
 /** All outfits that pass the hard filters, best first, each with its best layer (or none). */
 export function scoreAll(items: Item[], ctx: EngineContext): { scored: Suggestion[]; empty?: EmptyReason } {
   const { scored, empty } = scoreVariants(items, ctx)
-  return { scored: bestVariants(scored), empty }
+  const belts = items.filter(isBelt)
+  return { scored: bestVariants(scored).map((s) => withBelt(s, pickBelt(s.pieces, belts, ctx))), empty }
 }
+
+const withBelt = (s: Suggestion, belt: Item | undefined): Suggestion => (belt ? { ...s, pieces: { ...s.pieces, belt } } : s)
 
 /** Shop-check: the good outfits a new piece would bring, best first. Outerwear and accessories give none; layers only with weather (SPEC 6.2). */
 export function outfitsWith(items: Item[], candidate: Item, ctx: EngineContext): Suggestion[] {
-  return scoreAll([...items, candidate], ctx).scored.filter(
-    (s) => s.score >= SHOPCHECK.minScore && piecesOf(s.pieces).some((i) => i.id === candidate.id),
-  )
+  const good = scoreAll([...items, candidate], ctx).scored.filter((s) => s.score >= SHOPCHECK.minScore)
+  // a new belt counts wherever it fits, not only where it beats the belts she already has
+  if (isBelt(candidate)) return good.flatMap((s) => (pickBelt(s.pieces, [candidate], ctx) ? [withBelt(s, candidate)] : []))
+  return good.filter((s) => piecesOf(s.pieces).some((i) => i.id === candidate.id))
 }
 
 /** Claudia's stack: greedy picks, every earlier use of a piece lowers the next outfits with it (less for hoodies). */
 export function recommend(items: Item[], ctx: EngineContext, count: number): { suggestions: Suggestion[]; empty?: EmptyReason } {
   const { scored, empty } = scoreAll(items, ctx)
   if (empty) return { suggestions: [], empty }
-  const seen = new Set(ctx.seen?.map(outfitId))
+  // feedback stores the belt too, but it is not part of what makes an outfit
+  const beltIds = new Set(items.filter(isBelt).map((i) => i.id))
+  const seen = new Set(ctx.seen?.map((ids) => outfitId(ids.filter((id) => !beltIds.has(id)))))
   const used = new Map<Id, number>()
   const rest = scored.filter((s) => !seen.has(outfitId(piecesOf(s.pieces).map((i) => i.id))))
   const suggestions: Suggestion[] = []
@@ -85,14 +92,16 @@ export function recommend(items: Item[], ctx: EngineContext, count: number): { s
   return { suggestions }
 }
 
-/** Pieces kept by "Mischen"; `layer: null` keeps the outfit without a layer. */
-export type Locks = Partial<Record<'top' | 'bottom' | 'onepiece' | 'shoes', Id>> & { layer?: Id | null }
+/** Pieces kept by "Mischen"; `layer: null` / `belt: null` keep the outfit without one. */
+export type Locks = Partial<Record<'top' | 'bottom' | 'onepiece' | 'shoes', Id>> & { layer?: Id | null; belt?: Id | null }
 
 export type Mode = 'separates' | 'onepiece'
 
+// the belt is not compared here: it is attached after the pick
 const matches = (p: Pieces, locks: Locks, mode?: Mode) =>
   (!mode || (mode === 'onepiece') === !!p.onepiece) &&
-  (Object.keys(locks) as (keyof Locks)[]).every((slot) => locks[slot] === undefined || (p[slot]?.id ?? null) === locks[slot])
+  (typeof locks.belt !== 'string' || !!p.bottom?.beltLoops) &&
+  (['top', 'bottom', 'onepiece', 'shoes', 'layer'] as const).every((slot) => locks[slot] === undefined || (p[slot]?.id ?? null) === locks[slot])
 
 /**
  * "Mischen": a new outfit that keeps the locked pieces, picked at random among the best fitting ones.
@@ -107,11 +116,16 @@ export function shuffle(items: Item[], ctx: EngineContext, locks: Locks, random:
   if (!top.length) return undefined
   const weights = top.map((s) => Math.max(s.score, 0.01) ** SHUFFLE.power)
   let r = random() * weights.reduce((a, b) => a + b, 0)
+  let pick = top[top.length - 1]!.pieces
   for (let i = 0; i < top.length; i++) {
     r -= weights[i]!
-    if (r < 0) return top[i]!.pieces
+    if (r < 0) {
+      pick = top[i]!.pieces
+      break
+    }
   }
-  return top[top.length - 1]!.pieces
+  const belt = locks.belt === null ? undefined : typeof locks.belt === 'string' ? items.find((i) => i.id === locks.belt) : pickBelt(pick, items.filter(isBelt), ctx)
+  return belt ? { ...pick, belt } : pick
 }
 
 /** Outerwear is not scored (SPEC 6.2): a hint card names the jacket that fits the weather best. */

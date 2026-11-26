@@ -120,6 +120,9 @@ export const LAYER = {
   warmthBonus: 1,
 }
 
+/** Belt (SPEC 6.2): picked after scoring, at most this many formality levels off the bottom. */
+export const BELT = { maxFormalityGap: 1 }
+
 /** Jacket hint below this felt temperature or when it rains. */
 export const JACKET = { belowTemp: 16 }
 

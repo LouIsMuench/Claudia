@@ -20,13 +20,15 @@ export interface EngineContext {
   seen?: Id[][]
 }
 
-/** An outfit as the engine sees it, optionally with a layer over the top or dress. Outerwear and accessories are not part of it (SPEC 6.2). */
+/** An outfit as the engine sees it, optionally with a layer over the top or dress and a belt. Outerwear and accessories are not part of it (SPEC 6.2). */
 export interface Pieces {
   top?: Item
   bottom?: Item
   onepiece?: Item
   shoes?: Item
   layer?: Item
+  /** picked after scoring (pickBelt), never part of the score */
+  belt?: Item
 }
 
 export type FilterName = 'none' | 'occasion' | 'weather' | 'rain' | 'pattern'
