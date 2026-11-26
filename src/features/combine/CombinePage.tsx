@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { db } from '../../db/db'
 import { feedbackRepo, outfitsRepo, wearRepo } from '../../db/repositories'
+import { isBelt } from '../../engine/belt'
 import { learnPreferences } from '../../engine/preferences'
 import { rolesOf } from '../../engine/filters'
 import { shuffle, type Locks, type Mode } from '../../engine/recommend'
@@ -22,6 +23,12 @@ import { LayerRow } from './LayerRow'
 const clock = () => Date.now()
 
 type Row = 'top' | 'bottom' | 'onepiece' | 'shoes'
+/** carousel heights by number of compact rows below (none, "Darüber" or "Gürtel", both) */
+const HEIGHTS = {
+  shoes: ['h-[15dvh]', 'h-[13dvh]', 'h-[10dvh]'],
+  separates: ['h-[22dvh]', 'h-[19dvh]', 'h-[16dvh]'],
+  onepiece: ['h-[36dvh]', 'h-[32dvh]', 'h-[32dvh]'],
+} as const
 const ROWS: Record<Mode, { slot: Row; label: string; plural: string }[]> = {
   separates: [
     { slot: 'top', label: 'Oberteil', plural: 'Oberteile' },
@@ -45,6 +52,8 @@ export function CombinePage() {
   const [message, setMessage] = useState<string>()
   const [layer, setLayer] = useState<Id | null>(null)
   const [layerLocked, setLayerLocked] = useState(false)
+  const [belt, setBelt] = useState<Id | null>(null)
+  const [beltLocked, setBeltLocked] = useState(false)
 
   const all = items ?? []
   // a zip hoodie is in the top row and in "Darüber"
@@ -57,8 +66,16 @@ export function CombinePage() {
   const upperId = mode === 'onepiece' ? selected('onepiece')?.id : selected('top')?.id
   const layers = all.filter((i) => i.slot === 'layer' && i.id !== upperId)
   const layerId = layer && layers.some((i) => i.id === layer) ? layer : null
+  // the belt row only shows for a bottom with belt loops
+  const belts = mode === 'separates' && selected('bottom')?.beltLoops ? all.filter(isBelt) : []
+  const beltId = belt && belts.some((i) => i.id === belt) ? belt : null
+  const extraRows = (layers.length ? 1 : 0) + (belts.length ? 1 : 0)
 
-  const pieces = () => ({ ...Object.fromEntries(rows.map((r) => [r.slot, selected(r.slot)?.id])), layer: layerId ?? undefined })
+  const pieces = () => ({
+    ...Object.fromEntries(rows.map((r) => [r.slot, selected(r.slot)?.id])),
+    layer: layerId ?? undefined,
+    belt: beltId ?? undefined,
+  })
   const say = (text: string) => {
     setMessage(text)
     setTimeout(() => setMessage(undefined), 2200)
@@ -68,6 +85,7 @@ export function CombinePage() {
     const locks: Locks = {
       ...Object.fromEntries(rows.filter((r) => locked[r.slot]).map((r) => [r.slot, selected(r.slot)!.id])),
       ...(layerLocked ? { layer: layerId } : {}),
+      ...(beltLocked && belts.length ? { belt: beltId } : {}),
     }
     const ctx = {
       now: clock(),
@@ -78,6 +96,7 @@ export function CombinePage() {
     const next = shuffle(all, ctx, locks, Math.random, mode)
     if (!next) return say('Dazu finde ich gerade keine passende Kombi.')
     setLayer(next.layer?.id ?? null)
+    setBelt(next.belt?.id ?? null)
     setIndex((old) => {
       const updated = { ...old }
       for (const r of rows) {
@@ -134,18 +153,15 @@ export function CombinePage() {
                 onIndex={(i) => setIndex((old) => ({ ...old, [r.slot]: i }))}
                 locked={!!locked[r.slot]}
                 onLock={() => setLocked((l) => ({ ...l, [r.slot]: !l[r.slot] }))}
-                // a bit smaller when the "Darüber" row needs room too
-                className={
-                  r.slot === 'shoes'
-                    ? layers.length ? 'h-[13dvh]' : 'h-[15dvh]'
-                    : mode === 'onepiece'
-                      ? layers.length ? 'h-[32dvh]' : 'h-[36dvh]'
-                      : layers.length ? 'h-[19dvh]' : 'h-[22dvh]'
-                }
+                // a bit smaller when the "Darüber" and "Gürtel" rows need room too
+                className={HEIGHTS[r.slot === 'shoes' ? 'shoes' : mode][extraRows]}
               />
             ))}
             {layers.length > 0 && (
               <LayerRow items={layers} value={layerId} onChange={setLayer} locked={layerLocked} onLock={() => setLayerLocked((l) => !l)} />
+            )}
+            {belts.length > 0 && (
+              <LayerRow label="Gürtel" items={belts} value={beltId} onChange={setBelt} locked={beltLocked} onLock={() => setBeltLocked((l) => !l)} />
             )}
           </div>
           <div className="mx-4 mt-4 flex gap-2">

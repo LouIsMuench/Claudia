@@ -22,6 +22,14 @@ test('pieces: the layer goes along, but gives way to a jacket when that would ma
   expect(tryOnPieces({ top: 't', bottom: 'b', shoes: 's', layer: 'l', outerwear: 'j' }, withLayer).map((p) => p.item.id)).toEqual(['t', 'b', 's', 'j'])
 })
 
+test('pieces: the belt goes along with a bottom and gives way first, then the layer', () => {
+  const more = new Map([...byId, ['l', item('l', 'layer')], ['g', item('g', 'accessory')]])
+  expect(tryOnPieces({ top: 't', bottom: 'b', shoes: 's', belt: 'g' }, more).map((p) => p.item.id)).toEqual(['t', 'b', 's', 'g'])
+  expect(tryOnPieces({ onepiece: 'd', shoes: 's', belt: 'g' }, more).map((p) => p.item.id)).toEqual(['d', 's'])
+  expect(tryOnPieces({ top: 't', bottom: 'b', shoes: 's', belt: 'g', layer: 'l' }, more).map((p) => p.item.id)).toEqual(['t', 'b', 's', 'l'])
+  expect(tryOnPieces({ top: 't', bottom: 'b', shoes: 's', belt: 'g', layer: 'l', outerwear: 'j' }, more).map((p) => p.item.id)).toEqual(['t', 'b', 's', 'j'])
+})
+
 test('prompt numbers the references after the avatar photo, or from 1 for the placeholder', () => {
   const withPhoto = tryOnPrompt('photo', ['top', 'shoes'])
   expect(withPhoto).toContain('Reference image 1 shows the person')

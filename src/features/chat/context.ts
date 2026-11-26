@@ -42,6 +42,7 @@ export function buildChatContext({ items, occasions, wearLogs, prefs, weather, o
       w: i.warmth,
       fo: i.formality,
       ...(i.weatherSensitive ? { nr: true } : {}),
+      ...(i.beltLoops ? { g: true } : {}),
       ...(i.favorite ? { fav: true } : {}),
       zg: i.lastWornAt === undefined ? null : Math.floor((now - i.lastWornAt) / DAY),
       ...(i.notes ? { n: i.notes } : {}),

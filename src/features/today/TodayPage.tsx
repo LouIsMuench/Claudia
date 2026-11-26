@@ -20,13 +20,14 @@ import { useStack } from './useStack'
 import { useWeather } from './useWeather'
 import { WeatherCard } from './WeatherCard'
 
-const ids = (s: Suggestion) => [s.pieces.top, s.pieces.bottom, s.pieces.onepiece, s.pieces.shoes, s.pieces.layer].flatMap((i) => (i ? [i.id] : []))
+const ids = (s: Suggestion) => [s.pieces.top, s.pieces.bottom, s.pieces.onepiece, s.pieces.shoes, s.pieces.layer, s.pieces.belt].flatMap((i) => (i ? [i.id] : []))
 const outfitItems = (s: Suggestion) => ({
   top: s.pieces.top?.id,
   bottom: s.pieces.bottom?.id,
   onepiece: s.pieces.onepiece?.id,
   shoes: s.pieces.shoes?.id,
   layer: s.pieces.layer?.id,
+  belt: s.pieces.belt?.id,
 })
 
 const TOAST: Record<Verdict, string> = {

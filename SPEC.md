@@ -221,6 +221,7 @@ Claudia ist eine persönliche Kleiderschrank- und Outfit-App als PWA für **eine
 - **[Entscheidung 6.1]** `Item.beltLoops?: boolean` („Mit Gürtel tragbar“), nur bei Unterteilen im Tag-Editor. Feld ist nicht indiziert → **keine neue Dexie-Version**; alte Teile haben es nicht (= nein) und werden bei Bedarf von Hand umgestellt. Die Klassifizierung fragt es für jedes Teil ab (Strict-Schema ohne optionale Felder), `validateDraft` behält es nur bei Slot `bottom`. Gürtel sind normale Katalogteile (`guertel`, Slot `accessory`). Annahme „nur Unterteile“ bestätigt; Taillengürtel am Kleid später.
 - **[Entscheidung 6.2]** Gürtel ist **kein Score-Faktor** und steht nicht in `piecesOf`: Die Engine scort wie bisher und hängt danach mit `pickBelt` (`engine/belt.ts`) den passendsten Gürtel an (`Pieces.belt`). Scores, Reihenfolge und Stapel sind mit und ohne Gürtel identisch (Test). Regeln: nur aktive Gürtel, nur bei Unterteil mit `beltLoops`, Anlass wie bei allen Teilen; Farbe gleiche Farbfamilie wie die Schuhe (zuerst) oder neutral – ein brauner Gürtel geht also nur zu braunen Schuhen; Formalität höchstens `BELT.maxFormalityGap` = 1 Stufe neben dem **Unterteil**; dann kleinste Formalitätslücke, gelernte Vorliebe, ID (deterministisch). Ohne Schuhe nur neutrale Gürtel.
 - „Mischen“: `locks.belt` = ID hält den Gürtel fest (nur Unterteile mit Schlaufen kommen in Frage, Farbe/Formalität egal – ihre Wahl), `null` = ohne. `seen` ignoriert Gürtel-IDs, damit ein heute gewischtes Outfit mit Gürtel im Feedback nicht wiederkommt. Shop-Check für einen neuen Gürtel zählt alle guten Outfits mit Schlaufen-Unterteil, zu denen er nach den Regeln passt (nicht nur dort, wo er vorhandene Gürtel schlägt).
+- **[Entscheidung 6.3]** `OutfitItems.belt?: Id` als eigenes Feld (wie `layer`) statt im Array `accessories` – einfacher für Karte, Anprobe und Chat; `outfitKey` nimmt den Gürtel mit (Keys werden immer zur Laufzeit berechnet, bestehende Einträge bleiben gültig). Oberfläche: schmaler Streifen zwischen Oberteil und Unterteil auf der Outfit-Karte; Kombinieren-Reihe „Gürtel“ (Ohne + Gürtel, Schloss) nur bei Unterteil mit Schlaufen; Heute/Lookbook/Chat/Tragen/Feedback tragen ihn mit. Chat: Kontext-Schlüssel `g`, ein Gürtel ohne Schlaufen-Unterteil fällt bei der Validierung weg. Anprobe: Gürtel als Referenz („worn through the belt loops“); bei mehr als 4 Kleidungsstücken fällt zuerst der Gürtel, dann der Layer weg, mit Hinweis. Shop-Check: ein Gürtel bekommt ein Fazit mit Outfit-Zahl wie Ober-/Unterteile.
 
 ### Offen / wird in der jeweiligen Phase geklärt
 
@@ -277,6 +278,7 @@ seasons: ('frühling'|'sommer'|'herbst'|'winter')[]
 warmth: 1..5
 formality: 1..5
 weatherSensitive?: boolean // z. B. Wildleder oder Canvas-Schuhe → nicht bei Regen
+beltLoops?: boolean        // nur Unterteile: „Mit Gürtel tragbar“ (Phase 6)
 brand?, notes?
 favorite: boolean
 status: 'active' | 'archived' | 'sortOut'
@@ -298,7 +300,7 @@ Liste in den Einstellungen editierbar. Defaults: `Alltag`, `Uni/Arbeit`, `Gemüt
 
 ```
 id, createdAt
-items: { top?, bottom?, onepiece?, shoes?, outerwear?, layer?, accessories?[] }  // Item-IDs
+items: { top?, bottom?, onepiece?, shoes?, outerwear?, layer?, belt?, accessories?[] }  // Item-IDs; belt nur mit Schlaufen-Unterteil
 occasion?: Occasion
 source: 'claudia' | 'manual' | 'chat' | 'shopcheck'
 saved: boolean             // im Lookbook
@@ -367,7 +369,7 @@ Aufbau eines Outfits im MVP:
 - (`top` + `bottom`) oder `onepiece`
 - `shoes` sind Pflicht, sobald Schuhe im Katalog sind.
 - `outerwear` ist nebensächlich (nur zwei Jacken): nicht gescort, nicht im Swipe-Stapel, nicht standardmäßig an die Anprobe. Stattdessen Hinweiskarte bei passendem Wetter, z. B. „Heute 8 °C und Regen – nimm die Regenjacke mit“.
-- `layer` (Strickjacke, Blazer, Weste, Sweatjacke): offen über einem dünnen Oberteil oder Kleid, nur bei bekanntem Wetter unter 20 °C gefühlt, nie über Pullover/Hoodie/Sweatshirt/Sweatjacke. Die Sweatjacke (Zip-Hoodie) ist zusätzlich ein eigenständiges Oberteil, aber nie Oberteil und Layer zugleich. `accessory` steht im Datenmodell, wird aber noch nicht genutzt.
+- `layer` (Strickjacke, Blazer, Weste, Sweatjacke): offen über einem dünnen Oberteil oder Kleid, nur bei bekanntem Wetter unter 20 °C gefühlt, nie über Pullover/Hoodie/Sweatshirt/Sweatjacke. Die Sweatjacke (Zip-Hoodie) ist zusätzlich ein eigenständiges Oberteil, aber nie Oberteil und Layer zugleich. - `belt` (Phase 6): Gürtel (Kategorie `guertel`) nur zu einem Unterteil mit `beltLoops`; die Engine legt nach dem Scoring den passendsten dazu (Farbe wie die Schuhe oder neutral, Formalität höchstens 1 Stufe neben dem Unterteil), ohne den Score zu ändern. Übrige Accessoires stehen im Datenmodell, werden aber noch nicht genutzt.
 
 **Hoodies:**
 
@@ -440,7 +442,7 @@ Gespeicherte Outfits, filterbar nach Anlass, mit Anprobe-Bild, falls vorhanden.
 ## 9. Später / optional (nicht jetzt bauen, aber nicht verbauen)
 
 - Ausmist-Modus per Swipe: behalten / aussortieren
-- Accessoires in der Logik (Layering ist seit 2026-11-26 drin)
+- Accessoires in der Logik (Layering seit 2026-11-26, Gürtel seit Phase 6 drin; Taillengürtel am Kleid fehlt)
 - Packliste für Reisen
 - Lückenanalyse
 - Statistiken: meistgetragen, Kosten pro Tragen (optionales Preisfeld)

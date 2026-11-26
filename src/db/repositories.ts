@@ -110,7 +110,7 @@ export const outfitsRepo = (db: ClaudiaDB) => ({
 
 /** Same pieces → same key, whatever the order of accessories. */
 export const outfitKey = (o: OutfitItems) =>
-  [o.top, o.bottom, o.onepiece, o.shoes, o.outerwear, o.layer, ...(o.accessories ?? []).toSorted()].map((x) => x ?? '').join('|')
+  [o.top, o.bottom, o.onepiece, o.shoes, o.outerwear, o.layer, o.belt, ...(o.accessories ?? []).toSorted()].map((x) => x ?? '').join('|')
 
 export const feedbackRepo = (db: ClaudiaDB) => ({
   add: (f: Omit<Feedback, 'id'>) => db.feedback.add({ ...f, id: newId() }),

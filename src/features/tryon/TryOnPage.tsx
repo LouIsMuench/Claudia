@@ -20,7 +20,7 @@ import { avatarId, type Avatar } from './avatar'
 import { cancelRun, clearRunError, runKey, startRun, useRun } from './runner'
 import { estimateUsd, findTryOn, tryOnPieces } from './tryOn'
 
-const SLOTS = ['top', 'bottom', 'onepiece', 'shoes', 'layer', 'outerwear'] as const
+const SLOTS = ['top', 'bottom', 'onepiece', 'shoes', 'layer', 'belt', 'outerwear'] as const
 const SOURCES: readonly Outfit['source'][] = ['claudia', 'manual', 'chat', 'shopcheck']
 
 const cents = (usd: number) => `${formatNumber(usd * 100)} Cent`
@@ -89,8 +89,11 @@ export function TryOnPage() {
 
   const { pieces: card, missing } = resolveOutfit(items, byId)
   const jackets = all.filter((i) => i.slot === 'outerwear' && i.status === 'active')
-  const layerItem = items.layer ? byId.get(items.layer) : undefined
-  const layerDropped = layerItem && !pieces.some((p) => p.slot === 'layer') ? layerItem : undefined
+  // belt and layer the try-on leaves out (more than 4 garments)
+  const dropped = (['belt', 'layer'] as const).flatMap((s) => {
+    const item = items[s] && !(s === 'belt' && items.onepiece) ? byId.get(items[s]) : undefined
+    return item && !pieces.some((p) => p.slot === s) ? [CATEGORY_LABELS[item.category]] : []
+  })
   const complete = pieces.some((p) => p.slot === 'onepiece' || p.slot === 'top' || p.slot === 'bottom')
   const running = run?.status === 'running'
   const showImage = imageUrl && !again && !running
@@ -145,8 +148,11 @@ export function TryOnPage() {
       <div className="mx-4 space-y-3">
         {run?.status === 'error' && <p className="text-sm text-red-600 dark:text-red-400">{run.message}</p>}
         {!complete && <p className="text-sm text-muted">Für die Anprobe brauche ich ein Oberteil, eine Hose oder ein Kleid aus deinem Schrank.</p>}
-        {layerDropped && (
-          <p className="text-sm text-muted">Mit Jacke lasse ich die {CATEGORY_LABELS[layerDropped.category]} weg – mehr als 4 Teile schafft die Anprobe nicht. Wähl „Ohne Jacke“, wenn du sie sehen willst.</p>
+        {dropped.length > 0 && (
+          <p className="text-sm text-muted">
+            {dropped.join(' und ')} lasse ich weg – mehr als 4 Teile schafft die Anprobe nicht.
+            {items.outerwear ? ' Wähl „Ohne Jacke“, wenn du alles sehen willst.' : ''}
+          </p>
         )}
         {!apiKeySet && (
           <p className="text-sm text-muted">

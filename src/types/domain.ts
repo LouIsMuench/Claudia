@@ -140,6 +140,8 @@ export interface OutfitItems {
   shoes?: Id
   outerwear?: Id
   layer?: Id
+  /** only with a bottom that has belt loops */
+  belt?: Id
   accessories?: Id[]
 }
 

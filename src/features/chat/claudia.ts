@@ -42,7 +42,8 @@ export function toOutfit(ids: unknown, catalog: ReadonlyMap<Id, Item>): OutfitIt
   for (const id of Array.isArray(ids) ? ids : []) {
     const item = typeof id === 'string' ? catalog.get(id) : undefined
     if (!item || item.status !== 'active') continue
-    if (item.slot === 'accessory') o.accessories = [...new Set([...(o.accessories ?? []), item.id])]
+    if (item.category === 'guertel') o.belt ??= item.id
+    else if (item.slot === 'accessory') o.accessories = [...new Set([...(o.accessories ?? []), item.id])]
     else o[item.slot] ??= item.id
   }
   // a zip hoodie without anything under it is the top, not a layer
@@ -55,6 +56,8 @@ export function toOutfit(ids: unknown, catalog: ReadonlyMap<Id, Item>): OutfitIt
     delete o.top
     delete o.bottom
   }
+  // a belt needs trousers or a skirt with belt loops
+  if (o.belt && !(o.bottom && catalog.get(o.bottom)?.beltLoops)) delete o.belt
   return o.onepiece || (o.top && o.bottom) ? o : undefined
 }
 

@@ -14,10 +14,17 @@ const items = [
 
 describe('validateAnswer', () => {
   test('maps ids to slots', () => {
-    expect(validateAnswer({ text: 'Hi', outfits: [{ ids: ['t', 'j', 's', 'm', 'g'] }] }, items)).toEqual({
+    expect(validateAnswer({ text: 'Hi', outfits: [{ ids: ['t', 'j', 's', 'm'] }] }, items)).toEqual({
       text: 'Hi',
-      outfits: [{ top: 't', bottom: 'j', shoes: 's', outerwear: 'm', accessories: ['g'] }],
+      outfits: [{ top: 't', bottom: 'j', shoes: 's', outerwear: 'm' }],
     })
+  })
+
+  test('a belt only stays with a bottom that has belt loops', () => {
+    const looped = [...items, item('jl', 'jeans', { beltLoops: true }), item('sc', 'schal')]
+    expect(validateAnswer({ text: 'x', outfits: [{ ids: ['t', 'jl', 'g', 'sc'] }] }, looped).outfits).toEqual([{ top: 't', bottom: 'jl', belt: 'g', accessories: ['sc'] }])
+    expect(validateAnswer({ text: 'x', outfits: [{ ids: ['t', 'j', 'g'] }] }, looped).outfits).toEqual([{ top: 't', bottom: 'j' }])
+    expect(validateAnswer({ text: 'x', outfits: [{ ids: ['k', 'g'] }] }, looped).outfits).toEqual([{ onepiece: 'k' }])
   })
 
   test('drops unknown and archived ids; drops outfits that are no longer wearable', () => {

@@ -27,7 +27,8 @@ export function similarItems(items: Item[], candidate: Item): Item[] {
 export function verdict(candidate: Item, outfitCount: number, similarCount: number): string {
   const similar =
     similarCount === 1 ? ' Du hast aber schon ein ähnliches Teil – brauchst du noch eins?' : similarCount > 1 ? ` Du hast aber schon ${similarCount} ähnliche Teile – brauchst du noch eins?` : ''
-  if (!COMBINED.includes(candidate.slot))
+  // a belt counts in the outfits with belt-loop trousers it fits (engine outfitsWith)
+  if (!COMBINED.includes(candidate.slot) && candidate.category !== 'guertel')
     return `Jacken, Lagen und Accessoires rechne ich noch nicht in Outfits durch.${similar || ' So etwas hast du noch nicht im Schrank.'}`
   if (outfitCount === 0) return `Ehrlich gesagt: Mit deinem Schrank ergibt das kaum ein stimmiges Outfit. Lass es lieber hängen.${similar}`
   const count = outfitCount === 1 ? 'ein gutes Outfit' : `${outfitCount} gute Outfits`

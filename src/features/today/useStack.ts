@@ -8,7 +8,7 @@ import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
 
 const STACK_SIZE = 10
 
-export const suggestionKey = (s: Suggestion) => [s.pieces.top, s.pieces.bottom, s.pieces.onepiece, s.pieces.shoes, s.pieces.layer].map((i) => i?.id ?? '').join('|')
+export const suggestionKey = (s: Suggestion) => [s.pieces.top, s.pieces.bottom, s.pieces.onepiece, s.pieces.shoes, s.pieces.layer, s.pieces.belt].map((i) => i?.id ?? '').join('|')
 
 interface Stack {
   key: string
