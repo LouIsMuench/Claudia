@@ -25,16 +25,29 @@ export type SegmentEvent =
 type Loaded = { key: string; pipe: BackgroundRemovalPipeline; dtype: string; bytes: number }
 let loaded: Promise<Loaded> | undefined
 
+const MODEL_FILE = { fp32: 'model.onnx', fp16: 'model_fp16.onnx', q8: 'model_quantized.onnx' } as const
+
+/** transformers.js reports progress for cache hits too; the UI should only hear about real downloads. */
+async function isCached(model: ModelSpec, dtype: keyof typeof MODEL_FILE) {
+  const keys = await (await caches.open(env.cacheKey)).keys()
+  return keys.some((r) => r.url.endsWith(`/${model.id}/resolve/main/onnx/${MODEL_FILE[dtype]}`))
+}
+
 async function load(model: ModelSpec, device: Device, onProgress: (loaded: number, total: number) => void): Promise<Loaded> {
+  let dtype: keyof typeof MODEL_FILE = model.wasmDtype
+  if (device === 'webgpu') {
+    const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<{ features: Set<string> } | null> } }).gpu
+    const adapter = await gpu?.requestAdapter()
+    if (!adapter) throw new Error('no WebGPU adapter')
+    dtype = adapter.features.has('shader-f16') ? 'fp16' : 'fp32'
+  }
   let bytes = 0
+  const silent = await isCached(model, dtype).catch(() => false)
   const progress_callback = (p: ProgressInfo) => {
     if (p.status !== 'progress_total') return
     bytes = p.total
-    onProgress(p.loaded, p.total)
+    if (!silent) onProgress(p.loaded, p.total)
   }
-  const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<{ features: Set<string> } | null> } }).gpu
-  const dtype =
-    device === 'wasm' ? model.wasmDtype : (await gpu?.requestAdapter())?.features.has('shader-f16') ? 'fp16' : 'fp32'
   const config = model.modelType ? ({ model_type: model.modelType } as unknown as PretrainedConfig) : undefined
   const pipe = await pipeline('background-removal', model.id, { device, dtype, config, progress_callback })
   // some GPUs load the model but fail on the first run (e.g. too many storage buffers per shader): find out now

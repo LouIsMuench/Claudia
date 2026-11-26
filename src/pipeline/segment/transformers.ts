@@ -46,7 +46,13 @@ export async function segmentWith(
       worker = undefined
     }
   }
-  return run(model, blob, 'wasm', onProgress)
+  try {
+    return await run(model, blob, 'wasm', onProgress)
+  } catch (e) {
+    // WASM failed too (offline on first use, …): the GPU was likely not the problem, so try it again next time
+    gpuFailed.delete(model.id)
+    throw e
+  }
 }
 
 export const transformersSegmenter = (model: ModelSpec): Segmenter => ({

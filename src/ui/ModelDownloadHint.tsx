@@ -7,7 +7,7 @@ export function ModelDownloadHint() {
   if (p === undefined) return null
   return (
     <p className="mt-2 text-sm text-muted">
-      Beim ersten Mal lade ich die Freistell-Hilfe herunter (ca. 90 MB, am besten im WLAN): {Math.round(p * 100)} %
+      Beim ersten Mal lade ich die Freistell-Hilfe herunter (einmalig, am besten im WLAN): {Math.round(p * 100)} %
       <progress value={p} className="mt-1 block w-full accent-accent" />
     </p>
   )

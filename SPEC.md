@@ -47,11 +47,13 @@ Claudia ist eine persönliche Kleiderschrank- und Outfit-App als PWA für **eine
 | imgly (isnet_fp16) | AGPL-3.0 | 111 MB | ~1 s | gut, Wand-Reste neben der Fleece-Jacke |
 | BiRefNet_lite 1024 px | MIT | 115 MB (fp16) | – | **scheitert:** WebGPU „17 Storage-Buffer pro Shader, Grenze 16“ (Grenze der GPU), WASM `bad_alloc` |
 | BiRefNet_lite 512 px (Community-Export) | MIT | 98 MB | 2,4 s | gut |
-| **ormbg** | Apache-2.0 | 88 MB (fp16), 44 MB (q8, WASM) | 0,7 s | gut, schnell, klein |
+| **ormbg** | Apache-2.0 | 88 MB (fp16), 44 MB (q8, WASM) | 0,7 s WebGPU, ~6 s WASM (1 Thread) | gut, schnell, klein; q8 auf WASM optisch gleich |
 | RMBG-1.4 | nicht-kommerziell | 88 MB | 0,7 s | gut, nur Referenz |
 
 - **Backend:** WebGPU (fp16, wenn die GPU `shader-f16` kann, sonst fp32) mit einem Probelauf direkt nach dem Laden; scheitert das, läuft das Modell für den Rest der Sitzung auf WASM (q8) in einem **neuen** Worker – nach einem WebGPU-Fehler blieb ORT im alten Worker kaputt.
-- **Bügel:** Alle Modelle stellen den Bügelhaken mit frei. Er bleibt vorerst drin; ob der Radierer (1.13) nötig wird, zeigt der Alltag.
+- **Download je Gerät:** WebGPU mit `shader-f16` 88 MB, WebGPU ohne fp16 176 MB (fp32), WASM 44 MB (q8); dazu einmalig ORT-WASM 27 MB. Scheitert WebGPU auf einem Gerät, lädt es beim ersten Mal beide Varianten, und der Probelauf wiederholt sich in jeder Sitzung (bewusst einfach; erst ändern, falls ein echtes Gerät betroffen ist).
+- Der Fortschritt wird nur gemeldet, wenn die Modelldatei noch nicht in `transformers-cache` liegt (transformers.js meldet sonst auch Cache-Treffer als Download).
+- **Bügel (offen):** Alle Modelle stellen den Bügelhaken mit frei. Vorläufig bleibt er drin; ob der Radierer (1.13) nötig wird, entscheidet der Handy-Test.
 - **Caching [Abweichung]:** Kein Workbox-`CacheFirst` für die Modelldateien. transformers.js legt Modell und ORT-WASM selbst in Cache Storage (`transformers-cache`) ab; ein zweiter Cache würde ~115 MB doppelt speichern. Das funktioniert auch in der APK ohne Service Worker.
 - **ORT-WASM** wird selbst ausgeliefert (`onnxruntime-web`, gepinnt auf die Version, die transformers.js erwartet; Test `ortVersion.test.ts`) statt vom Standard `cdn.jsdelivr.net`. Die Datei ist 27 MB (gzip 6,8 MB), liegt in `dist/assets`, nicht im Precache.
 - **CSP:** `connect-src` + `https://huggingface.co` und `https://*.hf.co` (große Dateien werden auf ein regionales CDN wie `us.aws.cdn.hf.co` umgeleitet). Unter `npm run preview` mit CSP getestet: Download, Freistellen, kein Verstoß.
