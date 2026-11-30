@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { db } from '../../db/db'
 import { chatRepo, outfitsRepo, settingsRepo, wearRepo } from '../../db/repositories'
 import type { ChatMessage, Id, Item, OutfitItems, ProposedChange, SearchSuggestion } from '../../types/domain'
+import { BottomBar } from '../../ui/BottomBar'
 import { Chip } from '../../ui/Chip'
 import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
 import { EmptyState } from '../../ui/EmptyState'
@@ -201,7 +202,7 @@ export function ChatPage() {
       </div>
 
       {/* occasion chips and input together above the navigation, in thumb reach */}
-      <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] mx-auto w-full max-w-xl bg-bg/95 pt-2 backdrop-blur">
+      <BottomBar>
         {photo && (
           <div className="flex items-center gap-3 px-4 pb-1">
             <img src={photo.url} alt="Dein Foto" className="size-14 rounded-xl object-cover" />
@@ -290,7 +291,7 @@ export function ChatPage() {
             Senden
           </button>
         </form>
-      </div>
+      </BottomBar>
       <Toast text={toast} />
     </Page>
   )

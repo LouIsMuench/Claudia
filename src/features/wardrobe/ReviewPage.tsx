@@ -4,6 +4,7 @@ import { db } from '../../db/db'
 import { jobsRepo } from '../../db/repositories'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import type { Id, ItemTags } from '../../types/domain'
+import { BottomBar } from '../../ui/BottomBar'
 import { Cutout } from '../../ui/Cutout'
 import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
@@ -54,8 +55,8 @@ export function ReviewPage() {
         <p className="mt-4 mb-5 text-muted">Stimmt alles? Tipp an, was nicht passt.</p>
         <TagEditor key={job.id} value={tags} onChange={(patch) => setEdits({ jobId: job.id, tags: { ...tags, ...patch } })} />
       </div>
-      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 border-t border-border bg-bg/95 backdrop-blur">
-        <div className="mx-auto flex max-w-xl gap-3 px-4 py-3">
+      <BottomBar>
+        <div className="flex gap-3 px-4 pb-3">
           <button
             type="button"
             disabled={busy}
@@ -73,7 +74,7 @@ export function ReviewPage() {
             {jobs.length > 1 ? 'Passt – weiter' : 'Passt'}
           </button>
         </div>
-      </div>
+      </BottomBar>
     </Page>
   )
 }

@@ -4,6 +4,7 @@ import { db } from '../../db/db'
 import { settingsRepo } from '../../db/repositories'
 import { COLOR_FAMILIES, COLOR_FAMILY_LABELS, COLOR_FAMILY_SWATCH } from '../../lib/colors'
 import { CATEGORY_LABELS, SEASON_LABELS, SLOT_LABELS, STYLE_LABELS } from '../../lib/labels'
+import { BottomBar } from '../../ui/BottomBar'
 import { Chip } from '../../ui/Chip'
 import { SEASONS, SLOTS, STYLES, type Item } from '../../types/domain'
 import { activeFilterCount, type CatalogFilter } from './filter'
@@ -30,7 +31,7 @@ export function CatalogFilters({ items, value, onChange }: { items: Item[]; valu
 
   // fixed above the bottom navigation: the rows sit where the thumb is; the filter panel opens upwards
   return (
-    <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 mx-auto w-full max-w-xl bg-bg/95 pt-2 backdrop-blur">
+    <BottomBar>
       {open && (
         <div className="mx-4 mb-2 max-h-[55dvh] space-y-4 overflow-y-auto rounded-card bg-surface p-4 shadow-soft">
           <Group label="Schnell">
@@ -114,7 +115,6 @@ export function CatalogFilters({ items, value, onChange }: { items: Item[]; valu
           </Chip>
         ))}
       </div>
-
-    </div>
+    </BottomBar>
   )
 }
