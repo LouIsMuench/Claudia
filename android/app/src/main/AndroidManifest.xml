@@ -41,6 +41,7 @@
     <!-- Only what the app needs: network (OpenRouter, Open-Meteo) and approximate location for the weather. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- <input capture> starts the camera app; Android 11+ only finds it when declared here. No CAMERA permission needed. -->
     <queries>

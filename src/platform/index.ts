@@ -14,6 +14,8 @@ export * from './types'
 // Photos and location use the web APIs in the APK too: the WebView opens the camera app and asks for the location itself.
 export { photoSource } from './photos'
 export { locationSource } from './location'
+// The WebView vibrates too once VIBRATE is in the manifest.
+export { tick } from './haptics'
 
 // The one switch between the APK (Capacitor WebView) and the web/PWA version.
 const native = Capacitor.isNativePlatform()

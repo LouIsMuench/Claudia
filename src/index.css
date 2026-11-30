@@ -46,6 +46,16 @@
   --radius-card: 1.25rem;
 }
 
+/* Reduced motion: no sliding or scaling; fades and color changes stay because they help. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-property: opacity, color, background-color, border-color !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 html,
 body {
   background: var(--c-bg);

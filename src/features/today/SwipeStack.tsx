@@ -1,6 +1,7 @@
-import { animate, motion, useMotionValue, useTransform, type PanInfo } from 'motion/react'
+import { animate, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from 'motion/react'
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react'
 import type { Suggestion } from '../../engine/recommend'
+import { tick } from '../../platform'
 import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
 import { OutfitCard } from '../../ui/OutfitCard'
 import { PlanDayButton } from '../../ui/PlanDayButton'
@@ -10,7 +11,12 @@ import { suggestionKey } from './useStack'
 import { MaterialIcon, type SymbolName } from '../../ui/MaterialIcon'
 
 export type Verdict = 'like' | 'dislike' | 'wearToday'
-type Fly = (v: Verdict) => void
+type Fly = (v: Verdict, velocity?: { x: number; y: number }) => void
+
+// No bounce; the card starts at the finger's speed. Generous rest limits: it is off-screen long before it settles.
+const flyOut = (velocity: number) => ({ type: 'spring', bounce: 0, visualDuration: 0.3, velocity, restDelta: 50, restSpeed: 2000 }) as const
+// A small bounce only on release, because a flick preceded it.
+const snapBack = (velocity: number) => ({ type: 'spring', bounce: 0.15, visualDuration: 0.3, velocity }) as const
 
 const DISTANCE = 110 // px the card must travel to count
 const SPEED = 700 // px/s a flick must reach to count
@@ -63,28 +69,37 @@ function TopCard({
   const nope = useTransform(x, [-DISTANCE, -30], [1, 0])
   const wear = useTransform(y, [-DISTANCE, -30], [1, 0])
   const gone = useRef(false)
+  const reduce = useReducedMotion()
 
   useEffect(() => {
-    const fly: Fly = (v) => {
+    const fly: Fly = (v, vel = { x: 0, y: 0 }) => {
       if (gone.current) return
       gone.current = true
+      tick()
+      if (reduce) return onDone(v)
       const w = window.innerWidth * 1.3
-      const opts = { duration: 0.25, ease: 'easeIn' } as const
       const moves =
-        v === 'wearToday' ? [animate(y, -window.innerHeight, opts)] : [animate(x, v === 'like' ? w : -w, opts), animate(y, y.get() + 40, opts)]
+        v === 'wearToday'
+          ? [animate(y, -window.innerHeight, flyOut(vel.y))]
+          : [animate(x, v === 'like' ? w : -w, flyOut(vel.x)), animate(y, y.get() + 40, flyOut(vel.y))]
       void Promise.all(moves).then(() => onDone(v))
     }
     flyRef.current = fly
     return () => {
       flyRef.current = null
     }
-  }, [flyRef, onDone, x, y])
+  }, [flyRef, onDone, reduce, x, y])
 
   const onDragEnd = (_: PointerEvent, info: PanInfo) => {
     const v = verdictOf(info)
-    if (v) return flyRef.current?.(v)
-    animate(x, 0, { type: 'spring', stiffness: 500, damping: 30 })
-    animate(y, 0, { type: 'spring', stiffness: 500, damping: 30 })
+    if (v) return flyRef.current?.(v, info.velocity)
+    if (reduce) {
+      x.set(0)
+      y.set(0)
+      return
+    }
+    animate(x, 0, snapBack(info.velocity.x))
+    animate(y, 0, snapBack(info.velocity.y))
   }
 
   return (
