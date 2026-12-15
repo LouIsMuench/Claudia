@@ -140,4 +140,4 @@ I built Claudia **spec-first with AI coding agents**. I write the product decisi
 
 ---
 
-<sub>Built by Louis Münch · Personal project</sub>
+<sub>Built by Louis Münch · [MIT License](LICENSE)</sub>
