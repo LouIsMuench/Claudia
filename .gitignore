@@ -29,3 +29,6 @@ apk/
 *.jks
 *.keystore
 signing.properties
+
+# Private test photos – never commit
+testdata/
