@@ -13,6 +13,7 @@ import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
 import { PlanDayButton } from '../../ui/PlanDayButton'
 import { Toast } from '../../ui/Toast'
+import { useToast } from '../../ui/useToast'
 import { useWeather } from '../today/useWeather'
 import { useSetting } from '../settings/useSetting'
 import { engineSettings } from '../profile/profile'
@@ -54,7 +55,7 @@ export function CombinePage() {
   const [mode, setMode] = useState<Mode>('separates')
   const [index, setIndex] = useState<Record<Row, number>>({ top: 0, bottom: 0, onepiece: 0, shoes: 0 })
   const [locked, setLocked] = useState<Partial<Record<Row, boolean>>>({})
-  const [message, setMessage] = useState<string>()
+  const { toast, say } = useToast()
   const [layer, setLayer] = useState<Id | null>(null)
   const [layerLocked, setLayerLocked] = useState(false)
   const [belt, setBelt] = useState<Id | null>(null)
@@ -84,10 +85,6 @@ export function CombinePage() {
     layer: layerId ?? undefined,
     belt: beltId ?? undefined,
   })
-  const say = (text: string) => {
-    setMessage(text)
-    setTimeout(() => setMessage(undefined), 2200)
-  }
 
   const onMix = async () => {
     const locks: Locks = {
@@ -206,7 +203,7 @@ export function CombinePage() {
           <p className="mx-4 mt-2 text-center text-xs text-muted">Wisch die Reihen zur Seite. Das Schloss hält eine Reihe beim Mischen fest.</p>
         </>
       )}
-      <Toast text={message} />
+      <Toast text={toast} />
     </Page>
   )
 }

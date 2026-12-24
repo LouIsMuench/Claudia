@@ -12,6 +12,7 @@ import { OutfitCard } from '../../ui/OutfitCard'
 import { resolveOutfit } from '../../ui/resolveOutfit'
 import { Page } from '../../ui/Page'
 import { Toast } from '../../ui/Toast'
+import { useToast } from '../../ui/useToast'
 import { useWeather } from '../today/useWeather'
 import { changeText, decideChange } from '../memory/changes'
 import { tryOnLink } from '../tryon/tryOn'
@@ -61,7 +62,7 @@ export function ChatPage() {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<{ text: string; settings: boolean }>()
-  const [toast, setToast] = useState<string>()
+  const { toast, say } = useToast()
   const [confirmClear, setConfirmClear] = useState(false)
   // a photo waiting to be sent with the next question; she says whether it is a piece to buy or an inspo
   const [photo, setPhoto] = useState<{ file: File; url: string; kind?: ChatPhoto['kind'] }>()
@@ -77,11 +78,6 @@ export function ChatPage() {
   if (!messages || !items) return null
   // shop pieces photographed in the chat are shown like wardrobe items, but only here
   const byId = new Map([...items, ...messages.flatMap((m) => (m.newPiece ? [m.newPiece] : []))].map((i) => [i.id, i]))
-
-  const say = (text: string) => {
-    setToast(text)
-    setTimeout(() => setToast(undefined), 2200)
-  }
 
   const pickPhoto = async (camera: boolean) => {
     setPhotoMenu(false)

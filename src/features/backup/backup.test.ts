@@ -155,3 +155,20 @@ test('a version-1 backup without trips and plans still imports', async () => {
   expect(await target.trips.count()).toBe(0)
   expect(await target.plans.count()).toBe(0)
 })
+
+test('import drops items the engine could not use and repairs a wrong slot', async () => {
+  await fill(source)
+  const zip = await JSZip.loadAsync(await exportBackup(source, 10))
+  const data = JSON.parse(await zip.file('data.json')!.async('string')) as { items: Item[] }
+  const good = data.items[0]!
+  data.items = [
+    { ...good, slot: 'top' }, // wrong slot for category 'jeans': repaired, not dropped
+    { ...good, id: 'broken', category: 'quatsch' as Item['category'] },
+  ]
+  zip.file('data.json', JSON.stringify(data))
+
+  const result = await importBackup(target, await zip.generateAsync({ type: 'uint8array' }))
+  expect(result).toEqual({ items: 1, dropped: 1 })
+  const [item] = await target.items.toArray()
+  expect(item?.slot).toBe('bottom')
+})

@@ -9,6 +9,7 @@ import { Cutout } from '../../ui/Cutout'
 import { MaterialIcon } from '../../ui/MaterialIcon'
 import { Page } from '../../ui/Page'
 import { Toast } from '../../ui/Toast'
+import { useToast } from '../../ui/useToast'
 import { packingList } from './packing'
 
 const MAX_POINT = 80
@@ -31,7 +32,7 @@ export function PackingPage() {
     return { plans, items }
   }, [id])
   const [text, setText] = useState('')
-  const [toast, setToast] = useState<string>()
+  const { toast, say } = useToast()
 
   if (!trip || !data) return <Page title="Packliste" back="/kalender">{null}</Page>
 
@@ -55,10 +56,7 @@ export function PackingPage() {
   const remember = () => {
     void settingsRepo(db)
       .set('packTemplate', trip.packItems.map((p) => p.text))
-      .then(() => {
-        setToast('Gemerkt – deine nächste Reise startet damit.')
-        setTimeout(() => setToast(undefined), 2200)
-      })
+      .then(() => say('Gemerkt – deine nächste Reise startet damit.'))
   }
 
   return (

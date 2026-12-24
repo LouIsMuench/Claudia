@@ -47,8 +47,10 @@ export function BackupPage() {
     setBusy(true)
     setMessage(undefined)
     try {
-      const { items } = await (await loadBackup()).importBackup(db, file)
-      setMessage({ ok: true, text: `Fertig! ${items === 1 ? '1 Teil ist' : `${items} Teile sind`} wieder da.` })
+      const { items, dropped } = await (await loadBackup()).importBackup(db, file)
+      // dropped items would crash the app, so she learns about them instead of wondering where they went
+      const lost = dropped ? ` ${dropped === 1 ? 'Ein Teil war' : `${dropped} Teile waren`} beschädigt und ${dropped === 1 ? 'ist' : 'sind'} nicht dabei.` : ''
+      setMessage({ ok: true, text: `Fertig! ${items === 1 ? '1 Teil ist' : `${items} Teile sind`} wieder da.${lost}` })
     } catch (e) {
       setMessage({ ok: false, text: e instanceof BackupError ? e.message : 'Das Wiederherstellen hat nicht geklappt. Dein Schrank ist unverändert.' })
     } finally {

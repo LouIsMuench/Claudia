@@ -3,7 +3,7 @@ import type { ClaudiaDB } from '../../db/db'
 import { messageImageIds } from '../../db/repositories'
 import { BackupError } from '../../lib/errors'
 import type { Avatar } from '../tryon/avatar'
-import type { ChatMessage, Feedback, Id, Item, Outfit, Plan, SettingEntry, Trip, WearLog } from '../../types/domain'
+import { CATEGORY_SLOT, type ChatMessage, type Feedback, type Id, type Item, type Outfit, type Plan, type SettingEntry, type Trip, type WearLog } from '../../types/domain'
 
 // Backup = data.json + images/<id>. Secrets (API key) live in a separate database and are never included.
 // Jobs are transient and not included; only images referenced by items/outfits/the avatar are, which also drops orphans.
@@ -29,6 +29,21 @@ interface BackupData {
   plans?: Plan[]
   /** image id → MIME type */
   images: Record<Id, string>
+}
+
+/**
+ * A backup file is not trusted: an item with an unknown category would make rolesOf() return [undefined]
+ * and crash the whole engine, leaving her with a blank app. Such items are dropped, a wrong slot is repaired.
+ */
+export function usableItems(raw: unknown): { items: Item[]; dropped: number } {
+  const all = Array.isArray(raw) ? raw : []
+  const items = all.flatMap((i: unknown) => {
+    if (typeof i !== 'object' || i === null) return []
+    const item = i as Item
+    const slot = CATEGORY_SLOT[item.category]
+    return typeof item.id === 'string' && slot ? [{ ...item, slot }] : []
+  })
+  return { items, dropped: all.length - items.length }
 }
 
 export async function exportBackup(db: ClaudiaDB, now: number): Promise<Uint8Array> {
@@ -77,7 +92,7 @@ export async function exportBackup(db: ClaudiaDB, now: number): Promise<Uint8Arr
 }
 
 /** Replaces the wardrobe with the backup's content. Device settings and the API key stay untouched. */
-export async function importBackup(db: ClaudiaDB, file: Blob | Uint8Array): Promise<{ items: number }> {
+export async function importBackup(db: ClaudiaDB, file: Blob | Uint8Array): Promise<{ items: number; dropped: number }> {
   let zip: JSZip
   let data: BackupData
   try {
@@ -88,6 +103,8 @@ export async function importBackup(db: ClaudiaDB, file: Blob | Uint8Array): Prom
   }
   if (data?.format !== FORMAT || !Array.isArray(data.items)) throw new BackupError('Diese Datei ist keine Claudia-Sicherung.')
   if (data.version > VERSION) throw new BackupError('Diese Sicherung ist von einer neueren Claudia-Version. Aktualisiere die App und versuch es noch einmal.')
+
+  const { items, dropped } = usableItems(data.items)
 
   // read all images before touching the database, so a broken file changes nothing
   const images = await Promise.all(
@@ -103,7 +120,7 @@ export async function importBackup(db: ClaudiaDB, file: Blob | Uint8Array): Prom
     const keep = (await db.settings.toArray()).filter((s) => DEVICE_SETTINGS.has(s.key))
     await Promise.all(tables.map((t) => t.clear()))
     await db.images.bulkAdd(images)
-    await db.items.bulkAdd(data.items)
+    await db.items.bulkAdd(items)
     await db.outfits.bulkAdd(data.outfits ?? [])
     await db.wearLogs.bulkAdd(data.wearLogs ?? [])
     await db.feedback.bulkAdd(data.feedback ?? [])
@@ -112,5 +129,5 @@ export async function importBackup(db: ClaudiaDB, file: Blob | Uint8Array): Prom
     await db.plans.bulkAdd(data.plans ?? [])
     await db.settings.bulkPut([...(data.settings ?? []).filter((s) => !DEVICE_SETTINGS.has(s.key)), ...keep])
   })
-  return { items: data.items.length }
+  return { items: items.length, dropped }
 }

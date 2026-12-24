@@ -12,6 +12,7 @@ import { PlanDayButton } from '../../ui/PlanDayButton'
 import { resolveOutfit } from '../../ui/resolveOutfit'
 import { Page } from '../../ui/Page'
 import { Toast } from '../../ui/Toast'
+import { useToast } from '../../ui/useToast'
 import { useImageUrl } from '../../ui/useImageUrl'
 import { tryOnLink } from '../tryon/tryOn'
 import { MaterialIcon } from '../../ui/MaterialIcon'
@@ -28,17 +29,13 @@ export function LookbookPage() {
   const items = useLiveQuery(() => db.items.toArray())
   const occasions = useLiveQuery(() => settingsRepo(db).occasions())
   const [occasion, setOccasion] = useState<Id>()
-  const [toast, setToast] = useState<string>()
+  const { toast, say } = useToast()
 
   if (!outfits || !items) return null
   const byId = new Map(items.map((i) => [i.id, i]))
   const shown = outfits.filter((o) => !occasion || o.occasion === occasion)
   const used = new Set(outfits.map((o) => o.occasion))
 
-  const say = (text: string) => {
-    setToast(text)
-    setTimeout(() => setToast(undefined), 2200)
-  }
   const onWear = (ids: Id[]) => {
     const now = clock()
     void wearRepo(db).log(ids, localDay(now), now).then(() => say('Viel Spaß heute! Ist eingetragen.'))

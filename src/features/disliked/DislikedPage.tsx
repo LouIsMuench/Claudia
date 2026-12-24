@@ -1,5 +1,4 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
 import { db } from '../../db/db'
 import { formatDate } from '../../lib/format'
 import { EmptyState } from '../../ui/EmptyState'
@@ -7,6 +6,7 @@ import { OutfitCard } from '../../ui/OutfitCard'
 import { Page } from '../../ui/Page'
 import { resolveOutfit } from '../../ui/resolveOutfit'
 import { Toast } from '../../ui/Toast'
+import { useToast } from '../../ui/useToast'
 import { toOutfit } from '../chat/claudia'
 import { dislikedLooks, forgetDislike, turnIntoLike, type DislikedLook } from './disliked'
 
@@ -14,7 +14,7 @@ import { dislikedLooks, forgetDislike, turnIntoLike, type DislikedLook } from '.
 export function DislikedPage() {
   const feedback = useLiveQuery(() => db.feedback.toArray())
   const items = useLiveQuery(() => db.items.toArray())
-  const [toast, setToast] = useState<string>()
+  const { toast, say } = useToast()
 
   if (!feedback || !items) return null
   // archived pieces still show here (it is her history); deleted ones are counted
@@ -22,10 +22,6 @@ export function DislikedPage() {
   const byId = new Map(items.map((i) => [i.id, i]))
   const looks = dislikedLooks(feedback)
 
-  const say = (text: string) => {
-    setToast(text)
-    setTimeout(() => setToast(undefined), 2200)
-  }
   const act = (look: DislikedLook, like: boolean) =>
     void (like ? turnIntoLike(db, look) : forgetDislike(db, look)).then(() =>
       say(like ? 'Okay, merk ich mir als „gefällt mir“.' : 'Okay, ich schlag es wieder ganz normal vor.'),

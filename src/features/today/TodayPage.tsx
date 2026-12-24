@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { db } from '../../db/db'
 import { feedbackRepo, outfitKey, outfitsRepo, plansRepo, settingsRepo, wearRepo } from '../../db/repositories'
@@ -15,6 +15,7 @@ import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
 import { MaterialIcon } from '../../ui/MaterialIcon'
 import { Toast } from '../../ui/Toast'
+import { useToast } from '../../ui/useToast'
 import type { Id, Plan } from '../../types/domain'
 import { OutfitCard } from '../../ui/OutfitCard'
 import { resolveOutfit } from '../../ui/resolveOutfit'
@@ -50,10 +51,9 @@ export function TodayPage() {
   const items = useLiveQuery(() => db.items.where('status').equals('active').toArray())
   const [occasion, setOccasion] = useState<Id>()
   const [refresh, setRefresh] = useState(0)
-  const [toast, setToast] = useState<string>()
+  const { toast, say } = useToast()
   /** the wear log just written by "Heute anziehen": offer a photo or note (Phase 7.3) */
   const [memoryLog, setMemoryLog] = useState<Id>()
-  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   const engineWeather = weather.day
   // wait for the cached forecasts (or a failed load) so the stack is not computed twice
@@ -78,12 +78,6 @@ export function TodayPage() {
   })
   const byId = new Map(items?.map((i) => [i.id, i]))
   const plan = plannedToday && plannedToday.id !== skipPlan ? plannedToday : undefined
-
-  const say = (text: string) => {
-    setToast(text)
-    clearTimeout(toastTimer.current)
-    toastTimer.current = setTimeout(() => setToast(undefined), 2200)
-  }
 
   const onSwipe = (s: Suggestion, verdict: Verdict) => {
     pop()
