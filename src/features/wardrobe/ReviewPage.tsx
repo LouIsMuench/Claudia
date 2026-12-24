@@ -8,6 +8,7 @@ import { BottomBar } from '../../ui/BottomBar'
 import { Cutout } from '../../ui/Cutout'
 import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
+import { CutoutEraser } from './CutoutEraser'
 import { TagEditor } from './TagEditor'
 
 /** Review one photo after another: big cutout, all tags as chips, "Passt" saves and moves on. */
@@ -16,6 +17,7 @@ export function ReviewPage() {
   const pending = useLiveQuery(() => db.jobs.where('status').noneOf(['review', 'failed']).count())
   const [edits, setEdits] = useState<{ jobId: Id; tags: ItemTags }>()
   const [busy, setBusy] = useState(false)
+  const [erasing, setErasing] = useState<Id>()
 
   if (!jobs) return null
   const job = jobs[0]
@@ -51,7 +53,29 @@ export function ReviewPage() {
   return (
     <Page title={jobs.length > 1 ? `Prüfen · noch ${jobs.length}` : 'Prüfen'} back="/schrank">
       <div className="px-4 pb-28">
-        <Cutout key={job.id} imageId={job.cutoutId} alt={CATEGORY_LABELS[tags.category]} className="aspect-square w-full" />
+        {erasing === job.cutoutId && job.cutoutId ? (
+          <CutoutEraser
+            imageId={job.cutoutId}
+            onCancel={() => setErasing(undefined)}
+            onDone={async (cutout, thumbnail) => {
+              await jobsRepo(db).replaceCutout(job.id, cutout, thumbnail)
+              setErasing(undefined)
+            }}
+          />
+        ) : (
+          <>
+            <Cutout key={job.cutoutId} imageId={job.cutoutId} alt={CATEGORY_LABELS[tags.category]} className="aspect-square w-full" />
+            {job.cutoutId && (
+              <button
+                type="button"
+                onClick={() => setErasing(job.cutoutId)}
+                className="mt-2 min-h-11 w-full rounded-full border border-border px-5 font-medium active:bg-surface-2"
+              >
+                Bügel oder Hintergrund wegwischen
+              </button>
+            )}
+          </>
+        )}
         <p className="mt-4 mb-5 text-muted">Stimmt alles? Tipp an, was nicht passt.</p>
         <TagEditor key={job.id} value={tags} onChange={(patch) => setEdits({ jobId: job.id, tags: { ...tags, ...patch } })} />
       </div>

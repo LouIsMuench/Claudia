@@ -21,6 +21,18 @@ export const itemsRepo = (db: ClaudiaDB) => ({
     await db.items.update(id, { ...changes, updatedAt: now })
   },
   /** Deletes the item together with its images. */
+  /** After she rubbed something away on an existing piece; the replaced images go, the original photo stays. */
+  async replaceCutout(id: Id, cutout: Blob, thumbnail: Blob, now: number) {
+    await db.transaction('rw', db.items, db.images, async () => {
+      const item = await db.items.get(id)
+      if (!item) return
+      const images = imagesRepo(db)
+      const [photoCutoutId, thumbnailId] = [await images.put(cutout), await images.put(thumbnail)]
+      await db.items.update(id, { photoCutoutId, thumbnailId, updatedAt: now })
+      await db.images.bulkDelete([item.photoCutoutId, item.thumbnailId])
+    })
+  },
+
   async remove(id: Id) {
     await db.transaction('rw', db.items, db.images, async () => {
       const item = await db.items.get(id)
@@ -61,6 +73,18 @@ export const jobsRepo = (db: ClaudiaDB) => ({
       return id
     })
   },
+  /** After she rubbed something away: the job keeps everything but its cutout, the replaced images go. */
+  async replaceCutout(jobId: Id, cutout: Blob, thumbnail: Blob) {
+    await db.transaction('rw', db.jobs, db.images, async () => {
+      const job = await db.jobs.get(jobId)
+      if (!job) return
+      const images = imagesRepo(db)
+      const [cutoutId, thumbnailId] = [await images.put(cutout), await images.put(thumbnail)]
+      await db.jobs.update(jobId, { cutoutId, thumbnailId })
+      await db.images.bulkDelete([job.cutoutId, job.thumbnailId].filter((x): x is Id => !!x))
+    })
+  },
+
   /** Deletes a job with all its images. */
   async discard(jobId: Id) {
     await db.transaction('rw', db.jobs, db.images, async () => {

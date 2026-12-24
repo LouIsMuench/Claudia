@@ -220,3 +220,31 @@ test('wearing an outfit also writes the feedback the engine learns from', async 
   // and no second vote either: learnPreferences counts every row
   expect(await db.feedback.count()).toBe(1)
 })
+
+test('replacing a cutout keeps the original photo and drops the replaced images', async () => {
+  const id = await addShirt()
+  const before = await db.items.get(id)
+  const cutout = new Blob(['wiped'], { type: 'image/webp' })
+  const thumb = new Blob(['wiped-thumb'], { type: 'image/webp' })
+  await itemsRepo(db).replaceCutout(id, cutout, thumb, 5000)
+  const after = await db.items.get(id)
+  expect(after!.photoOriginalId).toBe(before!.photoOriginalId)
+  expect(after!.photoCutoutId).not.toBe(before!.photoCutoutId)
+  expect(after!.updatedAt).toBe(5000)
+  // the old cutout and thumbnail must not linger as orphans
+  expect(await db.images.get(before!.photoCutoutId)).toBeUndefined()
+  expect(await db.images.get(before!.thumbnailId)).toBeUndefined()
+  expect(await db.images.get(after!.photoCutoutId)).toBeTruthy()
+})
+
+test('a job keeps its source photo when its cutout is replaced', async () => {
+  const images = imagesRepo(db)
+  const jobId = await jobsRepo(db).add(new Blob(['photo'], { type: 'image/webp' }), 1000)
+  const [cutoutId, thumbnailId] = await Promise.all([images.put(new Blob(['c'])), images.put(new Blob(['t']))])
+  await db.jobs.update(jobId, { cutoutId, thumbnailId })
+  await jobsRepo(db).replaceCutout(jobId, new Blob(['c2']), new Blob(['t2']))
+  const job = await db.jobs.get(jobId)
+  expect(job!.cutoutId).not.toBe(cutoutId)
+  expect(await db.images.get(cutoutId)).toBeUndefined()
+  expect(await db.images.get(job!.sourceImageId)).toBeTruthy()
+})

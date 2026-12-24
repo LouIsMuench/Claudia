@@ -9,6 +9,7 @@ import { Cutout } from '../../ui/Cutout'
 import { FOCUS_PARAM, focusRow } from '../combine/focus'
 import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
+import { CutoutEraser } from './CutoutEraser'
 import { TagEditor } from './TagEditor'
 import { MaterialIcon } from '../../ui/MaterialIcon'
 
@@ -19,6 +20,7 @@ export function ItemDetailPage() {
   const navigate = useNavigate()
   const [today] = useState(() => localDay(Date.now()))
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [erasing, setErasing] = useState(false)
   const item = useLiveQuery(() => db.items.get(id), [id])
   const wornToday = useLiveQuery(() => db.wearLogs.where('date').equals(today).filter((l) => l.itemIds.includes(id)).count(), [id, today])
   const outfitCount = useLiveQuery(
@@ -42,18 +44,39 @@ export function ItemDetailPage() {
   return (
     <Page title={CATEGORY_LABELS[item.category]} back="/schrank">
       <div className="space-y-6 px-4 pb-8">
-        <div className="relative">
-          <Cutout imageId={item.photoCutoutId} alt={CATEGORY_LABELS[item.category]} className="aspect-square w-full" />
-          <button
-            type="button"
-            aria-pressed={item.favorite}
-            aria-label={item.favorite ? 'Kein Lieblingsteil mehr' : 'Als Lieblingsteil markieren'}
-            onClick={() => update({ favorite: !item.favorite })}
-            className={`absolute top-3 right-3 grid size-12 place-items-center rounded-full bg-surface text-2xl shadow-soft ${item.favorite ? 'text-accent' : 'text-muted'}`}
-          >
-            <MaterialIcon name={item.favorite ? 'favorite_filled' : 'favorite'} />
-          </button>
-        </div>
+        {erasing ? (
+          <CutoutEraser
+            imageId={item.photoCutoutId}
+            onCancel={() => setErasing(false)}
+            onDone={async (cutout, thumbnail) => {
+              await repo.replaceCutout(item.id, cutout, thumbnail, Date.now())
+              setErasing(false)
+            }}
+          />
+        ) : (
+          <div>
+            <div className="relative">
+              <Cutout imageId={item.photoCutoutId} alt={CATEGORY_LABELS[item.category]} className="aspect-square w-full" />
+              <button
+                type="button"
+                aria-pressed={item.favorite}
+                aria-label={item.favorite ? 'Kein Lieblingsteil mehr' : 'Als Lieblingsteil markieren'}
+                onClick={() => update({ favorite: !item.favorite })}
+                className={`absolute top-3 right-3 grid size-12 place-items-center rounded-full bg-surface text-2xl shadow-soft ${item.favorite ? 'text-accent' : 'text-muted'}`}
+              >
+                <MaterialIcon name={item.favorite ? 'favorite_filled' : 'favorite'} />
+              </button>
+            </div>
+            {/* the cutout is what the try-on and the recognition see, so a hanger in it costs quality everywhere */}
+            <button
+              type="button"
+              onClick={() => setErasing(true)}
+              className="mt-2 min-h-11 w-full rounded-full border border-border px-5 font-medium active:bg-surface-2"
+            >
+              Bügel oder Hintergrund wegwischen
+            </button>
+          </div>
+        )}
 
         <section className="rounded-card bg-surface p-4 shadow-soft">
           <p>
