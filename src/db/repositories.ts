@@ -99,8 +99,10 @@ export const wearRepo = (db: ClaudiaDB) => ({
    * Returns the new log id, or undefined when every piece was already logged today (then nothing was written).
    */
   async wearOutfit(itemIds: Id[], date: string, now: number, ctx: { occasion?: Id; weather?: Weather; outfitId?: Id } = {}): Promise<Id | undefined> {
-    await feedbackRepo(db).add({ itemIds, verdict: 'wearToday', occasion: ctx.occasion, weatherSnapshot: ctx.weather, createdAt: now })
-    return wearRepo(db).log(itemIds, date, now, ctx.outfitId)
+    // the log first: a second tap on the same day must not become a second vote for the engine
+    const logId = await wearRepo(db).log(itemIds, date, now, ctx.outfitId)
+    if (logId) await feedbackRepo(db).add({ itemIds, verdict: 'wearToday', occasion: ctx.occasion, weatherSnapshot: ctx.weather, createdAt: now })
+    return logId
   },
 
   /** Memory of the day (Phase 7.3); an empty note is removed. */

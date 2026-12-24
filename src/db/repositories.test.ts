@@ -217,4 +217,6 @@ test('wearing an outfit also writes the feedback the engine learns from', async 
   // the same pieces again on the same day: no second log, and the page must not claim one
   expect(await wearRepo(db).wearOutfit([id], '2026-12-24', 1_700_000_001_000)).toBeUndefined()
   expect(await db.wearLogs.count()).toBe(1)
+  // and no second vote either: learnPreferences counts every row
+  expect(await db.feedback.count()).toBe(1)
 })
