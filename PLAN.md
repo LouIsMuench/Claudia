@@ -219,5 +219,8 @@ Aus dem Code-Review vom 2026-12-24 (Befunde und Ideen). Entscheidungen in SPEC 0
 - [x] 9.7 „Outfits mit diesem Teil“ im Item-Detail
 - [ ] 9.8 *(kostet Geld, nur nach Freigabe)* Eine echte Anprobe mit Maßen über `tests/tryon-live.test.ts`: stimmen die Proportionen und die Längen, und sagt das Bild nichts über ihren Körper aus? Prompt ggf. nachschärfen
 - [x] 9.9 Die vier offenen Review-Befunde: `wearOutfit` schreibt Trage-Log und Feedback zusammen (Chat und Lookbook schrieben gar keins) und meldet nur dann Erfolg, wenn wirklich etwas eingetragen wurde; `cachedModels` statt vier Abrufen der Modellliste pro Seitenaufruf; `notWornDays` kommt aus `engineSettings` und ist in den Einstellungen änderbar; das Objekt-URL des Chat-Fotos wird beim Verlassen freigegeben
-- [ ] → Handy-Checkliste Phase 9
+- [x] 9.10 Ausmist-Modus `/mehr/ausmisten` (SPEC 9): lange nicht getragene Teile einzeln, mit „macht X gute Outfits möglich“; „Behalten“ hält 180 Tage, „Aussortieren“ setzt `sortOut`, die letzte Entscheidung lässt sich zurücknehmen. Der Schrank-Filter kennt jetzt „Aussortiert“
+- [x] 9.11 Eine Chat-Runde mit Text von außen (Trends, Inspo-Foto) schlägt keine Änderungen an Notizen oder Reglern mehr vor
+- [ ] 9.12 Abend-Erinnerung („Was hast du heute getragen?“): **braucht erst deine Entscheidung** – willst du abends überhaupt eine Benachrichtigung, und um welche Uhrzeit? Technisch kommt sie in dieselbe Liste wie die Reise-Erinnerungen (`tripNotifications`), lässt sich aber nur am Gerät testen
+- [x] → Handy-Checkliste Phase 9 (`docs/checkliste-phase-9.md`)
 
