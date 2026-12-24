@@ -205,3 +205,19 @@ Annahmen (beim jeweiligen Schritt prüfen, Ergebnis in SPEC 0):
 
   Kosten gegen die Schätzungen abgleichen, den Systemprompt ggf. nachschärfen
 - [x] → Handy-Checkliste Phase 8 (`docs/checkliste-phase-8.md`)
+
+## Phase 9 – Review-Folgen und kleine Features
+
+Aus dem Code-Review vom 2026-12-24 (Befunde und Ideen). Entscheidungen in SPEC 0, Phase 9.
+
+- [x] 9.1 Backup-Import verwirft unbrauchbare Teile und repariert einen falschen Slot; die Seite nennt die Zahl. `useToast` ersetzt sechs Kopien derselben Toast-Logik (fünf ohne `clearTimeout`)
+- [x] 9.2 `onCost` im OpenRouter-Client: ein bezahlter Aufruf zählt, sobald die Kosten da sind, nicht erst nach der Validierung. `parseCitations` überspringt eine URL ohne Host, statt zu werfen
+- [x] 9.3 Maße in cm mit Messanleitung auf „Figur & Maße“; in den Anprobe-Prompt und den Chat-Kontext
+- [x] 9.4 Preis- und Notizfeld im Tag-Editor
+- [x] 9.5 Seite „Schrank in Zahlen“ unter Mehr
+- [x] 9.6 Backup-Erinnerung auf „Heute“
+- [x] 9.7 „Outfits mit diesem Teil“ im Item-Detail
+- [ ] 9.8 *(kostet Geld, nur nach Freigabe)* Eine echte Anprobe mit Maßen über `tests/tryon-live.test.ts`: stimmen die Proportionen und die Längen, und sagt das Bild nichts über ihren Körper aus? Prompt ggf. nachschärfen
+- [ ] 9.9 Offene Review-Befunde: „Heute an“ im Chat schreibt kein Feedback (die Engine lernt daraus nichts und es fehlt in `seen`) und meldet Erfolg, auch wenn nichts eingetragen wurde; `listModels()` ohne Cache bei fünf Aufrufern; die Einstellung `notWornDays` wird an fünf Stellen gelesen, aber nirgends geschrieben; das Objekt-URL des Chat-Fotos wird beim Verlassen der Seite nicht freigegeben
+- [ ] → Handy-Checkliste Phase 9
+
