@@ -98,3 +98,10 @@ test('regenerating replaces the image on the same row; a lookbook entry gets the
   expect(await db.outfits.count()).toBe(1)
   expect(o.saved).toBe(true)
 })
+
+test('her measurements go into the prompt, and without them no placeholder is left behind', () => {
+  const withBody = tryOnPrompt('photo', ['top'], [], { heightCm: 168, hipCm: 100, updatedAt: 0 })
+  expect(withBody).toContain('height 168 cm')
+  expect(withBody).toContain('hip circumference 100 cm')
+  expect(tryOnPrompt('photo', ['top'], [], { updatedAt: 0 })).not.toMatch(/\{\{|measurements/)
+})

@@ -1,4 +1,4 @@
-import type { Avoid, BODY_FIELDS, Category, ItemStatus, Pattern, PROFILE_FIELDS, Season, Slot, Style } from '../types/domain'
+import type { Avoid, BODY_FIELDS, Category, ItemStatus, Measure, Pattern, PROFILE_FIELDS, Season, Slot, Style } from '../types/domain'
 
 // German display labels for the ASCII enum values. Records force a label for every value.
 
@@ -107,6 +107,15 @@ export const COLOR_TYPE_HINTS = {
 } as const
 
 /** Body profile: neutral words only, never judging (SPEC 0, Phase 8). `hint` explains a value in one line. */
+/** Name and measuring guide per tape measure; the guide is what she reads while holding the tape. */
+export const MEASURE_LABELS: Record<Measure, { label: string; guide: string; example: number }> = {
+  heightCm: { label: 'Größe', guide: 'Ohne Schuhe an die Wand stellen, Fersen und Rücken an der Wand, Blick geradeaus.', example: 168 },
+  bustCm: { label: 'Brustumfang', guide: 'Einmal um die stärkste Stelle der Brust, Bandmaß waagerecht, normaler BH, locker anliegend.', example: 92 },
+  waistCm: { label: 'Taillenumfang', guide: 'Um die schmalste Stelle zwischen Rippen und Hüfte – such sie, indem du dich zur Seite neigst. Nicht einziehen, normal ausatmen.', example: 74 },
+  hipCm: { label: 'Hüftumfang', guide: 'Einmal um die stärkste Stelle von Po und Hüfte, Füße geschlossen, Bandmaß waagerecht.', example: 100 },
+  insideLegCm: { label: 'Innenbeinlänge', guide: 'Vom Schritt bis zum Boden, innen am Bein entlang, ohne Schuhe. Geht am besten mit einer gut sitzenden Hose, die du flach hinlegst.', example: 78 },
+}
+
 export const BODY_LABELS: { [K in keyof typeof BODY_FIELDS]: { title: string; values: Record<(typeof BODY_FIELDS)[K][number], { label: string; hint: string }> } } = {
   shape: {
     title: 'Figur',

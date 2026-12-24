@@ -124,9 +124,21 @@ export const BUST_SIZES = ['klein', 'mittel', 'gross'] as const
 export const BODY_FIELDS = { shape: BODY_SHAPES, legs: LEG_LENGTHS, bust: BUST_SIZES } as const
 export type BodyFeatures = { -readonly [K in keyof typeof BODY_FIELDS]?: (typeof BODY_FIELDS)[K][number] }
 
+/**
+ * Tape-measure values in cm, so Claudia gets the proportions right in a try-on image and can judge lengths.
+ * Ranges are generous on purpose: they only catch typos, they do not define a normal body.
+ */
+export const MEASURES = {
+  heightCm: { min: 120, max: 220 },
+  bustCm: { min: 60, max: 160 },
+  waistCm: { min: 45, max: 150 },
+  hipCm: { min: 60, max: 170 },
+  insideLegCm: { min: 50, max: 110 },
+} as const
+export type Measure = keyof typeof MEASURES
+
 /** Setting `body`; every field optional. `bodyInChat` (missing = on) switches its use in the chat off. */
-export interface BodyProfile extends BodyFeatures {
-  heightCm?: number
+export interface BodyProfile extends BodyFeatures, Partial<Record<Measure, number>> {
   birthYear?: number
   updatedAt: number
 }

@@ -2,7 +2,8 @@ import type { ClaudiaDB } from '../../db/db'
 import { outfitKey } from '../../db/repositories'
 import { newId } from '../../lib/id'
 import type { ImagePrice } from '../../services/openrouter/client'
-import type { Id, Item, Outfit, OutfitItems } from '../../types/domain'
+import type { BodyProfile, Id, Item, Outfit, OutfitItems } from '../../types/domain'
+import { bodyPromptLine } from '../body/body'
 import type { Avatar } from './avatar'
 import { tryOnNotesBlock, type Note } from '../memory/notes'
 import template from './tryOnPrompt.md?raw'
@@ -47,12 +48,14 @@ const PERSON = {
     'There is no photo of the person. Show a neutral, faceless, light-grey fashion mannequin figure with a natural adult female body shape, standing straight, arms relaxed at the sides.',
 }
 
-/** The fixed prompt with person and garments filled in; her try-on notes come after the rules. */
-export function tryOnPrompt(avatar: Avatar['kind'], garmentLabels: readonly string[], notes: Note[] = []) {
+/** The fixed prompt with person, measurements and garments filled in; her try-on notes come after the rules. */
+export function tryOnPrompt(avatar: Avatar['kind'], garmentLabels: readonly string[], notes: Note[] = [], body?: BodyProfile) {
   const first = avatar === 'photo' ? 2 : 1
   return (
     template
       .replace('{{PERSON}}', PERSON[avatar])
+      // without measurements the whole line goes, including its line break (the file may use CRLF)
+      .replace(/\{\{BODY\}\}\r?\n/, body && bodyPromptLine(body) ? `${bodyPromptLine(body)}\n` : '')
       .replace('{{GARMENTS}}', garmentLabels.map((l, i) => `- Reference image ${first + i}: ${l}`).join('\n'))
       .trimEnd() + tryOnNotesBlock(notes)
   )

@@ -5,7 +5,7 @@ import type { Weather } from '../../engine/types'
 import { addDays, localDay } from '../../lib/format'
 import { outfitItemIds } from '../../engine/reserve'
 import { AVOID_LABELS, BODY_LABELS, PROFILE_LABELS, STYLE_LABELS } from '../../lib/labels'
-import { ageIn } from '../body/body'
+import { ageIn, MEASURE_FIELDS, MEASURE_KEYS } from '../body/body'
 import { changedKnobs } from '../memory/knobs'
 import type { Note } from '../memory/notes'
 import type { BodyProfile, ColorProfile, Id, Item, Occasion, Plan, StyleProfile, Trip, WearLog } from '../../types/domain'
@@ -106,7 +106,8 @@ function bodyBlock(b: BodyProfile, year: number) {
     return hint ? `${label} (${hint})` : label
   }
   const entries = {
-    groesseCm: b.heightCm,
+    // measured in cm, so lengths and fit can be judged instead of guessed
+    ...Object.fromEntries(MEASURE_FIELDS.filter((m) => b[m]).map((m) => [MEASURE_KEYS[m], b[m]])),
     alter: b.birthYear && ageIn(b.birthYear, year),
     figur: word('shape'),
     beine: word('legs'),

@@ -1,19 +1,19 @@
 import { useState } from 'react'
 import { db } from '../../db/db'
 import { settingsRepo } from '../../db/repositories'
-import { BODY_LABELS } from '../../lib/labels'
-import { BODY_FIELDS, type BodyFeatures, type BodyProfile } from '../../types/domain'
+import { BODY_LABELS, MEASURE_LABELS } from '../../lib/labels'
+import { BODY_FIELDS, MEASURES, type BodyFeatures, type BodyProfile, type Measure } from '../../types/domain'
 import { Chip } from '../../ui/Chip'
 import { OnOff } from '../../ui/OnOff'
 import { Page } from '../../ui/Page'
 import { useSetting } from '../settings/useSetting'
-import { AGE, HEIGHT, sanitizeBody } from './body'
+import { AGE, MEASURE_FIELDS, sanitizeBody } from './body'
 
 // module-level so the React purity lint does not mistake event handlers for render code
 const clock = () => Date.now()
 const thisYear = () => new Date().getFullYear()
 const FIELDS = Object.keys(BODY_FIELDS) as (keyof BodyFeatures)[]
-type Numbers = 'heightCm' | 'birthYear'
+type Numbers = Measure | 'birthYear'
 
 /** "Figur & Maße": rough body profile for Claudia's cut tips in the chat. Every field optional and deletable. */
 export function BodyPage() {
@@ -46,38 +46,58 @@ export function BodyPage() {
   return (
     <Page title="Figur & Maße" back="/mehr">
       <p className="mx-4 mb-4 text-sm text-muted">
-        Damit kann Claudia dir sagen, welche Schnitte dir schmeicheln. Alles ist freiwillig, grob reicht – wähl, was am ehesten passt. Es geht nur mit deinen Fragen an
-        Claudia (über OpenRouter) und bleibt sonst auf diesem Handy.
+        Damit kann Claudia dir sagen, welche Schnitte dir schmeicheln, und dich bei der Anprobe richtig zeichnen. Alles ist freiwillig, grob reicht. Es geht nur mit
+        deinen Fragen an Claudia und deinen Anprobe-Bildern (über OpenRouter) und bleibt sonst auf diesem Handy.
       </p>
 
-      <div className="mx-4 mb-5 grid grid-cols-2 gap-3">
-        <label className="text-sm font-medium text-muted">
-          Größe in cm
-          <input
-            key={`h${body?.heightCm}`}
-            type="number"
-            inputMode="numeric"
-            defaultValue={body?.heightCm ?? ''}
-            placeholder="z. B. 168"
-            onBlur={(e) => number('heightCm', e.target.value, HEIGHT.min, HEIGHT.max, `Bitte zwischen ${HEIGHT.min} und ${HEIGHT.max} cm.`)}
-            className={field}
-          />
-          {error.heightCm && <span className="mt-1 block text-xs text-red-700 dark:text-red-300">{error.heightCm}</span>}
-        </label>
-        <label className="text-sm font-medium text-muted">
-          Geburtsjahr
-          <input
-            key={`b${body?.birthYear}`}
-            type="number"
-            inputMode="numeric"
-            defaultValue={body?.birthYear ?? ''}
-            placeholder="z. B. 1998"
-            onBlur={(e) => number('birthYear', e.target.value, year - AGE.max, year - AGE.min, 'Bitte ein Jahr wie 1998.')}
-            className={field}
-          />
-          {error.birthYear && <span className="mt-1 block text-xs text-red-700 dark:text-red-300">{error.birthYear}</span>}
-        </label>
-      </div>
+      <section className="mx-4 mb-5">
+        <h3 className="mb-1 text-sm font-medium text-muted">Maße in cm</h3>
+        <p className="mb-3 text-xs text-muted">
+          Damit zeichnet Claudia dich bei der Anprobe in deinen Proportionen und weiß, wie lang ein Teil an dir sitzt. Miss über leichter Kleidung, das Bandmaß liegt
+          locker an. Jedes Feld ist freiwillig.
+        </p>
+        <div className="space-y-3">
+          {MEASURE_FIELDS.map((m) => {
+            const { label, guide, example } = MEASURE_LABELS[m]
+            const { min, max } = MEASURES[m]
+            return (
+              <div key={m}>
+                <label className="flex items-center gap-3 text-sm font-medium">
+                  <span className="flex-1">{label}</span>
+                  <input
+                    key={`${m}${body?.[m]}`}
+                    type="number"
+                    inputMode="numeric"
+                    defaultValue={body?.[m] ?? ''}
+                    placeholder={`z. B. ${example}`}
+                    aria-describedby={`guide-${m}`}
+                    onBlur={(e) => number(m, e.target.value, min, max, `Bitte zwischen ${min} und ${max} cm.`)}
+                    className="min-h-11 w-28 rounded-xl border border-border bg-surface px-3 text-base text-text"
+                  />
+                </label>
+                <p id={`guide-${m}`} className="mt-1 text-xs text-muted">
+                  {guide}
+                </p>
+                {error[m] && <p className="mt-1 text-xs text-red-700 dark:text-red-300">{error[m]}</p>}
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      <label className="mx-4 mb-5 block text-sm font-medium text-muted">
+        Geburtsjahr
+        <input
+          key={`b${body?.birthYear}`}
+          type="number"
+          inputMode="numeric"
+          defaultValue={body?.birthYear ?? ''}
+          placeholder="z. B. 1998"
+          onBlur={(e) => number('birthYear', e.target.value, year - AGE.max, year - AGE.min, 'Bitte ein Jahr wie 1998.')}
+          className={`${field} max-w-40`}
+        />
+        {error.birthYear && <span className="mt-1 block text-xs text-red-700 dark:text-red-300">{error.birthYear}</span>}
+      </label>
 
       <div className="mx-4 space-y-5">
         {FIELDS.map((f) => {

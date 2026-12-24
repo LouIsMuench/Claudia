@@ -42,5 +42,5 @@ Kontext (JSON, kommt mit jeder Frage):
 - fuerReise: IDs der Teile, die für eine Reise eingeplant sind (ab 3 Tage vor Abreise bis zum Reiseende)
 - merkzettel: ihre bestätigten Notizen (z = chat oder anprobe, t = Text); regler: Regler, die schon von der Grundeinstellung abweichen (mehr oder weniger)
 - stil: was sie gern trägt (mag), was sie nie trägt (nie) und wie sie ihren Stil in eigenen Worten beschreibt (worte)
-- figur (nur wenn sie es freigegeben hat): groesseCm, alter, figur, beine, oberweite – nur, was sie angegeben hat, grob geschätzt
+- figur (nur wenn sie es freigegeben hat): gemessene Maße in cm (groesseCm, brustCm, tailleCm, hueftCm, innenbeinCm), alter, figur, beine, oberweite – nur, was sie angegeben hat; die Maße sind genau, die Wörter grob geschätzt. Nutz die Maße für Längen und Passform (z. B. ob eine Midi-Länge bei ihr unter dem Knie endet), nie für ein Urteil über ihren Körper.
 - profil (nur wenn sie es freigegeben hat): ihr Farbtyp mit Unterton, Hautton, Kontrast, Haar- und Augenfarbe; analyse = ausführliche Farbanalyse aus ihrem Foto, die sie bestätigt hat. Widersprechen sich Merkmale und analyse, gelten die Merkmale (sie hat sie danach von Hand geändert)

@@ -8,6 +8,7 @@ import { addCost } from '../../services/openrouter/costs'
 import { getApiKey, getModels } from '../../services/openrouter/settings'
 import type { Id, Item, Outfit, OutfitItems } from '../../types/domain'
 import { sanitizeNotes } from '../memory/notes'
+import { sanitizeBody } from '../body/body'
 import { avatarId, avatarRepo } from './avatar'
 import { attachTryOn, tryOnPieces, tryOnPrompt } from './tryOn'
 
@@ -72,7 +73,13 @@ export async function startRun(items: OutfitItems, byId: ReadonlyMap<Id, Item>, 
     const { image: model } = await getModels()
     const { blob, cost } = await generateImage(apiKey, {
       model,
-      prompt: tryOnPrompt(avatar.kind, pieces.map((p) => p.label), sanitizeNotes((await db.settings.get('claudiaNotes'))?.value)),
+      prompt: tryOnPrompt(
+        avatar.kind,
+        pieces.map((p) => p.label),
+        sanitizeNotes((await db.settings.get('claudiaNotes'))?.value),
+        // her measurements make the figure hers; the chat switch does not apply here, the image is the point
+        sanitizeBody((await db.settings.get('body'))?.value, new Date().getFullYear()),
+      ),
       references,
       aspectRatio: '2:3',
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(TIMEOUT_MS)]),
