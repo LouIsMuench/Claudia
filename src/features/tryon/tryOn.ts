@@ -63,7 +63,8 @@ export function tryOnPrompt(avatar: Avatar['kind'], garmentLabels: readonly stri
 
 // shortcut: token-priced models (Gemini, GPT-image) do not state tokens per image in the price list; Google lists
 // 1120 output tokens for a 1K image, OpenAI ~1400–1600 for a medium portrait. Calibrated 2026-11-24: one real nano-banana-2.1
-// try-on (1 reference) cost 0.0468 USD ≈ 1560 tokens at 30 $/M, so 1600 keeps the estimate slightly high. Recheck with 5 references.
+// try-on (1 reference) cost 0.0468 USD ≈ 1560 tokens at 30 $/M, so 1600 keeps the estimate slightly high.
+// Confirmed in the live run of 2026-12-24: 0.0498 USD with one reference. Recheck with 5 references.
 const TOKENS = { output_image: 1600, input_image: 600, input_text: 400 }
 
 /**

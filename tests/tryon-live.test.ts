@@ -39,13 +39,16 @@ function solidPng(w: number, h: number, [r, g, b]: [number, number, number]) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))])
 }
 
+const BODY = { heightCm: 162, bustCm: 92, waistCm: 74, hipCm: 104, insideLegCm: 74, updatedAt: 0 }
+
 test.skipIf(!KEY)('live try-on returns an image and a cost', { timeout: 200_000 }, async () => {
   const model = process.env.IMAGE_MODEL ?? DEFAULT_MODELS.image
   const top = `data:image/png;base64,${solidPng(256, 256, [200, 30, 40]).toString('base64')}`
   const started = Date.now()
   const { blob, cost } = await generateImage(KEY!, {
     model,
-    prompt: tryOnPrompt('placeholder', ['top (a plain red crew-neck t-shirt)']),
+    // PLAN 9.8: with her measurements, so the figure can be checked against them
+    prompt: tryOnPrompt('placeholder', ['top (a plain red crew-neck t-shirt)'], [], BODY),
     references: [top],
     aspectRatio: '2:3',
     signal: AbortSignal.timeout(180_000),

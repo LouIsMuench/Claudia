@@ -2,13 +2,15 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { db } from '../../db/db'
-import { itemsRepo, wearRepo } from '../../db/repositories'
+import { imagesRepo, itemsRepo, wearRepo } from '../../db/repositories'
 import { formatDate, localDay } from '../../lib/format'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { Cutout } from '../../ui/Cutout'
 import { FOCUS_PARAM, focusRow } from '../combine/focus'
 import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
+import { prepareCutout } from '../../pipeline/appQueue'
+import { ModelDownloadHint } from '../../ui/ModelDownloadHint'
 import { CutoutEraser } from './CutoutEraser'
 import { TagEditor } from './TagEditor'
 import { MaterialIcon } from '../../ui/MaterialIcon'
@@ -21,6 +23,7 @@ export function ItemDetailPage() {
   const [today] = useState(() => localDay(Date.now()))
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [erasing, setErasing] = useState(false)
+  const [redo, setRedo] = useState<{ asked: boolean; busy: boolean; error?: string }>({ asked: false, busy: false })
   const item = useLiveQuery(() => db.items.get(id), [id])
   const wornToday = useLiveQuery(() => db.wearLogs.where('date').equals(today).filter((l) => l.itemIds.includes(id)).count(), [id, today])
   const outfitCount = useLiveQuery(
@@ -68,13 +71,40 @@ export function ItemDetailPage() {
               </button>
             </div>
             {/* the cutout is what the try-on and the recognition see, so a hanger in it costs quality everywhere */}
-            <button
-              type="button"
-              onClick={() => setErasing(true)}
-              className="mt-2 min-h-11 w-full rounded-full border border-border px-5 font-medium active:bg-surface-2"
-            >
-              Bügel oder Hintergrund wegwischen
-            </button>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setErasing(true)}
+                className="min-h-11 flex-1 rounded-full border border-border px-5 font-medium active:bg-surface-2"
+              >
+                Bügel wegwischen
+              </button>
+              {/* her safety net: the original photo is still there, so a cutout she wiped too far is never final */}
+              <button
+                type="button"
+                disabled={redo.busy}
+                onClick={() => {
+                  if (!redo.asked) return setRedo({ asked: true, busy: false })
+                  setRedo({ asked: false, busy: true })
+                  void (async () => {
+                    try {
+                      const photo = await imagesRepo(db).get(item.photoOriginalId)
+                      if (!photo) throw new Error('Das Originalfoto ist nicht mehr da. Fotografiere das Teil bitte neu.')
+                      const { cutout, thumbnail } = await prepareCutout(photo)
+                      await repo.replaceCutout(item.id, cutout, thumbnail, Date.now())
+                      setRedo({ asked: false, busy: false })
+                    } catch (e) {
+                      setRedo({ asked: false, busy: false, error: e instanceof Error ? e.message : 'Das hat nicht geklappt. Versuch es noch einmal.' })
+                    }
+                  })()
+                }}
+                className="min-h-11 rounded-full border border-border px-5 font-medium active:bg-surface-2 disabled:opacity-50"
+              >
+                {redo.busy ? 'Moment …' : redo.asked ? 'Vom Original neu? Nochmal tippen' : 'Neu freistellen'}
+              </button>
+            </div>
+            <ModelDownloadHint />
+            {redo.error && <p className="mt-2 text-sm text-red-700 dark:text-red-300">{redo.error}</p>}
           </div>
         )}
 

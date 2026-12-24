@@ -27,6 +27,7 @@ export const myModelIds = (current: ModelSettings, added: readonly string[]) => 
 export const classifyCents = (m: ModelInfo) => (m.promptPrice * 1500 + m.completionPrice * 400) * 100
 /** one "Schnitte nachtragen" call: small image, tiny answer */
 export const cutCents = (m: ModelInfo) => (m.promptPrice * 1000 + m.completionPrice * 150) * 100
-export const chatCents = (m: ModelInfo) => (m.promptPrice * 5000 + m.completionPrice * 1000) * 100
+// measured live on 2026-12-24: 2.6-3.4 ct per question with Sonnet 5.5, where the old assumption promised 2.0
+export const chatCents = (m: ModelInfo) => (m.promptPrice * 9000 + m.completionPrice * 1600) * 100
 /** Colour analysis: one 1600 px photo + prompt (~2500 in), detailed text plus thinking (~1500 out). Unverified until the first live run. */
 export const analyzeCents = (m: ModelInfo) => (m.promptPrice * 2500 + m.completionPrice * 1500) * 100

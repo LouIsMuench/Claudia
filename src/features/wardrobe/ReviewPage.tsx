@@ -71,7 +71,7 @@ export function ReviewPage() {
                 onClick={() => setErasing(job.cutoutId)}
                 className="mt-2 min-h-11 w-full rounded-full border border-border px-5 font-medium active:bg-surface-2"
               >
-                Bügel oder Hintergrund wegwischen
+                Bügel wegwischen
               </button>
             )}
           </>

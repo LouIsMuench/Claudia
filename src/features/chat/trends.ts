@@ -27,8 +27,13 @@ export function trendMessages(now: number): ApiMessage[] {
   ]
 }
 
-/** Rough cents for the whole trend answer: search request with results, the Claudia question, the searches themselves. */
-export const trendCents = (m: ModelInfo) => (m.promptPrice * (8000 + 6000) + m.completionPrice * (600 + 1000)) * 100 + SEARCH_USD * EXPECTED_SEARCHES * 100
+/**
+ * Rough cents for the whole trend answer: search request with results, the Claudia question, the searches themselves.
+ * Token counts measured in the live run of 2026-12-24 (search 5.9 ct + answer 3.4 ct with Sonnet 5.5); the search
+ * results make the request far bigger than a normal question, and the summary is long. Kept slightly high on purpose:
+ * the number on the button is a warning, so it may not come out under the real price.
+ */
+export const trendCents = (m: ModelInfo) => (m.promptPrice * (20000 + 9000) + m.completionPrice * (1200 + 1600)) * 100 + SEARCH_USD * EXPECTED_SEARCHES * 100
 
 /** Runs the search. `found` is false without a search or an answer: a stale answer must not pass for a current one. */
 export async function searchTrends(key: string, model: string, now: number, onCost?: OnCost) {
