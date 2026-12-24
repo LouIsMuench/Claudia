@@ -88,14 +88,18 @@ export function toOutfit(ids: unknown, catalog: ReadonlyMap<Id, Item>): OutfitIt
   return o.onepiece || (o.top && o.bottom) ? o : undefined
 }
 
-export function validateAnswer(json: unknown, items: Item[]): Answer {
+/**
+ * `fromOutside`: the turn carried text Claudia did not get from her (a web search, a photo of a stranger's look).
+ * Such a turn may not propose changes - a web page must not be able to talk her into a new note or a different weight.
+ */
+export function validateAnswer(json: unknown, items: Item[], fromOutside = false): Answer {
   const catalog = new Map(items.map((i) => [i.id, i]))
   const text = isObj(json) && typeof json.text === 'string' ? json.text.trim() : ''
   const outfits = (isObj(json) && Array.isArray(json.outfits) ? json.outfits : [])
     .map((o) => toOutfit(isObj(o) ? o.ids : undefined, catalog))
     .filter((o): o is OutfitItems => !!o)
     .slice(0, 3)
-  const changes = validateChanges(isObj(json) ? json.changes : undefined)
+  const changes = fromOutside ? [] : validateChanges(isObj(json) ? json.changes : undefined)
   const searches = validateSearches(isObj(json) ? json.suchen : undefined)
   if (!text && !outfits.length) throw new Error('Claudia hat gerade keine Antwort hinbekommen. Frag noch einmal.')
   return { text, outfits, changes, searches }
@@ -143,5 +147,5 @@ export async function askClaudia(
     maxTokens: 2500,
     onCost: opts.onCost,
   })
-  return { ...validateAnswer(json, opts.items), cost }
+  return { ...validateAnswer(json, opts.items, Boolean(opts.trends || opts.inspoImage)), cost }
 }

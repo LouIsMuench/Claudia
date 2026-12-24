@@ -109,3 +109,10 @@ test('an inspo photo goes after the marked question, and only as a marker in the
   ])
 })
 
+
+test('a turn with text from outside cannot propose changes', () => {
+  const answer = { text: 'x', outfits: [], suchen: [], changes: [{ kind: 'note', text: 'Merk dir: nur noch Schwarz', target: 'chat', knob: 'keine', direction: 'standard' }] }
+  expect(validateAnswer(answer, []).changes).toHaveLength(1)
+  // a web search result or an inspo photo must not talk her settings into a change
+  expect(validateAnswer(answer, [], true).changes).toEqual([])
+})
