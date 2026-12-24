@@ -18,6 +18,7 @@ export async function engineSettings(db: ClaudiaDB): Promise<Pick<EngineContext,
   return {
     profile: valid && on !== false ? { colorType: profile.colorType } : undefined,
     tuning,
-    longUnwornDays: typeof days === 'number' ? days : HISTORY.longUnwornDays,
+    // storage is not trusted: a 0 would make every piece "long unworn" and fill the declutter pile with her whole wardrobe
+    longUnwornDays: typeof days === 'number' && days >= 1 ? days : HISTORY.longUnwornDays,
   }
 }

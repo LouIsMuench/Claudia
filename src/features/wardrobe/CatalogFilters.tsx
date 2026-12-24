@@ -41,8 +41,11 @@ export function CatalogFilters({ items, value, onChange }: { items: Item[]; valu
             <Chip selected={!!value.favorites} onClick={() => set({ favorites: !value.favorites || undefined })}>
               <MaterialIcon name="favorite_filled" className="size-4" /> Lieblingsteile
             </Chip>
-            <Chip selected={!!value.archived} onClick={() => set({ archived: !value.archived || undefined })}>
+            <Chip selected={value.status === 'archived'} onClick={() => set({ status: value.status === 'archived' ? undefined : 'archived' })}>
               Archiv
+            </Chip>
+            <Chip selected={value.status === 'sortOut'} onClick={() => set({ status: value.status === 'sortOut' ? undefined : 'sortOut' })}>
+              Aussortiert
             </Chip>
           </Group>
           <Group label="Anlass">

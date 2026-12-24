@@ -33,6 +33,7 @@ const items = [
   item('jeans', { slot: 'bottom', category: 'jeans', colors: [{ hex: '#33507a', name: 'blau', share: 1 }], occasions: ['alltag', 'uni-arbeit'], favorite: true }),
   item('dress', { slot: 'onepiece', category: 'kleid', colors: [{ hex: '#c0392b', name: 'rot', share: 1 }], occasions: ['date'], seasons: ['sommer', 'fruehling'], styles: ['elegant'], createdAt: NOW - 5 * DAY }),
   item('old', { status: 'archived' }),
+  item('out', { status: 'sortOut' }),
 ]
 const ids = (f: Parameters<typeof filterItems>[1]) => filterItems(items, f, NOW, 60).map((i) => i.id)
 
@@ -56,8 +57,9 @@ test('long not worn: never-worn items count from when they were added', () => {
   expect(ids({ notWorn: true })).toEqual(['jeans'])
 })
 
-test('archived shows only the archive', () => {
-  expect(ids({ archived: true })).toEqual(['old'])
+test('archived shows only the archive, sorted out only the pile', () => {
+  expect(ids({ status: 'archived' })).toEqual(['old'])
+  expect(ids({ status: 'sortOut' })).toEqual(['out'])
 })
 
 test('activeFilterCount ignores slot and category', () => {

@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router'
 import { useSetting } from '../features/settings/useSetting'
 import { Onboarding } from '../features/onboarding/Onboarding'
 import { BackupPage } from '../features/backup/BackupPage'
+import { DeclutterPage } from '../features/declutter/DeclutterPage'
 import { StatsPage } from '../features/stats/StatsPage'
 import { CalendarPage } from '../features/calendar/CalendarPage'
 import { BodyPage } from '../features/body/BodyPage'
@@ -68,6 +69,7 @@ export function App() {
           <Route path="mehr/abgelehnt" element={<DislikedPage />} />
           <Route path="mehr/backup" element={<BackupPage />} />
           <Route path="mehr/zahlen" element={<StatsPage />} />
+          <Route path="mehr/ausmisten" element={<DeclutterPage />} />
           <Route path="kalender" element={<CalendarPage />} />
           <Route path="kalender/reise/neu" element={<TripPage />} />
           <Route path="kalender/reise/:id" element={<TripPage />} />

@@ -71,6 +71,15 @@ export function StatsPage() {
 
       <Pieces title="Trägst du am liebsten" hint="Deine meistgetragenen Teile." pieces={s.mostWorn.map((item) => ({ item, note: `${item.wearCount}× getragen` }))} />
       <Pieces title="Noch nie getragen" hint="Am längsten im Schrank zuerst. Vielleicht fehlt nur das passende Gegenstück." pieces={s.neverWorn.map((item) => ({ item }))} />
+      {!!s.neverWorn.length && (
+        <p className="mx-4 mb-5 text-sm text-muted">
+          Du willst sie der Reihe nach durchgehen?{' '}
+          <Link to="/mehr/ausmisten" className="text-accent underline">
+            Ausmisten
+          </Link>{' '}
+          zeigt dir zu jedem Teil, wie viele Outfits es dir noch möglich macht.
+        </p>
+      )}
       {s.costliestPerWear.length > 0 && (
         <Pieces
           title="Teuer pro Tragen"

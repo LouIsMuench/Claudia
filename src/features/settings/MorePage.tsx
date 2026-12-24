@@ -11,6 +11,7 @@ const GROUPS = [
       { to: '/mehr/shop-check', label: 'Shop-Check', hint: 'Passt ein neues Teil zu deinem Schrank?' },
       { to: '/mehr/abgelehnt', label: 'Abgelehnte Looks', hint: 'Weggewischte Outfits – hier kannst du es dir anders überlegen' },
       { to: '/mehr/zahlen', label: 'Schrank in Zahlen', hint: 'Was du wirklich trägst – und was nur hängt' },
+      { to: '/mehr/ausmisten', label: 'Ausmisten', hint: 'Teile durchgehen, die du lange nicht anhattest' },
     ],
   },
   {

@@ -47,7 +47,7 @@ export function WardrobePage() {
     <Page title="Schrank">
       <AddPhotos />
       <JobProgress onRetry={(id) => void queue.retry(id)} />
-      {items?.every((i) => i.status !== 'active') && !filter.archived && !jobCount && (
+      {items?.every((i) => i.status !== 'active') && !filter.status && !jobCount && (
         <EmptyState
           title="Dein Schrank ist noch leer"
           text="Fotografiere dein erstes Teil – flach auf dem Boden oder am Bügel. Du kannst auch mehrere Fotos aus der Galerie wählen. Den Rest erledige ich."

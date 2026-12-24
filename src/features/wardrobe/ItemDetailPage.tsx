@@ -36,7 +36,8 @@ export function ItemDetailPage() {
 
   const repo = itemsRepo(db)
   const update = (changes: Parameters<typeof repo.update>[1]) => void repo.update(item.id, changes, Date.now())
-  const archived = item.status === 'archived'
+  const inWardrobe = item.status === 'active'
+  const sortedOut = item.status === 'sortOut'
 
   return (
     <Page title={CATEGORY_LABELS[item.category]} back="/schrank">
@@ -63,7 +64,7 @@ export function ItemDetailPage() {
           <p className="mt-1 text-sm text-muted">
             {outfitCount ? `In ${outfitCount} ${outfitCount === 1 ? 'Outfit' : 'Outfits'}.` : 'Noch in keinem gespeicherten Outfit.'}
           </p>
-          {!archived && (
+          {inWardrobe && (
             <button
               type="button"
               disabled={!!wornToday}
@@ -74,7 +75,7 @@ export function ItemDetailPage() {
             </button>
           )}
           {/* "Mischen" with this piece locked already answers "was passt dazu?"; this just makes it findable */}
-          {!archived && focusRow(item) && (
+          {inWardrobe && focusRow(item) && (
             <button
               type="button"
               onClick={() => void navigate(`/kombinieren?${FOCUS_PARAM}=${item.id}`)}
@@ -88,9 +89,23 @@ export function ItemDetailPage() {
         <TagEditor value={item} onChange={(patch) => update({ ...patch, userEdited: true })} />
 
         <section className="flex flex-wrap gap-3 border-t border-border pt-6">
-          <button type="button" className={btn} onClick={() => update({ status: archived ? 'active' : 'archived' })}>
-            {archived ? 'Zurück in den Schrank' : 'Archivieren'}
-          </button>
+          {inWardrobe ? (
+            <button type="button" className={btn} onClick={() => update({ status: 'archived' })}>
+              Archivieren
+            </button>
+          ) : (
+            <>
+              <button type="button" className={btn} onClick={() => update({ status: 'active' })}>
+                Zurück in den Schrank
+              </button>
+              {/* sorted out is a decision in progress: archiving is the next step, not a detour through the wardrobe */}
+              {sortedOut && (
+                <button type="button" className={btn} onClick={() => update({ status: 'archived' })}>
+                  Archivieren
+                </button>
+              )}
+            </>
+          )}
           {!confirmDelete ? (
             <button type="button" className={`${btn} text-red-700 dark:text-red-300`} onClick={() => setConfirmDelete(true)}>
               Löschen
