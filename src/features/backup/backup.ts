@@ -12,7 +12,7 @@ const FORMAT = 'claudia-backup'
 // 2: trips, plans and memory photos (Phase 7); an older app refuses such a file instead of dropping them
 const VERSION = 2
 /** UI flags that describe this device, not the wardrobe. */
-const DEVICE_SETTINGS = new Set(['apiKeySet', 'onboarded', 'weather', 'dayTarget', 'notificationsDeclined'])
+const DEVICE_SETTINGS = new Set(['apiKeySet', 'onboarded', 'weather', 'dayTarget', 'notificationsDeclined', 'lastBackupAt', 'backupHintSnoozedAt'])
 
 interface BackupData {
   format: typeof FORMAT

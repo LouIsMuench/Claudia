@@ -265,7 +265,7 @@ export interface Plan {
   items: OutfitItems
   occasion?: Id
   tripId?: Id
-  source: 'trip' | 'lookbook' | 'combine' | 'suggestion'
+  source: 'trip' | 'lookbook' | 'combine' | 'suggestion' | 'chat'
 }
 
 export interface Feedback {

@@ -2,13 +2,14 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { db } from '../../db/db'
-import { chatRepo, outfitsRepo, settingsRepo, wearRepo } from '../../db/repositories'
+import { chatRepo, outfitsRepo, plansRepo, settingsRepo, wearRepo } from '../../db/repositories'
 import type { ChatMessage, Id, Item, OutfitItems, ProposedChange, SearchSuggestion } from '../../types/domain'
 import { BottomBar } from '../../ui/BottomBar'
 import { Chip } from '../../ui/Chip'
 import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
 import { EmptyState } from '../../ui/EmptyState'
 import { OutfitCard } from '../../ui/OutfitCard'
+import { PlanDayButton } from '../../ui/PlanDayButton'
 import { resolveOutfit } from '../../ui/resolveOutfit'
 import { Page } from '../../ui/Page'
 import { Toast } from '../../ui/Toast'
@@ -20,7 +21,7 @@ import { ask, SettingsError, type ChatPhoto } from './ask'
 import { TREND_QUESTION, trendCents } from './trends'
 import { listModels } from '../../services/openrouter/client'
 import { getModels } from '../../services/openrouter/settings'
-import { formatNumber, localDay } from '../../lib/format'
+import { dayLabel, formatNumber, localDay } from '../../lib/format'
 import { buyNewPiece, isNewPiece } from './newPiece'
 import { photoSource } from '../../platform'
 import { useImageUrl } from '../../ui/useImageUrl'
@@ -155,6 +156,7 @@ export function ChatPage() {
               const now = Date.now()
               void wearRepo(db).log(ids, localDay(now), now).then(() => say('Viel Spaß heute! Ist eingetragen.'))
             }}
+            onPlan={(o, d) => void plansRepo(db).add(o, d, 'chat', Date.now(), occasion).then(() => say(`Geplant für ${dayLabel(d)}`))}
           />
         ))}
 
@@ -298,11 +300,13 @@ function Message({
   byId,
   onSave,
   onWear,
+  onPlan,
 }: {
   message: ChatMessage
   byId: ReadonlyMap<Id, Item>
   onSave: (o: OutfitItems) => void
   onWear: (ids: Id[]) => void
+  onPlan: (o: OutfitItems, date: string) => void
 }) {
   if (message.role === 'user') {
     return (
@@ -347,6 +351,11 @@ function Message({
                   >
                     <MaterialIcon name="star" />
                   </button>
+                  {!missing && (
+                    <PlanDayButton onPick={(d) => onPlan(o, d)} className="grid size-11 place-items-center rounded-full active:bg-surface-2">
+                      <MaterialIcon name="calendar_month" />
+                    </PlanDayButton>
+                  )}
                   {ids.length > 0 && (
                     <Link to={tryOnLink(o, 'chat')} aria-label="Anprobieren" className="grid size-11 place-items-center rounded-full active:bg-surface-2">
                       <MaterialIcon name="apparel" />
