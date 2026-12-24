@@ -15,6 +15,9 @@ import { CUT_MAX } from '../../pipeline/classification'
 import { CATEGORIES, CATEGORY_SLOT, PATTERNS, SEASONS, STYLES, type ItemTags, type Level } from '../../types/domain'
 
 const LEVELS: Level[] = [1, 2, 3, 4, 5]
+const field_ = 'mt-1 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-base text-text'
+/** care and fit notes she writes herself; long enough for a sentence, short enough to stay a note */
+export const NOTES_MAX = 120
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -156,7 +159,7 @@ export function TagEditor({ value, onChange }: { value: ItemTags; onChange: (pat
           maxLength={CUT_MAX}
           placeholder="z. B. tailliert, hüftlang, Puffärmel"
           onBlur={(e) => e.target.value.trim() !== (value.cut ?? '') && set({ cut: e.target.value.trim() || undefined })}
-          className="mt-1 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-base text-text"
+          className={field_}
         />
       </label>
 
@@ -167,11 +170,40 @@ export function TagEditor({ value, onChange }: { value: ItemTags; onChange: (pat
             <input
               defaultValue={value[field] ?? ''}
               onBlur={(e) => e.target.value !== (value[field] ?? '') && set({ [field]: e.target.value.trim() || undefined })}
-              className="mt-1 min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-base text-text"
+              className={field_}
             />
           </label>
         ))}
+        <label className="text-sm font-medium text-muted">
+          Preis in Euro
+          <input
+            type="number"
+            inputMode="decimal"
+            step="0.01"
+            min="0"
+            defaultValue={value.price ?? ''}
+            placeholder="freiwillig"
+            onBlur={(e) => {
+              // only for "Mein Schrank in Zahlen": without a price an item simply has no cost per wear
+              const price = Number(e.target.value)
+              const next = e.target.value.trim() && Number.isFinite(price) && price >= 0 ? Math.round(price * 100) / 100 : undefined
+              if (next !== value.price) set({ price: next })
+            }}
+            className={field_}
+          />
+        </label>
       </div>
+
+      <label className="block text-sm font-medium text-muted">
+        Notiz
+        <input
+          defaultValue={value.notes ?? ''}
+          maxLength={NOTES_MAX}
+          placeholder="z. B. nur Handwäsche, fällt klein aus"
+          onBlur={(e) => e.target.value.trim() !== (value.notes ?? '') && set({ notes: e.target.value.trim() || undefined })}
+          className={field_}
+        />
+      </label>
     </div>
   )
 }

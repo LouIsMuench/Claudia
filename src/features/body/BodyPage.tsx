@@ -70,6 +70,8 @@ export function BodyPage() {
                     inputMode="numeric"
                     defaultValue={body?.[m] ?? ''}
                     placeholder={`z. B. ${example}`}
+                    // the wrapping label competes with the placeholder in some readers; be explicit
+                    aria-label={`${label} in cm`}
                     aria-describedby={`guide-${m}`}
                     onBlur={(e) => number(m, e.target.value, min, max, `Bitte zwischen ${min} und ${max} cm.`)}
                     className="min-h-11 w-28 rounded-xl border border-border bg-surface px-3 text-base text-text"

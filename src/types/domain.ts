@@ -205,7 +205,7 @@ export interface Item {
 /** The descriptive fields of an item: what classification fills in and the tag editor changes. */
 export type ItemTags = Pick<
   Item,
-  'slot' | 'category' | 'colors' | 'pattern' | 'material' | 'cut' | 'styles' | 'occasions' | 'seasons' | 'warmth' | 'formality' | 'weatherSensitive' | 'beltLoops' | 'brand'
+  'slot' | 'category' | 'colors' | 'pattern' | 'material' | 'cut' | 'styles' | 'occasions' | 'seasons' | 'warmth' | 'formality' | 'weatherSensitive' | 'beltLoops' | 'brand' | 'price' | 'notes'
 >
 
 export interface StoredImage {

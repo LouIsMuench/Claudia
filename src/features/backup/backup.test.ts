@@ -38,6 +38,8 @@ async function fill(db: ClaudiaDB) {
       category: 'jeans',
       beltLoops: true,
       cut: 'high waist, weites Bein',
+      price: 89.9,
+      notes: 'nur kalt waschen',
       colors: [{ hex: '#1f2a44', name: 'navy', share: 1 }],
       pattern: 'logo',
       styles: ['cozy'],
