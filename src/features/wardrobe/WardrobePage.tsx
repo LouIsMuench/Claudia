@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { db } from '../../db/db'
 import { reservedItemIds } from '../../engine/reserve'
+import { HISTORY } from '../../engine/weights'
 import { localDay } from '../../lib/format'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { queue } from '../../pipeline/appQueue'
@@ -17,7 +18,6 @@ import { JobProgress } from './JobProgress'
 import { tripState } from '../trips/tripState'
 import { MaterialIcon } from '../../ui/MaterialIcon'
 
-export const NOT_WORN_DAYS_DEFAULT = 60
 
 function parseFilter(raw: string | null): CatalogFilter {
   try {
@@ -30,7 +30,7 @@ function parseFilter(raw: string | null): CatalogFilter {
 export function WardrobePage() {
   const items = useLiveQuery(() => db.items.orderBy('createdAt').reverse().toArray())
   const jobCount = useLiveQuery(() => db.jobs.count())
-  const notWornDays = useSetting<number>('notWornDays') ?? NOT_WORN_DAYS_DEFAULT
+  const notWornDays = useSetting<number>('notWornDays') ?? HISTORY.longUnwornDays
   // filter lives in the URL, so it survives opening an item and coming back
   const [params, setParams] = useSearchParams()
   const filter = parseFilter(params.get('f'))

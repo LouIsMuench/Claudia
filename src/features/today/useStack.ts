@@ -8,7 +8,6 @@ import { engineSettings } from '../profile/profile'
 import { everydayItems } from '../../engine/reserve'
 import { localDay } from '../../lib/format'
 import { tripState } from '../trips/tripState'
-import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
 
 const STACK_SIZE = 10
 
@@ -32,7 +31,7 @@ export function useStack(occasion: Id | undefined, weather: Weather | undefined,
     if (!ready) return
     let cancelled = false
     void (async () => {
-      const [items, feedback, days, engine, { trips, plans }] = await Promise.all([db.items.toArray(), db.feedback.toArray(), db.settings.get('notWornDays'), engineSettings(db), tripState(db)])
+      const [items, feedback, engine, { trips, plans }] = await Promise.all([db.items.toArray(), db.feedback.toArray(), engineSettings(db), tripState(db)])
       const now = Date.now()
       const startOfDay = new Date(now).setHours(0, 0, 0, 0)
       const ctx = {
@@ -40,7 +39,6 @@ export function useStack(occasion: Id | undefined, weather: Weather | undefined,
         seen: feedback.filter((f) => f.createdAt >= startOfDay).map((f) => f.itemIds),
         occasion,
         weather,
-        longUnwornDays: typeof days?.value === 'number' ? days.value : NOT_WORN_DAYS_DEFAULT,
         prefs: learnPreferences(feedback),
         ...engine,
       }

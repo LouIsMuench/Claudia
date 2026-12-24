@@ -36,9 +36,11 @@ export function LookbookPage() {
   const shown = outfits.filter((o) => !occasion || o.occasion === occasion)
   const used = new Set(outfits.map((o) => o.occasion))
 
-  const onWear = (ids: Id[]) => {
+  const onWear = (ids: Id[], occasion?: Id) => {
     const now = clock()
-    void wearRepo(db).log(ids, localDay(now), now).then(() => say('Viel Spaß heute! Ist eingetragen.'))
+    void wearRepo(db)
+      .wearOutfit(ids, localDay(now), now, { occasion })
+      .then((logId) => say(logId ? 'Viel Spaß heute! Ist eingetragen.' : 'Die Teile stehen heute schon in deinem Tagebuch.'))
   }
 
   if (!outfits.length) {
@@ -81,7 +83,7 @@ export function LookbookPage() {
                 <OutfitCard pieces={pieces} missing={missing} className="aspect-[3/4]" />
               )}
               <div className="flex">
-                <button type="button" disabled={!ids.length} onClick={() => onWear(ids)} className="min-h-11 flex-1 rounded-full text-sm font-medium active:bg-surface-2 disabled:opacity-40">
+                <button type="button" disabled={!ids.length} onClick={() => onWear(ids, o.occasion)} className="min-h-11 flex-1 rounded-full text-sm font-medium active:bg-surface-2 disabled:opacity-40">
                   Heute an
                 </button>
                 {!missing && (

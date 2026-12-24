@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { db } from '../../db/db'
-import { feedbackRepo, outfitsRepo, plansRepo, wearRepo } from '../../db/repositories'
+import { outfitsRepo, plansRepo, wearRepo } from '../../db/repositories'
 import { isBelt } from '../../engine/belt'
 import { learnPreferences } from '../../engine/preferences'
 import { rolesOf } from '../../engine/filters'
@@ -15,11 +15,9 @@ import { PlanDayButton } from '../../ui/PlanDayButton'
 import { Toast } from '../../ui/Toast'
 import { useToast } from '../../ui/useToast'
 import { useWeather } from '../today/useWeather'
-import { useSetting } from '../settings/useSetting'
 import { engineSettings } from '../profile/profile'
 import { everydayItems, reservedItemIds } from '../../engine/reserve'
 import { tripState } from '../trips/tripState'
-import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
 import { tryOnLink } from '../tryon/tryOn'
 import { Carousel } from './Carousel'
 import { FOCUS_PARAM, focusRow } from './focus'
@@ -64,7 +62,6 @@ function Combine({ items }: { items: Item[] }) {
   const focusedIndex = focusedRow && focusedRow !== 'layer' ? items.filter((i) => rolesOf(i).includes(focusedRow)).findIndex((i) => i.id === focus.id) : -1
   const startRow = focusedIndex >= 0 ? focusedRow : undefined
   const weather = useWeather()
-  const notWornDays = useSetting<number>('notWornDays') ?? NOT_WORN_DAYS_DEFAULT
   const [mode, setMode] = useState<Mode>(startRow === 'onepiece' ? 'onepiece' : 'separates')
   const [index, setIndex] = useState<Record<Row, number>>({ top: 0, bottom: 0, onepiece: 0, shoes: 0, ...(startRow ? { [startRow]: focusedIndex } : {}) })
   const [locked, setLocked] = useState<Partial<Record<Row, boolean>>>(startRow ? { [startRow]: true } : {})
@@ -108,7 +105,6 @@ function Combine({ items }: { items: Item[] }) {
     const ctx = {
       now: clock(),
       weather: weather.day,
-      longUnwornDays: notWornDays,
       prefs: learnPreferences(await db.feedback.toArray()),
       ...(await engineSettings(db)),
     }
@@ -133,8 +129,9 @@ function Combine({ items }: { items: Item[] }) {
   const onWear = () => {
     const now = clock()
     const ids = Object.values(pieces()).filter((x): x is string => !!x)
-    void feedbackRepo(db).add({ itemIds: ids, verdict: 'wearToday', createdAt: now })
-    void wearRepo(db).log(ids, localDay(now), now).then(() => say('Viel Spaß heute! Ist eingetragen.'))
+    void wearRepo(db)
+      .wearOutfit(ids, localDay(now), now, { weather: weather.day })
+      .then((logId) => say(logId ? 'Viel Spaß heute! Ist eingetragen.' : 'Die Teile stehen heute schon in deinem Tagebuch.'))
   }
 
   return (

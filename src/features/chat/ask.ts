@@ -5,14 +5,12 @@ import { learnPreferences } from '../../engine/preferences'
 import type { Weather } from '../../engine/types'
 import { OfflineError } from '../../lib/errors'
 import { jpegDataUrl, resizePhoto } from '../../pipeline/images'
-import { listModels } from '../../services/openrouter/client'
 import { addCost } from '../../services/openrouter/costs'
-import { getApiKey, getModels } from '../../services/openrouter/settings'
+import { cachedModels, getApiKey, getModels } from '../../services/openrouter/settings'
 import type { ColorProfile, Id } from '../../types/domain'
 import { sanitizeNotes } from '../memory/notes'
 import { sanitizeBody } from '../body/body'
 import { sanitizeStyle } from '../style/style'
-import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
 import { engineSettings } from '../profile/profile'
 import { everydayItems, reservedItemIds } from '../../engine/reserve'
 import { localDay } from '../../lib/format'
@@ -34,7 +32,7 @@ const NO_VISION =
 
 /** The resized inspo photo, stored for the message, and the same photo as data: URL for the chat model. */
 async function prepareInspo(file: File, model: string) {
-  const info = (await listModels().catch(() => [])).find((m) => m.id === model)
+  const info = (await cachedModels().catch(() => [])).find((m) => m.id === model)
   if (info && !info.vision) throw new SettingsError(NO_VISION)
   const photo = await resizePhoto(file).catch(() => {
     throw new Error('Das Foto konnte ich nicht öffnen. Versuch es bitte mit einem anderen.')
@@ -96,7 +94,7 @@ export async function ask(
     // an inspo is about a whole look: an earlier shop piece would only distract
     const piece = shot ?? (inspo ? undefined : latestNewPiece(history.slice(-HISTORY_MESSAGES)))
     const [engine, { trips, plans }] = await Promise.all([engineSettings(db), tripState(db)])
-    const newPiece = piece && newPieceFacts(everydayItems(items, trips, plans, localDay(now)), piece, { now, longUnwornDays: NOT_WORN_DAYS_DEFAULT, ...engine })
+    const newPiece = piece && newPieceFacts(everydayItems(items, trips, plans, localDay(now)), piece, { now, ...engine })
     const context = buildChatContext({
       items,
       occasions,

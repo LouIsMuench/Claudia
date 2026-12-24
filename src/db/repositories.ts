@@ -1,6 +1,7 @@
 import { DEFAULT_OCCASIONS, type ChatMessage, type Feedback, type Id, type Item, type ItemTags, type Occasion, type Outfit, type OutfitItems, type Plan, type Trip } from '../types/domain'
 import { newId } from '../lib/id'
 import type { ClaudiaDB } from './db'
+import type { Weather } from '../engine/types'
 
 
 export type NewItem = Omit<Item, 'id' | 'createdAt' | 'updatedAt' | 'wearCount' | 'lastWornAt'>
@@ -92,6 +93,16 @@ export const wearRepo = (db: ClaudiaDB) => ({
       return id
     })
   },
+  /**
+   * "Heute anziehen" from anywhere: the wear log plus the feedback the engine learns from.
+   * Without the feedback an outfit she really wore teaches Claudia nothing and still shows up in today's stack.
+   * Returns the new log id, or undefined when every piece was already logged today (then nothing was written).
+   */
+  async wearOutfit(itemIds: Id[], date: string, now: number, ctx: { occasion?: Id; weather?: Weather; outfitId?: Id } = {}): Promise<Id | undefined> {
+    await feedbackRepo(db).add({ itemIds, verdict: 'wearToday', occasion: ctx.occasion, weatherSnapshot: ctx.weather, createdAt: now })
+    return wearRepo(db).log(itemIds, date, now, ctx.outfitId)
+  },
+
   /** Memory of the day (Phase 7.3); an empty note is removed. */
   setNote: (logId: Id, note: string) => db.wearLogs.update(logId, { note: note.trim() || undefined }),
   addPhoto: (logId: Id, photo: Blob): Promise<Id> =>

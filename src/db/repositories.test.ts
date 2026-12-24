@@ -204,3 +204,17 @@ test('a chat shop photo goes with its message (remove and clear)', async () => {
   expect(await db.images.get(inspo)).toBeUndefined()
   expect(await db.images.get(other)).toBeDefined()
 })
+
+test('wearing an outfit also writes the feedback the engine learns from', async () => {
+  const id = await addShirt()
+  const logId = await wearRepo(db).wearOutfit([id], '2026-12-24', 1_700_000_000_000, { occasion: 'alltag' })
+  expect(logId).toBeTruthy()
+  const feedback = await db.feedback.toArray()
+  expect(feedback).toHaveLength(1)
+  expect(feedback[0]).toMatchObject({ itemIds: [id], verdict: 'wearToday', occasion: 'alltag' })
+  expect(await db.wearLogs.count()).toBe(1)
+
+  // the same pieces again on the same day: no second log, and the page must not claim one
+  expect(await wearRepo(db).wearOutfit([id], '2026-12-24', 1_700_000_001_000)).toBeUndefined()
+  expect(await db.wearLogs.count()).toBe(1)
+})

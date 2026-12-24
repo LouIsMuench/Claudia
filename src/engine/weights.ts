@@ -69,6 +69,8 @@ export const WARMTH = { reasonMinScore: 0.85, noWeather: 0.5 }
 
 /** Wear history (factor 6) and hoodie rules (SPEC 6.2). */
 export const HISTORY = {
+  /** default for the setting `notWornDays`: from this many days on a piece counts as long unworn */
+  longUnwornDays: 60,
   /** worn within this many days → malus */
   recentDays: 3,
   longUnworn: 1,

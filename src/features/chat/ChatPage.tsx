@@ -19,8 +19,7 @@ import { changeText, decideChange } from '../memory/changes'
 import { tryOnLink } from '../tryon/tryOn'
 import { ask, SettingsError, type ChatPhoto } from './ask'
 import { TREND_QUESTION, trendCents } from './trends'
-import { listModels } from '../../services/openrouter/client'
-import { getModels } from '../../services/openrouter/settings'
+import { cachedModels, getModels } from '../../services/openrouter/settings'
 import { dayLabel, formatNumber, localDay } from '../../lib/format'
 import { buyNewPiece, isNewPiece } from './newPiece'
 import { photoSource } from '../../platform'
@@ -40,7 +39,7 @@ function useTrendCost() {
   const [cents, setCents] = useState<string>()
   useEffect(() => {
     let live = true
-    Promise.all([getModels(), listModels()]).then(
+    Promise.all([getModels(), cachedModels()]).then(
       ([{ chat }, models]) => {
         const m = models.find((x) => x.id === chat)
         if (live && m) setCents(formatNumber(trendCents(m)))
@@ -75,6 +74,13 @@ export function ChatPage() {
   useEffect(() => {
     end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [messages?.length, busy, error])
+
+  // leaving the chat with a photo waiting kept its blob in memory until the app was reloaded
+  const photoUrl = useRef<string>(undefined)
+  useEffect(() => {
+    photoUrl.current = photo?.url
+  }, [photo])
+  useEffect(() => () => void (photoUrl.current && URL.revokeObjectURL(photoUrl.current)), [])
 
   if (!messages || !items) return null
   // shop pieces photographed in the chat are shown like wardrobe items, but only here
@@ -154,7 +160,9 @@ export function ChatPage() {
             onSave={(o) => void outfitsRepo(db).save(o, 'chat', Date.now(), occasion).then(() => say('Im Lookbook gespeichert'))}
             onWear={(ids) => {
               const now = Date.now()
-              void wearRepo(db).log(ids, localDay(now), now).then(() => say('Viel Spaß heute! Ist eingetragen.'))
+              void wearRepo(db)
+                .wearOutfit(ids, localDay(now), now, { occasion, weather: weather.day })
+                .then((logId) => say(logId ? 'Viel Spaß heute! Ist eingetragen.' : 'Die Teile stehen heute schon in deinem Tagebuch.'))
             }}
             onPlan={(o, d) => void plansRepo(db).add(o, d, 'chat', Date.now(), occasion).then(() => say(`Geplant für ${dayLabel(d)}`))}
           />

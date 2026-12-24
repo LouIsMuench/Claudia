@@ -83,16 +83,15 @@ export function TodayPage() {
   const onSwipe = (s: Suggestion, verdict: Verdict) => {
     pop()
     const now = clock()
-    void feedbackRepo(db).add({ itemIds: ids(s), verdict, occasion, weatherSnapshot: engineWeather, createdAt: now })
-    if (verdict === 'wearToday') void wearRepo(db).log(ids(s), localDay(now), now).then(setMemoryLog)
+    if (verdict === 'wearToday') void wearRepo(db).wearOutfit(ids(s), localDay(now), now, { occasion, weather: engineWeather }).then(setMemoryLog)
+    else void feedbackRepo(db).add({ itemIds: ids(s), verdict, occasion, weatherSnapshot: engineWeather, createdAt: now })
     say(TOAST[verdict])
   }
 
   const wearPlan = (p: Plan) => {
     const now = clock()
     const { ids } = resolveOutfit(p.items, byId)
-    void feedbackRepo(db).add({ itemIds: ids, verdict: 'wearToday', occasion: p.occasion, weatherSnapshot: engineWeather, createdAt: now })
-    void wearRepo(db).log(ids, localDay(now), now).then(setMemoryLog)
+    void wearRepo(db).wearOutfit(ids, localDay(now), now, { occasion: p.occasion, weather: engineWeather }).then(setMemoryLog)
     say(TOAST.wearToday)
   }
 

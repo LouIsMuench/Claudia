@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { db } from '../../db/db'
 import { formatNumber } from '../../lib/format'
 import { describeCut } from '../../pipeline/appQueue'
-import { listModels } from '../../services/openrouter/client'
-import { getModels } from '../../services/openrouter/settings'
+import { cachedModels, getModels } from '../../services/openrouter/settings'
 import { cutCents } from '../settings/models'
 import { fillCuts, piecesWithoutCut } from './cutBackfill'
 
@@ -18,7 +17,7 @@ export function CutBackfill() {
 
   useEffect(() => {
     let live = true
-    Promise.all([getModels(), listModels()]).then(
+    Promise.all([getModels(), cachedModels()]).then(
       ([{ classify }, models]) => {
         const m = models.find((x) => x.id === classify)
         if (live) setCentsEach(m ? cutCents(m) : null)

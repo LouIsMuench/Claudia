@@ -3,8 +3,7 @@ import { Link } from 'react-router'
 import { formatNumber } from '../../lib/format'
 import { PROFILE_LABELS } from '../../lib/labels'
 import { photoSource } from '../../platform'
-import { listModels } from '../../services/openrouter/client'
-import { getModels } from '../../services/openrouter/settings'
+import { cachedModels, getModels } from '../../services/openrouter/settings'
 import type { ProfileFeatures } from '../../types/domain'
 import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
 import { useImageUrl } from '../../ui/useImageUrl'
@@ -18,7 +17,7 @@ function useCents() {
   const [cents, setCents] = useState<number | null>()
   useEffect(() => {
     let live = true
-    Promise.all([getModels(), listModels()]).then(
+    Promise.all([getModels(), cachedModels()]).then(
       ([{ analyze }, models]) => {
         const m = models.find((x) => x.id === analyze)
         if (live) setCents(m ? analyzeCents(m) : null)

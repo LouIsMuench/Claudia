@@ -14,7 +14,6 @@ import { ClaudiaAvatar } from '../../ui/ClaudiaAvatar'
 import { Cutout } from '../../ui/Cutout'
 import { OutfitCard } from '../../ui/OutfitCard'
 import { Page } from '../../ui/Page'
-import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
 import { engineSettings } from '../profile/profile'
 import { everydayItems } from '../../engine/reserve'
 import { localDay } from '../../lib/format'
@@ -67,8 +66,7 @@ async function analyse(file: File, onStep: (text: string) => void): Promise<Resu
   }
   const { trips, plans } = await tripState(db)
   const items = everydayItems((await db.items.toArray()).filter((i) => i.status === 'active'), trips, plans, localDay(now))
-  const notWornDays = (await db.settings.get('notWornDays'))?.value
-  const ctx = { now, longUnwornDays: typeof notWornDays === 'number' ? notWornDays : NOT_WORN_DAYS_DEFAULT, ...(await engineSettings(db)) }
+  const ctx = { now, ...(await engineSettings(db)) }
   const outfits = outfitsWith(items, candidate, ctx)
   const duplicates = nearDuplicates(candidate, items)
   const similar = similarItems(items, candidate).filter((i) => !duplicates.includes(i))

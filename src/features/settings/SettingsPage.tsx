@@ -4,6 +4,7 @@ import { Page } from '../../ui/Page'
 import { CutBackfill } from '../wardrobe/CutBackfillCard'
 import { ApiKeyForm } from './ApiKeyForm'
 import { ModelSettings } from './ModelSettings'
+import { NotWornSetting } from './NotWornSetting'
 import { PlaceSettings } from './PlaceSettings'
 
 // dev-only tools; the import disappears from the production build
@@ -44,6 +45,10 @@ export function SettingsPage() {
       <section className="mx-4 mb-4 rounded-card bg-surface p-4 shadow-soft">
         <h2 className="mb-3 text-sm font-medium text-muted">KI-Modelle</h2>
         <ModelSettings />
+      </section>
+      <section className="mx-4 mb-4 rounded-card bg-surface p-4 shadow-soft">
+        <h2 className="mb-1 text-sm font-medium text-muted">Lange nicht getragen</h2>
+        <NotWornSetting />
       </section>
       <section className="mx-4 mb-4 rounded-card bg-surface p-4 shadow-soft">
         <h2 className="mb-1 text-sm font-medium text-muted">Schnitte nachtragen</h2>
