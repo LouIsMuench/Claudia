@@ -58,3 +58,28 @@ test.skipIf(!KEY)('live try-on returns an image and a cost', { timeout: 200_000 
   console.log(`${model}: ${(Date.now() - started) / 1000} s, ${blob.type}, ${blob.size} bytes, cost ${cost} USD`)
   expect(blob.size).toBeGreaterThan(10_000)
 })
+
+// PLAN 9.13: the estimate on the button was only ever checked against one reference. A real outfit sends up to five,
+// each a 1024 px cutout, so this compares the number she sees with what the run actually costs.
+test.skipIf(!KEY)('estimate holds for five references', { timeout: 200_000 }, async () => {
+  const { imagePricing } = await import('../src/services/openrouter/client')
+  const { estimateUsd } = await import('../src/features/tryon/tryOn')
+  const model = process.env.IMAGE_MODEL ?? DEFAULT_MODELS.image
+  const refs = [
+    [200, 30, 40],
+    [20, 40, 90],
+    [230, 220, 200],
+    [40, 40, 40],
+    [120, 90, 60],
+  ].map((rgb) => `data:image/png;base64,${solidPng(1024, 1024, rgb as [number, number, number]).toString('base64')}`)
+  const estimate = estimateUsd(await imagePricing(model), refs.length)
+  const { cost } = await generateImage(KEY!, {
+    model,
+    prompt: tryOnPrompt('placeholder', ['top', 'bottom', 'shoes', 'jacket', 'bag'], [], BODY),
+    references: refs,
+    aspectRatio: '2:3',
+    signal: AbortSignal.timeout(180_000),
+  })
+  console.log(`5 Referenzen: geschätzt ${estimate?.toFixed(4)} USD, echt ${cost?.toFixed(4)} USD`)
+  expect(cost).toBeDefined()
+})

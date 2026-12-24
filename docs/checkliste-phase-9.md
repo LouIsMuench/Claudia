@@ -74,6 +74,19 @@ Alles außer der Anprobe (9.3) kostet nichts.
 - [ ] Dabei darf **kein** Vorschlag „Soll ich mir das merken?“ oder „Regler verstellen?“ erscheinen.
 - [ ] Normale Frage „Merk dir: ich mag es lieber schlicht“ → der Vorschlag kommt wie gewohnt.
 
+## Freisteller nachbessern (1.13)
+
+- [ ] Ein Teil mit Bügel oder unruhigem Hintergrund öffnen → „Bügel wegwischen“.
+- [ ] Mit dem Finger über den Bügel wischen: Es verschwindet genau dort, wo du wischst, und die Striche folgen dem Finger ohne Verzögerung.
+- [ ] Die Seite scrollt dabei **nicht** mit, auch nicht bei einem langen Strich.
+- [ ] „Grob“ und „Fein“ fühlen sich merklich unterschiedlich an.
+- [ ] „Zurück“ nimmt den letzten Strich weg, dreimal hintereinander auch.
+- [ ] „Fertig“ → das Teil sitzt neu im Bild (der Zuschnitt läuft noch einmal), das Vorschaubild im Schrank stimmt.
+- [ ] Danach „Neu freistellen“ → zweimal tippen, kurz warten: Der Freisteller ist wieder der ursprüngliche, dein Wischen ist weg. Das ist so gewollt.
+- [ ] Beim allerersten Mal auf dem Handy lädt die Freistell-Hilfe (braucht Internet). Kommt dabei ein Fortschritt, oder hängt die App stumm?
+- [ ] Flugmodus an, bei einem **neuen** Teil „Neu freistellen“ → klare deutsche Meldung, keine kaputte Seite.
+- [ ] Sichern und wieder einspielen: Der nachgebesserte Freisteller ist noch da.
+
 ## Zum Schluss
 
 - [ ] App schließen und neu öffnen: Alles ist noch da.

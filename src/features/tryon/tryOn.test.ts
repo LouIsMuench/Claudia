@@ -63,9 +63,11 @@ test('estimate: per-image prices incl. input references, base variant, most expe
   expect(estimateUsd(seed, 4)).toBeCloseTo(0.052)
   // variants only → smallest size
   expect(estimateUsd([[{ billable: 'output_image', unit: 'image', usd: 0.1, variant: '2k' }, { billable: 'output_image', unit: 'image', usd: 0.048, variant: '1k' }]], 3)).toBeCloseTo(0.048)
-  // token-priced: rough token counts, max over endpoints
+  // token-priced: rough token counts, max over endpoints. No per-reference price in the list, so the number stays
+  // the same for one piece and for four - that is the real nano-banana-2.1 case, measured live on 2026-12-24.
   const gemini = [[{ billable: 'output_image', unit: 'token', usd: 0.00003 }], [{ billable: 'output_image', unit: 'token', usd: 0.000033 }]]
-  expect(estimateUsd(gemini, 4)).toBeCloseTo(0.0528)
+  expect(estimateUsd(gemini, 4)).toBeCloseTo(0.066)
+  expect(estimateUsd(gemini, 1)).toBeCloseTo(estimateUsd(gemini, 4)!)
   expect(estimateUsd([], 4)).toBeUndefined()
 })
 

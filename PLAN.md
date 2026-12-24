@@ -218,7 +218,7 @@ Aus dem Code-Review vom 2026-12-24 (Befunde und Ideen). Entscheidungen in SPEC 0
 - [x] 9.6 Backup-Erinnerung auf „Heute“
 - [x] 9.7 „Outfits mit diesem Teil“ im Item-Detail
 - [x] 9.8 Eine echte Anprobe mit Maßen (2026-12-24, 5 Cent): Die Figur folgt den Maßen in den Verhältnissen (Hüfte breiter als Brust) und wird nicht idealisiert; Prompt unverändert gelassen. **Am Gerät mit ihrem eigenen Avatarfoto und mehreren Teilen noch offen** (9.3 der Checkliste)
-- [ ] 9.13 Anprobe mit 5 Referenzbildern live prüfen: stimmt die Kostenschätzung auch dann (bisher nur mit einem Bild gemessen)?
+- [x] 9.13 Anprobe mit 5 Referenzbildern live geprüft (2026-12-24): echt 0,0551 $ gegen geschätzte 0,0480 $. Die Preisliste des Modells führt keinen Posten pro Referenzbild, die Schätzung ist also konstant; sie liegt jetzt bei 0,0600 $ und damit über dem teuersten gemessenen Lauf
 - [x] 9.9 Die vier offenen Review-Befunde: `wearOutfit` schreibt Trage-Log und Feedback zusammen (Chat und Lookbook schrieben gar keins) und meldet nur dann Erfolg, wenn wirklich etwas eingetragen wurde; `cachedModels` statt vier Abrufen der Modellliste pro Seitenaufruf; `notWornDays` kommt aus `engineSettings` und ist in den Einstellungen änderbar; das Objekt-URL des Chat-Fotos wird beim Verlassen freigegeben
 - [x] 9.10 Ausmist-Modus `/mehr/ausmisten` (SPEC 9): lange nicht getragene Teile einzeln, mit „macht X gute Outfits möglich“; „Behalten“ hält 180 Tage, „Aussortieren“ setzt `sortOut`, die letzte Entscheidung lässt sich zurücknehmen. Der Schrank-Filter kennt jetzt „Aussortiert“
 - [x] 9.11 Eine Chat-Runde mit Text von außen (Trends, Inspo-Foto) schlägt keine Änderungen an Notizen oder Reglern mehr vor
