@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { db } from '../../db/db'
 import { feedbackRepo, outfitsRepo, plansRepo, wearRepo } from '../../db/repositories'
 import { isBelt } from '../../engine/belt'
@@ -22,6 +22,7 @@ import { tripState } from '../trips/tripState'
 import { NOT_WORN_DAYS_DEFAULT } from '../wardrobe/WardrobePage'
 import { tryOnLink } from '../tryon/tryOn'
 import { Carousel } from './Carousel'
+import { FOCUS_PARAM, focusRow } from './focus'
 import { LayerRow } from './LayerRow'
 import { MaterialIcon } from '../../ui/MaterialIcon'
 
@@ -48,20 +49,32 @@ const ROWS: Record<Mode, { slot: Row; label: string; plural: string }[]> = {
 }
 
 export function CombinePage() {
-  const navigate = useNavigate()
   const items = useLiveQuery(() => db.items.where('status').equals('active').sortBy('createdAt'))
+  // waiting for the wardrobe here lets Combine initialise its rows from it, without an effect
+  if (!items) return null
+  return <Combine items={items} />
+}
+
+function Combine({ items }: { items: Item[] }) {
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  // "Outfits mit diesem Teil" from the item detail: this piece starts selected and its row locked
+  const focus = items.find((i) => i.id === params.get(FOCUS_PARAM))
+  const focusedRow = focus && focusRow(focus)
+  const focusedIndex = focusedRow && focusedRow !== 'layer' ? items.filter((i) => rolesOf(i).includes(focusedRow)).findIndex((i) => i.id === focus.id) : -1
+  const startRow = focusedIndex >= 0 ? focusedRow : undefined
   const weather = useWeather()
   const notWornDays = useSetting<number>('notWornDays') ?? NOT_WORN_DAYS_DEFAULT
-  const [mode, setMode] = useState<Mode>('separates')
-  const [index, setIndex] = useState<Record<Row, number>>({ top: 0, bottom: 0, onepiece: 0, shoes: 0 })
-  const [locked, setLocked] = useState<Partial<Record<Row, boolean>>>({})
+  const [mode, setMode] = useState<Mode>(startRow === 'onepiece' ? 'onepiece' : 'separates')
+  const [index, setIndex] = useState<Record<Row, number>>({ top: 0, bottom: 0, onepiece: 0, shoes: 0, ...(startRow ? { [startRow]: focusedIndex } : {}) })
+  const [locked, setLocked] = useState<Partial<Record<Row, boolean>>>(startRow ? { [startRow]: true } : {})
   const { toast, say } = useToast()
-  const [layer, setLayer] = useState<Id | null>(null)
-  const [layerLocked, setLayerLocked] = useState(false)
+  const [layer, setLayer] = useState<Id | null>(focus && focusedRow === 'layer' ? focus.id : null)
+  const [layerLocked, setLayerLocked] = useState(focusedRow === 'layer')
   const [belt, setBelt] = useState<Id | null>(null)
   const [beltLocked, setBeltLocked] = useState(false)
 
-  const all = items ?? []
+  const all = items
   // Phase 7.10: trip pieces stay visible here, with a hint; "Mischen" leaves them out unless locked
   const trip = useLiveQuery(() => tripState(db))
   const reserved = trip ? reservedItemIds(trip.trips, trip.plans, localDay(clock())) : new Set<Id>()
@@ -124,7 +137,6 @@ export function CombinePage() {
     void wearRepo(db).log(ids, localDay(now), now).then(() => say('Viel Spaß heute! Ist eingetragen.'))
   }
 
-  if (!items) return null
   return (
     <Page title="Kombinieren">
       {hasDresses && (

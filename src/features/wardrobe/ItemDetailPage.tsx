@@ -6,6 +6,7 @@ import { itemsRepo, wearRepo } from '../../db/repositories'
 import { formatDate, localDay } from '../../lib/format'
 import { CATEGORY_LABELS } from '../../lib/labels'
 import { Cutout } from '../../ui/Cutout'
+import { FOCUS_PARAM, focusRow } from '../combine/focus'
 import { EmptyState } from '../../ui/EmptyState'
 import { Page } from '../../ui/Page'
 import { TagEditor } from './TagEditor'
@@ -70,6 +71,16 @@ export function ItemDetailPage() {
               className="mt-3 min-h-12 w-full rounded-full bg-accent px-5 font-medium text-on-accent shadow-soft active:scale-[0.98] disabled:bg-accent-soft disabled:text-text disabled:shadow-none"
             >
               {wornToday ? 'Heute getragen – erledigt' : 'Heute getragen'}
+            </button>
+          )}
+          {/* "Mischen" with this piece locked already answers "was passt dazu?"; this just makes it findable */}
+          {!archived && focusRow(item) && (
+            <button
+              type="button"
+              onClick={() => void navigate(`/kombinieren?${FOCUS_PARAM}=${item.id}`)}
+              className="mt-2 min-h-12 w-full rounded-full border border-border px-5 font-medium active:scale-[0.98]"
+            >
+              Outfits mit diesem Teil
             </button>
           )}
         </section>
