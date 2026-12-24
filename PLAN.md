@@ -26,7 +26,7 @@ Jeder Schritt endet mit: lauffähiger Stand, `npm run check` + `npm run build` g
 - [x] 1.10 Katalog-Raster + Filter (Slot/Kategorie, Farbe, Anlass, Saison, Stil, Favoriten, lange nicht getragen)
 - [x] 1.11 Item-Detail: bearbeiten, Trage-Statistik, „heute getragen“, archivieren, löschen
 - [x] 1.12 Backup: ZIP-Export/-Import (JSON + Bilder, ohne API-Key), Tests für Round-Trip
-- [ ] 1.13 (1b) Radierer-Pinsel im Prüf-Screen, falls Bügel mit freigestellt werden
+- [x] 1.13 (1b) Radierer-Pinsel: im Prüf-Screen **und** im Teil-Detail („Bügel oder Hintergrund wegwischen“), zwei Pinselbreiten, drei Schritte zurück, danach wird neu zugeschnitten
 - [ ] → Handy-Checkliste Phase 1
 
 ## Phase 2 – Claudia kombiniert
