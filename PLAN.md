@@ -218,6 +218,6 @@ Aus dem Code-Review vom 2026-12-24 (Befunde und Ideen). Entscheidungen in SPEC 0
 - [x] 9.6 Backup-Erinnerung auf „Heute“
 - [x] 9.7 „Outfits mit diesem Teil“ im Item-Detail
 - [ ] 9.8 *(kostet Geld, nur nach Freigabe)* Eine echte Anprobe mit Maßen über `tests/tryon-live.test.ts`: stimmen die Proportionen und die Längen, und sagt das Bild nichts über ihren Körper aus? Prompt ggf. nachschärfen
-- [ ] 9.9 Offene Review-Befunde: „Heute an“ im Chat schreibt kein Feedback (die Engine lernt daraus nichts und es fehlt in `seen`) und meldet Erfolg, auch wenn nichts eingetragen wurde; `listModels()` ohne Cache bei fünf Aufrufern; die Einstellung `notWornDays` wird an fünf Stellen gelesen, aber nirgends geschrieben; das Objekt-URL des Chat-Fotos wird beim Verlassen der Seite nicht freigegeben
+- [x] 9.9 Die vier offenen Review-Befunde: `wearOutfit` schreibt Trage-Log und Feedback zusammen (Chat und Lookbook schrieben gar keins) und meldet nur dann Erfolg, wenn wirklich etwas eingetragen wurde; `cachedModels` statt vier Abrufen der Modellliste pro Seitenaufruf; `notWornDays` kommt aus `engineSettings` und ist in den Einstellungen änderbar; das Objekt-URL des Chat-Fotos wird beim Verlassen freigegeben
 - [ ] → Handy-Checkliste Phase 9
 
