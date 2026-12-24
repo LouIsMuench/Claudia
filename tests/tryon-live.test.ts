@@ -81,5 +81,6 @@ test.skipIf(!KEY)('estimate holds for five references', { timeout: 200_000 }, as
     signal: AbortSignal.timeout(180_000),
   })
   console.log(`5 Referenzen: geschätzt ${estimate?.toFixed(4)} USD, echt ${cost?.toFixed(4)} USD`)
-  expect(cost).toBeDefined()
+  // the point of the number on the button: it may be too high, never too low
+  expect(estimate).toBeGreaterThanOrEqual(cost!)
 })

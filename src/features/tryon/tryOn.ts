@@ -64,10 +64,12 @@ export function tryOnPrompt(avatar: Avatar['kind'], garmentLabels: readonly stri
 // shortcut: token-priced models (Gemini, GPT-image) do not state tokens per image in the price list; Google lists
 // 1120 output tokens for a 1K image, OpenAI ~1400-1600 for a medium portrait.
 // Measured live on 2026-12-24 with nano-banana-2.1: 0.0498 USD for one reference, 0.0551 USD for five at 1024 px.
-// Its endpoint lists no per-reference price at all, so the number does not move with the number of pieces - 2000
-// output tokens (0.0600 USD) keep the flat estimate above the most expensive run measured. The number on the button
-// is a warning and may not come out under the real price. input_image still applies to models that do bill it;
-// 600 is the 2026-11-24 calibration and unmeasured, so it stays until a model that bills per reference is measured.
+// Its price list carries output_image only (checked against the raw list), so the estimate cannot follow the number
+// of pieces - it is the same for one and for five. The model does charge for references, the list just does not say
+// so: the bill rose by about 0.0013 USD per 1024 px reference. 2000 output tokens (0.0600 USD) keep the flat estimate
+// above the most expensive case, a real run being the avatar plus up to five pieces (~0.056 USD). The number on the
+// button is a warning and may not come out under the real price. input_image only ever applies to a model whose list
+// does name references; 600 is the 2026-11-24 guess and still unmeasured.
 const TOKENS = { output_image: 2000, input_image: 600, input_text: 400 }
 
 /**
