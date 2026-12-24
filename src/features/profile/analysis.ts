@@ -62,9 +62,10 @@ export async function analyzePhoto(photo: Blob): Promise<ProfileSuggestion> {
   const key = await getApiKey()
   if (!key) throw new Error('Dafür brauche ich deinen API-Key. Trag ihn unter Mehr → Einstellungen ein.')
   const { analyze: model } = await getModels()
-  const { json, cost } = await chatJson(key, {
+  const { json } = await chatJson(key, {
     model,
     schemaName: 'color_profile',
+    onCost: (usd) => addCost(db, usd, Date.now()),
     schema: profileSchema,
     // a detailed text plus hidden thinking
     maxTokens: 4000,
@@ -80,6 +81,5 @@ export async function analyzePhoto(photo: Blob): Promise<ProfileSuggestion> {
       },
     ],
   })
-  if (cost) await addCost(db, cost, Date.now())
   return validateProfile(json)
 }

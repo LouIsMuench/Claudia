@@ -76,10 +76,10 @@ export async function startRun(items: OutfitItems, byId: ReadonlyMap<Id, Item>, 
       references,
       aspectRatio: '2:3',
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(TIMEOUT_MS)]),
+      onCost: (usd) => addCost(db, usd, Date.now()),
     })
     const now = Date.now()
     await attachTryOn(db, items, source, blob, { model, avatarId: avatarId(avatar), createdAt: now, cost: cost ?? 0 })
-    if (cost) await addCost(db, cost, now)
     runs.delete(key)
   } catch (e) {
     // controller only fires on "Abbrechen" (the timeout is a separate signal): no error to show

@@ -1,6 +1,6 @@
 // "Was ist gerade angesagt?" (Phase 8.8): step 1 searches the web for current trends, with nothing about her in it.
 // Step 2 is the normal Claudia question, with the trend summary as context (ask.ts). SPEC 0, Entscheidung 8.8.
-import { chatWithWebSearch, type ChatMessage as ApiMessage, type ModelInfo } from '../../services/openrouter/client'
+import { chatWithWebSearch, type ChatMessage as ApiMessage, type ModelInfo, type OnCost } from '../../services/openrouter/client'
 
 /** results per search; Exa includes up to 10 results in its price */
 export const TREND_RESULTS = 5
@@ -31,8 +31,8 @@ export function trendMessages(now: number): ApiMessage[] {
 export const trendCents = (m: ModelInfo) => (m.promptPrice * (8000 + 6000) + m.completionPrice * (600 + 1000)) * 100 + SEARCH_USD * EXPECTED_SEARCHES * 100
 
 /** Runs the search. `found` is false without a search or an answer: a stale answer must not pass for a current one. */
-export async function searchTrends(key: string, model: string, now: number) {
-  const res = await chatWithWebSearch(key, { model, messages: trendMessages(now), maxResults: TREND_RESULTS })
+export async function searchTrends(key: string, model: string, now: number, onCost?: OnCost) {
+  const res = await chatWithWebSearch(key, { model, messages: trendMessages(now), maxResults: TREND_RESULTS, onCost })
   return { summary: res.text.slice(0, 3000), sources: res.sources, cost: res.cost, found: !!res.text && (res.searches > 0 || res.sources.length > 0) }
 }
 

@@ -108,3 +108,32 @@ test('imagePricing reads the price list per endpoint', async () => {
   expect(await imagePricing('a/b')).toEqual([[{ billable: 'output_image', unit: 'image', usd: 0.02 }, { billable: 'input_image', unit: 'image', usd: 0.008, variant: 'v' }]])
   expect(vi.mocked(fetch).mock.calls[0]![0]).toBe('https://openrouter.ai/api/v1/images/models/a/b/endpoints')
 })
+
+test('a paid answer is counted before it can be rejected as unparseable', async () => {
+  respond(200, { choices: [{ message: { content: 'not json' } }], usage: { cost: 0.004 } })
+  const counted: number[] = []
+  await expect(
+    chatJson('k', { model: 'm', messages: [], schemaName: 's', schema: {}, onCost: async (usd) => void counted.push(usd) }),
+  ).rejects.toBeInstanceOf(ApiError)
+  expect(counted).toEqual([0.004])
+})
+
+test('a paid image is counted even when no image came back', async () => {
+  respond(200, { data: [{ url: 'https://storage.example/x.png' }], usage: { cost: 0.039 } })
+  const counted: number[] = []
+  await expect(
+    generateImage('k', { model: 'm', prompt: 'p', references: [], onCost: async (usd) => void counted.push(usd) }),
+  ).rejects.toBeInstanceOf(ApiError)
+  expect(counted).toEqual([0.039])
+})
+
+test('a paid web search is counted, and a citation URL without a host is skipped instead of throwing', async () => {
+  respond(200, {
+    choices: [{ message: { content: 'Trend', annotations: [{ type: 'url_citation', url_citation: { url: 'https://' } }] } }],
+    usage: { cost: 0.02, server_tool_use_details: { web_search_requests: 1 } },
+  })
+  const counted: number[] = []
+  const res = await chatWithWebSearch('k', { model: 'm', messages: [], maxResults: 5, onCost: async (usd) => void counted.push(usd) })
+  expect(res.sources).toEqual([])
+  expect(counted).toEqual([0.02])
+})

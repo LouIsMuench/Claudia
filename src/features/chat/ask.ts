@@ -76,12 +76,13 @@ export async function ask(
     settingsRepo(db).get<unknown>('styleProfile'),
   ])
   const now = Date.now()
+  // every call OpenRouter bills gets counted the moment it reports a cost, even if the answer is unusable
+  const onCost = (usd: number) => addCost(db, usd, Date.now())
   const notes = sanitizeNotes(rawNotes)
   const shot = photo?.kind === 'piece' ? await photographNewPiece(photo.file, onStep, now) : undefined
   const inspo = photo?.kind === 'inspo' ? await prepareInspo(photo.file, model) : undefined
   if (trends) onStep('Ich schaue, was gerade angesagt ist …')
-  const found = trends ? await searchTrends(key, model, now) : undefined
-  if (found?.cost) await addCost(db, found.cost, Date.now())
+  const found = trends ? await searchTrends(key, model, now, onCost) : undefined
   if (found && !found.found) throw new Error(NO_TRENDS)
   onStep(inspo ? 'Claudia schaut sich den Look an …' : 'Claudia überlegt …')
   const questionId = await chatRepo(db).add({
@@ -114,8 +115,7 @@ export async function ask(
       plans,
       now,
     })
-    const answer = await askClaudia(key, model, { context, history, question, items: piece ? [...items, piece] : items, notes, inspoImage: inspo?.dataUrl, trends: found?.summary })
-    if (answer.cost) await addCost(db, answer.cost, Date.now())
+    const answer = await askClaudia(key, model, { context, history, question, items: piece ? [...items, piece] : items, notes, inspoImage: inspo?.dataUrl, trends: found?.summary, onCost })
     await chatRepo(db).add({
       createdAt: Date.now(),
       role: 'claudia',

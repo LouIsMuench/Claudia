@@ -102,6 +102,18 @@ export async function listModels(): Promise<ModelInfo[]> {
   return parseModels(await request('/models?output_modalities=all'))
 }
 
+/**
+ * Called the moment OpenRouter reports a cost, before anything that could still fail.
+ * A call she paid for has to reach the monthly counter even when its answer turns out unusable.
+ */
+export type OnCost = (usd: number) => Promise<void>
+
+const reportCost = async (usage: Record<string, unknown>, onCost: OnCost | undefined): Promise<number | undefined> => {
+  const cost = typeof usage.cost === 'number' ? usage.cost : undefined
+  if (cost) await onCost?.(cost)
+  return cost
+}
+
 export type ContentPart = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }
 export type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string | ContentPart[] }
 
@@ -111,7 +123,7 @@ export type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: stri
  */
 export async function chatJson(
   key: string,
-  opts: { model: string; messages: ChatMessage[]; schemaName: string; schema: object; maxTokens?: number },
+  opts: { model: string; messages: ChatMessage[]; schemaName: string; schema: object; maxTokens?: number; onCost?: OnCost },
 ): Promise<{ json: unknown; cost?: number }> {
   const body = await request('/chat/completions', {
     key,
@@ -127,7 +139,7 @@ export async function chatJson(
   const choice = isObj(body) && Array.isArray(body.choices) && isObj(body.choices[0]) ? body.choices[0] : {}
   const content = isObj(choice.message) ? choice.message.content : undefined
   const usage = isObj(body) && isObj(body.usage) ? body.usage : {}
-  const cost = typeof usage.cost === 'number' ? usage.cost : undefined
+  const cost = await reportCost(usage, opts.onCost)
   let json: unknown
   try {
     json = JSON.parse(String(content))
@@ -146,7 +158,15 @@ export function parseCitations(message: unknown, max = 5): Source[] {
     const c = isObj(a) && a.type === 'url_citation' && isObj(a.url_citation) ? a.url_citation : undefined
     const url = typeof c?.url === 'string' ? c.url.trim() : ''
     if (!/^https?:\/\//i.test(url) || out.some((s) => s.url === url)) continue
-    const title = typeof c?.title === 'string' && c.title.trim() ? c.title.trim().slice(0, 100) : new URL(url).hostname
+    // the regex lets 'https://' through, and new URL() throws on it; URL.parse is too new for older WebViews
+    let host: string
+    try {
+      host = new URL(url).hostname
+    } catch {
+      continue
+    }
+    if (!host) continue
+    const title = typeof c?.title === 'string' && c.title.trim() ? c.title.trim().slice(0, 100) : host
     out.push({ url, title })
     if (out.length === max) break
   }
@@ -159,7 +179,7 @@ export function parseCitations(message: unknown, max = 5): Source[] {
  */
 export async function chatWithWebSearch(
   key: string,
-  opts: { model: string; messages: ChatMessage[]; maxResults: number },
+  opts: { model: string; messages: ChatMessage[]; maxResults: number; onCost?: OnCost },
 ): Promise<{ text: string; sources: Source[]; searches: number; cost?: number }> {
   const body = await request('/chat/completions', {
     key,
@@ -175,11 +195,12 @@ export async function chatWithWebSearch(
   const message = isObj(choice.message) ? choice.message : {}
   const usage = isObj(body) && isObj(body.usage) ? body.usage : {}
   const details = isObj(usage.server_tool_use_details) ? usage.server_tool_use_details : {}
+  const cost = await reportCost(usage, opts.onCost)
   return {
     text: typeof message.content === 'string' ? message.content.trim() : '',
     sources: parseCitations(message),
     searches: typeof details.web_search_requests === 'number' ? details.web_search_requests : 0,
-    cost: typeof usage.cost === 'number' ? usage.cost : undefined,
+    cost,
   }
 }
 
@@ -204,7 +225,7 @@ export async function imagePricing(model: string): Promise<ImagePrice[][]> {
  */
 export async function generateImage(
   key: string,
-  opts: { model: string; prompt: string; references: string[]; aspectRatio?: string; signal?: AbortSignal },
+  opts: { model: string; prompt: string; references: string[]; aspectRatio?: string; signal?: AbortSignal; onCost?: OnCost },
 ): Promise<{ blob: Blob; cost?: number }> {
   const body = await request('/images', {
     key,
@@ -220,11 +241,12 @@ export async function generateImage(
     }),
   })
   const first = isObj(body) && Array.isArray(body.data) && isObj(body.data[0]) ? body.data[0] : {}
+  const usage = isObj(body) && isObj(body.usage) ? body.usage : {}
+  const cost = await reportCost(usage, opts.onCost)
   if (typeof first.b64_json !== 'string' || !first.b64_json)
     throw new ApiError('Das Modell hat kein Bild geliefert. Versuch es noch einmal oder wähle ein anderes Modell.', 502)
-  const usage = isObj(body) && isObj(body.usage) ? body.usage : {}
   // data: URLs cannot be fetched under our CSP (connect-src), so decode by hand
   const bytes = Uint8Array.from(atob(first.b64_json), (c) => c.charCodeAt(0))
   const type = typeof first.media_type === 'string' ? first.media_type : 'image/png'
-  return { blob: new Blob([bytes], { type }), cost: typeof usage.cost === 'number' ? usage.cost : undefined }
+  return { blob: new Blob([bytes], { type }), cost }
 }

@@ -57,6 +57,7 @@ async function classify(image: Blob, source: 'cutout' | 'photo') {
   const { json, cost } = await chatJson(key, {
     model,
     schemaName: 'clothing_item',
+    onCost: (usd) => addCost(db, usd, Date.now()),
     schema: classificationSchema(occasions),
     messages: [
       { role: 'system', content: classificationPrompt(occasions, source) },
@@ -69,7 +70,6 @@ async function classify(image: Blob, source: 'cutout' | 'photo') {
       },
     ],
   })
-  if (cost) await addCost(db, cost, Date.now())
   return { draft: validateDraft(json, occasions.map((o) => o.id)), json, cost }
 }
 
@@ -78,9 +78,10 @@ export async function describeCut(cutout: Blob): Promise<string | undefined> {
   const key = await getApiKey()
   if (!key) throw new BlockedError('Dafür brauche ich deinen API-Key. Trag ihn unter Mehr → Einstellungen ein.')
   const { classify: model } = await getModels()
-  const { json, cost } = await chatJson(key, {
+  const { json } = await chatJson(key, {
     model,
     schemaName: 'clothing_cut',
+    onCost: (usd) => addCost(db, usd, Date.now()),
     schema: cutSchema,
     messages: [
       { role: 'system', content: CUT_PROMPT },
@@ -93,7 +94,6 @@ export async function describeCut(cutout: Blob): Promise<string | undefined> {
       },
     ],
   })
-  if (cost) await addCost(db, cost, Date.now())
   return validateCut(json)
 }
 

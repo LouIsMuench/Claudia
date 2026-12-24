@@ -1,6 +1,6 @@
 // Asking Claudia: structured answer (text + outfits as item IDs), validated against the catalog (SPEC 7.1).
 import { rolesOf } from '../../engine/filters'
-import { chatJson, type ChatMessage as ApiMessage } from '../../services/openrouter/client'
+import { chatJson, type ChatMessage as ApiMessage, type OnCost } from '../../services/openrouter/client'
 import type { ChatMessage, Id, Item, OutfitItems, ProposedChange, SearchSuggestion } from '../../types/domain'
 import { changesSchema, validateChanges } from '../memory/changes'
 import { chatNotesBlock, type Note } from '../memory/notes'
@@ -132,7 +132,7 @@ export function buildMessages(
 export async function askClaudia(
   key: string,
   model: string,
-  opts: { context: string; history: ChatMessage[]; question: string; items: Item[]; notes?: Note[]; inspoImage?: string; trends?: string },
+  opts: { context: string; history: ChatMessage[]; question: string; items: Item[]; notes?: Note[]; inspoImage?: string; trends?: string; onCost?: OnCost },
 ): Promise<Answer & { cost?: number }> {
   const { json, cost } = await chatJson(key, {
     model,
@@ -141,6 +141,7 @@ export async function askClaudia(
     schema: answerSchema,
     // reasoning models spend part of the budget on hidden thinking (~600 tokens seen live); 800 cut answers off
     maxTokens: 2500,
+    onCost: opts.onCost,
   })
   return { ...validateAnswer(json, opts.items), cost }
 }
