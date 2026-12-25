@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { alphaBox, fitWithin, withMargin } from './geometry'
+import { alphaBox, findOffset, fitWithin, withMargin } from './geometry'
 
 test('fitWithin scales the longer edge down to max and keeps the ratio', () => {
   expect(fitWithin({ width: 4000, height: 3000 }, 1600)).toEqual({ width: 1600, height: 1200 })
@@ -44,4 +44,23 @@ test('withMargin grows the box and clamps it to the image', () => {
   const size = { width: 100, height: 100 }
   expect(withMargin({ x: 40, y: 40, width: 20, height: 50 }, size, 0.1)).toEqual({ x: 35, y: 35, width: 30, height: 60 })
   expect(withMargin({ x: 0, y: 2, width: 100, height: 50 }, size, 0.1)).toEqual({ x: 0, y: 0, width: 100, height: 62 })
+})
+
+test('findOffset finds the cutout in its photo despite holes and compression noise, and refuses a foreign photo', () => {
+  const picture = (width: number, height: number, seed: number) => ({
+    width,
+    height,
+    data: Uint8ClampedArray.from({ length: width * height * 4 }, (_, i) => (i % 4 === 3 ? 255 : Math.abs(Math.sin((i + 1) * 12.9898 + seed) * 43758.5453) % 256)),
+  })
+  const photo = picture(40, 30, 1)
+  const cutout = { width: 12, height: 10, data: new Uint8ClampedArray(12 * 10 * 4) }
+  for (let y = 0; y < 10; y++)
+    for (let x = 0; x < 12; x++)
+      for (let c = 0; c < 4; c++) {
+        const hole = x > 3 && x < 7 && y > 3
+        cutout.data[(y * 12 + x) * 4 + c] = hole ? 0 : photo.data[((y + 13) * 40 + x + 21) * 4 + c]! + (c < 3 ? (x % 3) - 1 : 0)
+      }
+  expect(findOffset(cutout, photo)).toEqual({ x: 21, y: 13 })
+  expect(findOffset(cutout, picture(40, 30, 999))).toBeUndefined()
+  expect(findOffset({ ...cutout, data: new Uint8ClampedArray(12 * 10 * 4) }, photo)).toBeUndefined()
 })

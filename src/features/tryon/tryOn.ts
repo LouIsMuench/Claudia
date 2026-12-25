@@ -67,7 +67,7 @@ export function tryOnPrompt(avatar: Avatar['kind'], garmentLabels: readonly stri
 // Its price list carries output_image only (checked against the raw list), so the estimate cannot follow the number
 // of pieces - it is the same for one and for five. The model does charge for references, the list just does not say
 // so: the bill rose by very roughly 0.0013 USD per reference (two single runs). 2000 output tokens (0.0600 USD) keep the
-// flat estimate above the avatar plus five pieces, extrapolated to ~0.056 USD and not measured. The number on the
+// flat estimate above the five-reference run, which is the maximum (avatar plus MAX_GARMENTS). The number on the
 // button is a warning and may not come out under the real price. input_image only ever applies to a model whose list
 // does name references; 600 is the 2026-11-24 guess and still unmeasured.
 const TOKENS = { output_image: 2000, input_image: 600, input_text: 400 }

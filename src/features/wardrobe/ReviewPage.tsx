@@ -56,6 +56,7 @@ export function ReviewPage() {
         {erasing === job.cutoutId && job.cutoutId ? (
           <CutoutEraser
             imageId={job.cutoutId}
+            originalId={job.sourceImageId}
             onCancel={() => setErasing(undefined)}
             onDone={async (cutout, thumbnail) => {
               await jobsRepo(db).replaceCutout(job.id, cutout, thumbnail)
@@ -71,7 +72,7 @@ export function ReviewPage() {
                 onClick={() => setErasing(job.cutoutId)}
                 className="mt-2 min-h-11 w-full rounded-full border border-border px-5 font-medium active:bg-surface-2"
               >
-                Bügel wegwischen
+                Bild ausbessern
               </button>
             )}
           </>

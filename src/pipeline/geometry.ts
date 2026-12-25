@@ -54,3 +54,42 @@ export function withMargin(box: Box, { width, height }: Size, fraction = 0.04): 
     height: Math.min(height, box.y + box.height + m) - y,
   }
 }
+
+type Pixels = Size & { data: Uint8ClampedArray }
+
+/** Mean difference per colour channel up to which a spot counts as the same picture; WebP noise was 1-2 on the test photos. */
+const SAME_PICTURE = 8
+
+/**
+ * Where a cutout sits in the photo it was cut from. The crop never scales, so comparing opaque pixels finds the exact
+ * spot without storing it, for pieces saved long ago too. undefined if the cutout is not from this photo.
+ */
+export function findOffset(cutout: Pixels, photo: Pixels): { x: number; y: number } | undefined {
+  const opaque: number[] = []
+  for (let i = 0; i < cutout.width * cutout.height; i++) if (cutout.data[i * 4 + 3]! >= 250) opaque.push(i)
+  if (!opaque.length) return undefined
+  // golden-ratio steps: any few samples in a row are spread over the whole piece, so wrong spots drop out early
+  const samples = Array.from({ length: Math.min(400, opaque.length) }, (_, n) => opaque[Math.floor(((n * 0.618034) % 1) * opaque.length)]!)
+  let best = SAME_PICTURE * 3 * samples.length
+  let found: { x: number; y: number } | undefined
+  for (let y = 0; y <= photo.height - cutout.height; y++) {
+    for (let x = 0; x <= photo.width - cutout.width; x++) {
+      let sum = 0
+      for (let n = 0; n < samples.length; n++) {
+        const i = samples[n]!
+        const p = ((y + Math.floor(i / cutout.width)) * photo.width + x + (i % cutout.width)) * 4
+        for (let c = 0; c < 3; c++) sum += Math.abs(cutout.data[i * 4 + c]! - photo.data[p + c]!)
+        // the second limit drops a wrong spot after a handful of samples instead of a hundred
+        if (sum >= best || sum > SAME_PICTURE * 3 * (n + 10)) {
+          sum = Infinity
+          break
+        }
+      }
+      if (sum < best) {
+        best = sum
+        found = { x, y }
+      }
+    }
+  }
+  return found
+}

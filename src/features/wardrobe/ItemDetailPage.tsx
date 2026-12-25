@@ -50,6 +50,7 @@ export function ItemDetailPage() {
         {erasing ? (
           <CutoutEraser
             imageId={item.photoCutoutId}
+            originalId={item.photoOriginalId}
             onCancel={() => setErasing(false)}
             onDone={async (cutout, thumbnail) => {
               await repo.replaceCutout(item.id, cutout, thumbnail, Date.now())
@@ -78,7 +79,7 @@ export function ItemDetailPage() {
                 onClick={() => setErasing(true)}
                 className="min-h-11 flex-1 rounded-full border border-border px-5 font-medium active:bg-surface-2 disabled:opacity-50"
               >
-                Bügel wegwischen
+                Bild ausbessern
               </button>
               {/* her safety net: the original photo is still there, so a cutout she wiped too far is never final */}
               <button
