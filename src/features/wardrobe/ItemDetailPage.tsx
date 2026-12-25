@@ -74,8 +74,9 @@ export function ItemDetailPage() {
             <div className="mt-2 flex flex-wrap gap-2">
               <button
                 type="button"
+                disabled={redo.busy} // the new cutout would replace whatever she wipes meanwhile
                 onClick={() => setErasing(true)}
-                className="min-h-11 flex-1 rounded-full border border-border px-5 font-medium active:bg-surface-2"
+                className="min-h-11 flex-1 rounded-full border border-border px-5 font-medium active:bg-surface-2 disabled:opacity-50"
               >
                 Bügel wegwischen
               </button>
@@ -104,7 +105,7 @@ export function ItemDetailPage() {
               </button>
             </div>
             <ModelDownloadHint />
-            {redo.error && <p className="mt-2 text-sm text-red-700 dark:text-red-300">{redo.error}</p>}
+            {redo.error && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">{redo.error}</p>}
           </div>
         )}
 

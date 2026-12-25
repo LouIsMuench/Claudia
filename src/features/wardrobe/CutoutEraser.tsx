@@ -22,6 +22,7 @@ export function CutoutEraser({ imageId, onDone, onCancel }: { imageId: Id; onDon
   const [steps, setSteps] = useState(0)
   const [busy, setBusy] = useState(false)
   const [ready, setReady] = useState(false)
+  const [error, setError] = useState(false)
 
   useEffect(() => {
     let bitmap: ImageBitmap | undefined
@@ -85,12 +86,16 @@ export function CutoutEraser({ imageId, onDone, onCancel }: { imageId: Id; onDon
     const canvas = canvasRef.current
     if (!canvas) return
     setBusy(true)
+    setError(false)
     try {
       const edited = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.85))
-      if (!edited) throw new Error('Das Bild konnte ich nicht speichern. Versuch es noch einmal.')
+      if (!edited) throw new Error('canvas.toBlob returned nothing')
       // the crop runs again: without the hanger the piece sits differently in the frame
       const { cutout, thumbnail } = await cropCutout(edited)
       await onDone(cutout, thumbnail)
+    } catch (e) {
+      console.error('saving the wiped cutout failed', e)
+      setError(true)
     } finally {
       setBusy(false)
     }
@@ -121,6 +126,11 @@ export function CutoutEraser({ imageId, onDone, onCancel }: { imageId: Id; onDon
           Rückgängig
         </button>
       </div>
+      {error && (
+        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+          Das Bild konnte ich nicht speichern. Deine Striche sind noch da – tipp noch einmal auf „Fertig“.
+        </p>
+      )}
       <div className="flex gap-3">
         <button type="button" onClick={onCancel} disabled={busy} className="min-h-12 rounded-full border border-border px-5 font-medium active:scale-[0.98] disabled:opacity-50">
           Abbrechen

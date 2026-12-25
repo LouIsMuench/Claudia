@@ -28,6 +28,13 @@ test('alphaBox ignores faint alpha noise below the threshold', () => {
   expect(alphaBox(data, size)).toEqual({ x: 1, y: 1, width: 1, height: 1 })
 })
 
+test('alphaBox ignores a faint smudge of background, as measured on the test photos (alpha up to 49)', () => {
+  const size = { width: 10, height: 4 }
+  const data = rgba(size, [[7, 1], [8, 2]])
+  data[(3 * 10 + 0) * 4 + 3] = 49
+  expect(alphaBox(data, size)).toEqual({ x: 7, y: 1, width: 2, height: 2 })
+})
+
 test('alphaBox falls back to the full image when nothing is opaque', () => {
   const size = { width: 5, height: 4 }
   expect(alphaBox(rgba(size, []), size)).toEqual({ x: 0, y: 0, width: 5, height: 4 })

@@ -66,8 +66,8 @@ export function tryOnPrompt(avatar: Avatar['kind'], garmentLabels: readonly stri
 // Measured live on 2026-12-24 with nano-banana-2.1: 0.0498 USD for one reference, 0.0551 USD for five at 1024 px.
 // Its price list carries output_image only (checked against the raw list), so the estimate cannot follow the number
 // of pieces - it is the same for one and for five. The model does charge for references, the list just does not say
-// so: the bill rose by about 0.0013 USD per 1024 px reference. 2000 output tokens (0.0600 USD) keep the flat estimate
-// above the most expensive case, a real run being the avatar plus up to five pieces (~0.056 USD). The number on the
+// so: the bill rose by very roughly 0.0013 USD per reference (two single runs). 2000 output tokens (0.0600 USD) keep the
+// flat estimate above the avatar plus five pieces, extrapolated to ~0.056 USD and not measured. The number on the
 // button is a warning and may not come out under the real price. input_image only ever applies to a model whose list
 // does name references; 600 is the 2026-11-24 guess and still unmeasured.
 const TOKENS = { output_image: 2000, input_image: 600, input_text: 400 }

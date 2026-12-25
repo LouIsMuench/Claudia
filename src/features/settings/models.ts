@@ -23,7 +23,7 @@ export function searchModels(models: readonly ModelInfo[], query: string): Model
 /** Her list: the models in use first (in role order), then the added ones; no duplicates. */
 export const myModelIds = (current: ModelSettings, added: readonly string[]) => [...new Set([...ROLES.map((r) => current[r.role]), ...added])]
 
-/** Rough cents: one classification (~1500 in / ~400 out), one chat question (~5000 in / ~1000 out incl. thinking, seen live). */
+/** Rough cents: one classification (~1500 in / ~400 out), one chat question (~9000 in / ~1600 out incl. thinking). */
 export const classifyCents = (m: ModelInfo) => (m.promptPrice * 1500 + m.completionPrice * 400) * 100
 /** one "Schnitte nachtragen" call: small image, tiny answer */
 export const cutCents = (m: ModelInfo) => (m.promptPrice * 1000 + m.completionPrice * 150) * 100

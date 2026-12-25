@@ -21,8 +21,9 @@ export function fitWithin({ width, height }: Size, max: number): Size {
 /**
  * Bounding box of all pixels with alpha above `threshold` in RGBA data.
  * Returns the full image if nothing is opaque, so a failed cutout never ends up empty.
+ * 64: on the test photos the segmenter left smudges of background with alpha up to 49, and one of them doubled the crop width.
  */
-export function alphaBox(data: Uint8ClampedArray, { width, height }: Size, threshold = 16): Box {
+export function alphaBox(data: Uint8ClampedArray, { width, height }: Size, threshold = 64): Box {
   let minX = width
   let minY = height
   let maxX = -1

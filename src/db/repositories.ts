@@ -20,7 +20,6 @@ export const itemsRepo = (db: ClaudiaDB) => ({
   async update(id: Id, changes: Partial<NewItem>, now: number) {
     await db.items.update(id, { ...changes, updatedAt: now })
   },
-  /** Deletes the item together with its images. */
   /** After she rubbed something away on an existing piece; the replaced images go, the original photo stays. */
   async replaceCutout(id: Id, cutout: Blob, thumbnail: Blob, now: number) {
     await db.transaction('rw', db.items, db.images, async () => {
@@ -33,6 +32,7 @@ export const itemsRepo = (db: ClaudiaDB) => ({
     })
   },
 
+  /** Deletes the item together with its images. */
   async remove(id: Id) {
     await db.transaction('rw', db.items, db.images, async () => {
       const item = await db.items.get(id)
